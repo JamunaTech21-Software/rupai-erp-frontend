@@ -53,11 +53,11 @@ const Field = ({ label, required, error, children }) => (
   </div>
 );
 
-const Card = ({ id, icon: Icon, title, action, children, className = "", bodyClass = "p-4" }) => (
+const Card = ({ id, icon: Icon, title, action, children, className = "", bodyClass = "p-4", titleClass = "text-base" }) => (
   <section id={id} className={`scroll-mt-4 rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
     <div className='flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-emerald-50/70 px-4 py-2.5'>
-      <h3 className='flex items-center gap-2 text-base font-bold text-slate-900'>
-        <Icon className='h-5 w-5 text-emerald-700' />
+      <h3 className={`flex items-center gap-2 font-bold text-slate-900 ${titleClass}`}>
+        <Icon className='h-5 w-5 shrink-0 text-emerald-700' />
         {title}
       </h3>
       {action}
@@ -531,22 +531,24 @@ const AnnualBudgetPlanning = () => {
               { label: "OPEX (Operational)", value: summary.opex, icon: Wallet, tint: "bg-emerald-50 border-emerald-100", text: "text-emerald-800", badge: "text-emerald-600" },
               { label: "CAPEX (Capital)", value: summary.capex, icon: BarChart3, tint: "bg-violet-50 border-violet-100", text: "text-violet-800", badge: "text-violet-600" },
             ].map((item) => (
-              <div key={item.label} className={`flex items-center gap-2 rounded-lg border p-3 ${item.tint}`}>
-                <item.icon className={`h-7 w-7 shrink-0 ${item.badge}`} />
+              <div key={item.label} className={`flex items-center gap-2.5 rounded-lg border p-3 ${item.tint}`}>
+                <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/70'>
+                  <item.icon className={`h-6 w-6 ${item.badge}`} />
+                </span>
                 <div className='min-w-0'>
-                  <p className='text-xs font-semibold text-slate-600'>{item.label}</p>
-                  <p className={`truncate text-lg font-bold ${item.text}`}>{takaShort(item.value)}</p>
+                  <p className='text-[11px] font-semibold leading-tight text-slate-700'>{item.label}</p>
+                  <p className={`text-base font-bold leading-tight ${item.text}`}>{takaShort(item.value)}</p>
                 </div>
               </div>
             ))}
           </div>
-          <ul className='mt-4 space-y-2 text-sm text-slate-800'>
+          <ul className='mt-3 divide-y divide-slate-100 text-sm text-slate-800'>
             {[
               ["Total Budget Heads", summary.heads],
               ["Departments / Divisions", summary.departments],
               ["Monthly Allocation", "12 Months"],
             ].map(([label, value]) => (
-              <li key={label} className='grid grid-cols-[1fr_auto_5rem] gap-2'>
+              <li key={label} className='grid grid-cols-[1fr_auto_5rem] gap-2 py-2'>
                 <span className='before:mr-2 before:content-["•"]'>{label}</span>
                 <span>:</span>
                 <span className='font-semibold'>{value}</span>
@@ -560,9 +562,12 @@ const AnnualBudgetPlanning = () => {
           ROW 2: BUDGET DETAIL / MONTHLY ALLOCATION / WORKFLOW
       ====================================================== */}
 
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr_0.95fr]'>
+      {/* Three columns only on wide screens; below that the heads table takes a full row and Monthly Allocation and
+          the workflow share the next one, so the month table is never squeezed. */}
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[2.2fr_1fr_0.9fr]'>
         <Card
           id='budget-detail'
+          className='lg:col-span-2 xl:col-span-1'
           icon={BarChart3}
           title='Budget Detail (Budget Heads)'
           bodyClass='p-0'
@@ -599,23 +604,23 @@ const AnnualBudgetPlanning = () => {
             </div>
           }
         >
-          <div className='overflow-x-auto'>
-            <table className='w-full min-w-[720px] text-left text-sm'>
+          <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
+            <table className='w-full min-w-[720px] text-sm xl:min-w-0 xl:text-xs [&_td]:text-left! [&_th]:text-left! [&_.num]:text-right! [&_.mid]:text-center! [&_tfoot_td]:bg-emerald-50!'>
               <thead>
                 <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
-                  <th className='px-3 py-2.5'>#</th>
-                  <th className='px-3 py-2.5'>Budget Head</th>
-                  <th className='px-3 py-2.5'>Category</th>
-                  <th className='px-3 py-2.5'>Department</th>
-                  <th className='px-3 py-2.5'>Division / Cost Center</th>
-                  <th className='px-3 py-2.5 text-right'>Annual Amount (৳)</th>
-                  {editable && <th className='px-3 py-2.5 text-center'>Action</th>}
+                  <th className='px-3 py-2.5 xl:px-2 xl:py-2'>#</th>
+                  <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Budget Head</th>
+                  <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Category</th>
+                  <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Department</th>
+                  <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Division / Cost Center</th>
+                  <th className='num px-3 py-2.5 xl:px-2 xl:py-2'>Annual Amount (৳)</th>
+                  {editable && <th className='mid px-3 py-2.5 xl:px-2 xl:py-2'>Action</th>}
                 </tr>
               </thead>
               <tbody className='divide-y divide-slate-100'>
                 {lines.length === 0 ? (
                   <tr>
-                    <td colSpan={editable ? 7 : 6} className='px-3 py-10 text-center text-sm text-slate-500'>
+                    <td colSpan={editable ? 7 : 6} className='mid px-3 py-10 text-sm text-slate-500'>
                       No budget heads yet. Use Add Budget Head or Import (Excel).
                     </td>
                   </tr>
@@ -625,19 +630,19 @@ const AnnualBudgetPlanning = () => {
                     const problem = lineError(index);
                     return (
                       <tr key={index} onClick={() => setSelected(index)} className={`cursor-pointer ${selected === index ? "bg-emerald-50/60" : "hover:bg-slate-50/60"} ${problem ? "bg-red-50/60" : ""}`}>
-                        <td className='px-3 py-2.5'>{index + 1}</td>
-                        <td className='px-3 py-2.5 font-medium text-slate-900'>
+                        <td className='px-3 py-2.5 xl:px-2 xl:py-2'>{index + 1}</td>
+                        <td className='px-3 py-2.5 xl:px-2 xl:py-2 font-medium text-slate-900'>
                           {info?.label ?? line.head}
                           {problem && <p className='text-xs font-normal text-red-600'>{problem}</p>}
                         </td>
-                        <td className='px-3 py-2.5'>
+                        <td className='px-3 py-2.5 xl:px-2 xl:py-2'>
                           <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${annualBudgetData.categoryPill[info?.category] ?? "bg-slate-100 text-slate-600"}`}>{info?.category ?? "-"}</span>
                         </td>
-                        <td className='px-3 py-2.5'>{labelOf(departments.data, line.department) ?? line.department}</td>
-                        <td className='px-3 py-2.5'>{costCenterLabel(line.costCenter)}</td>
-                        <td className='px-3 py-2.5 text-right font-semibold'>{takaDigits(line.annualAmount)}</td>
+                        <td className='px-3 py-2.5 xl:px-2 xl:py-2'>{labelOf(departments.data, line.department) ?? line.department}</td>
+                        <td className='px-3 py-2.5 xl:px-2 xl:py-2'>{costCenterLabel(line.costCenter)}</td>
+                        <td className='num px-3 py-2.5 font-semibold xl:px-2 xl:py-2'>{takaDigits(line.annualAmount)}</td>
                         {editable && (
-                          <td className='px-3 py-2.5'>
+                          <td className='px-3 py-2.5 xl:px-2 xl:py-2'>
                             <div className='flex justify-center gap-1.5'>
                               <button
                                 type='button'
@@ -676,7 +681,7 @@ const AnnualBudgetPlanning = () => {
                   <td className='px-3 py-3' colSpan={5}>
                     Total Annual Budget
                   </td>
-                  <td className='px-3 py-3 text-right'>{takaDigits(summary.total)}</td>
+                  <td className='num px-3 py-3'>{takaDigits(summary.total)}</td>
                   {editable && <td />}
                 </tr>
               </tfoot>
@@ -685,43 +690,48 @@ const AnnualBudgetPlanning = () => {
           <FieldError message={errors.lines} />
         </Card>
 
-        <Card icon={CalendarDays} title='Monthly Allocation (Selected Head)'>
+        <Card icon={CalendarDays} title='Monthly Allocation (Selected Head)' titleClass='text-sm' className='self-start' bodyClass='p-3'>
           {!current ? (
             <p className='py-8 text-center text-sm text-slate-500'>Add a budget head to see its monthly allocation.</p>
           ) : (
             <>
-              <Field label='Budget Head'>
-                <Select value={String(selected)} onChange={(event) => setSelected(Number(event.target.value))} className={`${boxClass(false)} h-9 cursor-pointer`}>
+              {/* As in the design: small labels and lists, the amount, then all 12 months in one compact table (no scroll
+                  box; index.css makes table headers and totals sticky and cells centered, so those are overridden here). */}
+              <label className='block text-[11px] font-bold text-slate-800'>
+                Budget Head
+                <Select value={String(selected)} onChange={(event) => setSelected(Number(event.target.value))} className={`${boxClass(false)} mt-0.5 h-8! cursor-pointer px-2! text-xs! font-normal`}>
                   {lines.map((line, index) => (
                     <option key={index} value={String(index)}>
-                      {index + 1}. {headInfo(line.head)?.label ?? line.head}
+                      {headInfo(line.head)?.label ?? line.head}
+                      {lines.filter((other) => other.head === line.head).length > 1 ? ` – ${labelOf(departments.data, line.department) ?? line.department}` : ""}
                     </option>
                   ))}
                 </Select>
-              </Field>
-              <div className='mt-2'>
-                <Field label='Allocation Method' error={errors[`lines.${selected}.allocationMethod`]}>
-                  <Select value={current.allocationMethod} disabled={disabled} onChange={(event) => setMethod(event.target.value)} className={`${boxClass(errors[`lines.${selected}.allocationMethod`])} h-9 cursor-pointer`}>
-                    {optionList(opts.allocationMethods)}
-                  </Select>
-                </Field>
-              </div>
-              <p className='mt-2 text-xs font-semibold text-slate-700'>
-                Annual Amount: <span className='text-slate-900'>{taka(current.annualAmount)}</span>
+              </label>
+              <label className='mt-1.5 block text-[11px] font-bold text-slate-800'>
+                Allocation Method
+                <Select value={current.allocationMethod} disabled={disabled} onChange={(event) => setMethod(event.target.value)} className={`${boxClass(errors[`lines.${selected}.allocationMethod`])} mt-0.5 h-8! cursor-pointer px-2! text-xs! font-normal`}>
+                  {optionList(opts.allocationMethods)}
+                </Select>
+              </label>
+              <FieldError message={errors[`lines.${selected}.allocationMethod`]} />
+              <p className='mt-2 text-[11px] font-bold text-slate-800'>
+                Annual Amount: <span className='ml-1 text-slate-900'>{taka(current.annualAmount)}</span>
               </p>
-              <table className='mt-2 w-full text-sm'>
+              <div className='mt-1.5'>
+              <table data-all-rows className='w-full text-xs [&_td]:static! [&_th]:static!'>
                 <thead>
-                  <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
-                    <th className='px-2 py-1.5 text-left'>Month</th>
-                    <th className='px-2 py-1.5 text-right'>Allocation %</th>
-                    <th className='px-2 py-1.5 text-right'>Amount (৳)</th>
+                  <tr className='text-slate-800 [&_th]:bg-slate-100!'>
+                    <th className='h-7 px-2 py-1 text-left! text-[11px] font-bold'>Month</th>
+                    <th className='h-7 px-2 py-1 text-center! text-[11px] font-bold'>Allocation %</th>
+                    <th className='h-7 px-2 py-1 text-right! text-[11px] font-bold'>Amount (৳)</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className='text-slate-700'>
                   {annualBudgetData.monthNames.map((month, index) => (
-                    <tr key={month} className='border-b border-slate-100'>
-                      <td className='px-2 py-1'>{month}</td>
-                      <td className='px-2 py-1 text-right'>
+                    <tr key={month}>
+                      <td className='px-2 py-1 text-left!'>{month}</td>
+                      <td className='px-2 py-1 text-center!'>
                         {current.allocationMethod === "MANUAL" && !disabled ? (
                           <input
                             type='number'
@@ -731,24 +741,25 @@ const AnnualBudgetPlanning = () => {
                             aria-label={`${month} %`}
                             value={currentPercents[index] ?? ""}
                             onChange={(event) => setPercent(index, event.target.value)}
-                            className='h-7 w-20 rounded border border-slate-300 px-1.5 text-right text-sm outline-none focus:border-emerald-600'
+                            className='h-6 w-full max-w-16 rounded border border-slate-300 px-1 text-center text-xs outline-none focus:border-emerald-600'
                           />
                         ) : (
                           `${Number(currentPercents[index] ?? 0).toFixed(1)}%`
                         )}
                       </td>
-                      <td className='px-2 py-1 text-right'>{takaDigits(currentAmounts[index])}</td>
+                      <td className='px-2 py-1 text-right!'>{takaDigits(currentAmounts[index])}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className={`font-bold ${Math.abs(percentTotal - 100) > 0.01 ? "bg-red-50 text-red-700" : "bg-emerald-50 text-slate-900"}`}>
-                    <td className='px-2 py-1.5'>Total</td>
-                    <td className='px-2 py-1.5 text-right'>{percentTotal.toFixed(1)}%</td>
-                    <td className='px-2 py-1.5 text-right'>{takaDigits(currentAmounts.reduce((sum, value) => sum + value, 0))}</td>
+                  <tr className={`font-bold ${Math.abs(percentTotal - 100) > 0.01 ? "text-red-700 [&_td]:bg-red-50!" : "text-slate-900 [&_td]:bg-emerald-100!"}`}>
+                    <td className='h-8 px-2 py-1.5 text-left! text-[13px]'>Total</td>
+                    <td className='h-8 px-2 py-1.5 text-center! text-[13px]'>{percentTotal.toFixed(1)}%</td>
+                    <td className='h-8 px-2 py-1.5 text-right! text-[13px]'>{takaDigits(currentAmounts.reduce((sum, value) => sum + value, 0))}</td>
                   </tr>
                 </tfoot>
               </table>
+              </div>
               <FieldError message={errors[`lines.${selected}.monthPercents`] ?? (current.allocationMethod === "MANUAL" && Math.abs(percentTotal - 100) > 0.01 ? `The 12 monthly % must add up to 100 (now ${percentTotal}).` : null)} />
             </>
           )}
@@ -760,9 +771,14 @@ const AnnualBudgetPlanning = () => {
           <Card icon={Paperclip} title='Attachments'>
             <div className='space-y-2'>
               {attachments.map((file) => (
-                <div key={file.id} className='flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm'>
-                  <FileText className='h-4 w-4 shrink-0 text-red-500' />
-                  <span className='min-w-0 flex-1 truncate'>{file.name}</span>
+                <div key={file.id} className='flex items-center gap-2.5 rounded-md border border-slate-200 px-3 py-2 text-sm'>
+                  <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded bg-red-50'>
+                    <FileText className='h-5 w-5 text-red-600' />
+                  </span>
+                  <span className='min-w-0 flex-1'>
+                    <span className='block truncate text-xs font-medium text-slate-900'>{file.name}</span>
+                    {file.size ? <span className='text-[11px] text-slate-500'>{(file.size / 1024 / 1024).toFixed(1)} MB</span> : null}
+                  </span>
                   {file.url && (
                     <a href={file.url} target='_blank' rel='noreferrer' title='Download' className='text-slate-500 hover:text-emerald-700'>
                       <Download className='h-4 w-4' />
@@ -792,7 +808,7 @@ const AnnualBudgetPlanning = () => {
                     type='button'
                     disabled={disabled || attachments.length + newFiles.length >= maxFiles}
                     onClick={() => fileInput.current?.click()}
-                    className='flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
+                    className='flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50'
                   >
                     <Plus className='h-4 w-4' />
                     Add Attachment

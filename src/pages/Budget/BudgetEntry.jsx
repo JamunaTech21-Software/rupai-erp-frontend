@@ -205,8 +205,14 @@ const BudgetEntry = () => {
     if (!(Number(line.annualAmount) > 0)) problems.annualAmount = "Must be more than 0.";
     if (!line.allocationMethod) problems.allocationMethod = "Allocation Method is required";
     if (Math.abs(percentTotal(linePercents(line)) - 100) > 0.01) problems.monthPercents = `The 12 monthly % must add up to 100 (now ${percentTotal(linePercents(line))}).`;
-    if (Object.keys(problems).length) return setLineErrors(problems);
+    if (Object.keys(problems).length) {
+      setLineErrors(problems);
+      return toast.error("Please correct the highlighted line fields.");
+    }
     const item = { ...line, monthPercents: linePercents(line).map(Number) };
+    const name = (heads.data ?? []).find((head) => head.value === line.head)?.label ?? "Line";
+    // The line is only on the page until Save Draft or Submit.
+    toast.success(editingIndex === null ? `${name} added to Budget Lines.` : `Line ${editingIndex + 1} updated.`);
     if (editingIndex === null) setLines((current) => [...current, item]);
     else {
       setLines((current) => current.map((value, index) => (index === editingIndex ? item : value)));
@@ -223,6 +229,7 @@ const BudgetEntry = () => {
 
   const removeLine = () => {
     setLines((current) => current.filter((_, index) => index !== removing));
+    toast.success("Line removed.");
     if (editingIndex === removing) clearLine();
     setErrors({});
     setRemoving(null);
@@ -797,7 +804,7 @@ const BudgetEntry = () => {
               <p className='mb-2 text-sm text-slate-700'>
                 {labelOf(opts.allocationMethods, viewLine.allocationMethod) ?? viewLine.allocationMethod} · {taka(viewLine.annualAmount)}
               </p>
-              <table className='w-full text-sm'>
+              <table data-all-rows className='w-full text-sm'>
                 <thead>
                   <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
                     <th className='px-2 py-1.5 text-left'>Month</th>
