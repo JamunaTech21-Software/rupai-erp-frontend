@@ -58,21 +58,27 @@ const iconMap = {
   FileText,
 };
 
+// A child is on the current page itself, or (a group such as Budget Management) through one of its own children.
+const holdsPath = (child, pathname) => child.path === pathname || Boolean(child.children?.some((sub) => sub.path === pathname));
+
 export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
   const [expandedId, setExpandedId] = useState(null);
+  const [subExpandedId, setSubExpandedId] = useState(null); // an open group inside a menu item
   const location = useLocation();
 
   useEffect(() => {
     if (collapsed) setExpandedId(null);
   }, [collapsed]);
 
-  // Auto-expand parent when child route is active
+  // Auto-expand parent (and the inner group) when a child route is active
   useEffect(() => {
     navSections.forEach((section) => {
       section.items.forEach((item) => {
-        if (item.children?.some((child) => child.path === location.pathname)) {
+        item.children?.forEach((child) => {
+          if (!holdsPath(child, location.pathname)) return;
           setExpandedId(item.id);
-        }
+          if (child.children) setSubExpandedId(child.id);
+        });
       });
     });
   }, [location.pathname]);
@@ -144,8 +150,8 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
                   item.expandable && item.children?.length > 0;
                 const isItemActive =
                   item.path === location.pathname ||
-                  item.children?.some(
-                    (child) => child.path === location.pathname,
+                  item.children?.some((child) =>
+                    holdsPath(child, location.pathname),
                   );
 
                 return (
@@ -230,7 +236,56 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
                       >
                         {item.children.map((child) => (
                           <li key={child.id}>
-                            {child.path ? (
+                            {child.children ? (
+                              <>
+                                <button
+                                  type='button'
+                                  onClick={() =>
+                                    setSubExpandedId((prev) =>
+                                      prev === child.id ? null : child.id,
+                                    )
+                                  }
+                                  className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors ${
+                                    holdsPath(child, location.pathname)
+                                      ? "text-primary"
+                                      : "text-slate-500 hover:bg-primary-muted hover:text-primary"
+                                  }`}
+                                >
+                                  <span className='flex-1 truncate'>
+                                    {child.label}
+                                  </span>
+                                  <ChevronRight
+                                    className={`h-3 w-3 shrink-0 transition-transform duration-200 ${
+                                      subExpandedId === child.id
+                                        ? "rotate-90 text-primary"
+                                        : "text-slate-300"
+                                    }`}
+                                  />
+                                </button>
+                                {subExpandedId === child.id &&
+                                  child.children.length > 0 && (
+                                    <ul className='mt-0.5 ml-3 space-y-0.5 border-l border-slate-200 py-0.5 pl-2.5'>
+                                      {child.children.map((sub) => (
+                                        <li key={sub.id}>
+                                          <NavLink
+                                            to={sub.path}
+                                            onClick={() => onCloseMobile?.()}
+                                            className={({ isActive }) =>
+                                              `block rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
+                                                isActive
+                                                  ? "bg-primary-muted text-primary"
+                                                  : "text-slate-500 hover:bg-primary-muted hover:text-primary"
+                                              }`
+                                            }
+                                          >
+                                            {sub.label}
+                                          </NavLink>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                              </>
+                            ) : child.path ? (
                               <NavLink
                                 to={child.path}
                                 onClick={() => onCloseMobile?.()}

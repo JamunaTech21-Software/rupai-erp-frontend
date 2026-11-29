@@ -1,3 +1,21 @@
+// Budget Management (RP1-238): the designed pages in the design's order (Finance Dashboard has no design, so it is
+// left out). One on / off switch per page: only pages switched on appear, so testers see only finished pages.
+// Each FE budget story switches its own page on when it is done.
+export const budgetPages = [
+  { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: false },
+  { id: "budget-annual-planning", label: "Annual Budget Planning", path: "/budget-annual-planning", enabled: false },
+  { id: "budget-entry", label: "Budget Entry", path: "/budget-entry", enabled: false },
+  { id: "budget-department", label: "Department Budget", path: "/budget-department", enabled: false },
+  { id: "budget-monthly-allocation", label: "Monthly Allocation", path: "/budget-monthly-allocation", enabled: false },
+  { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: false },
+  { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: false },
+  { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: false },
+  { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: false },
+  { id: "budget-utilization", label: "Budget Utilization", path: "/budget-utilization", enabled: false },
+  { id: "budget-expense-forecast", label: "Expense Forecast", path: "/budget-expense-forecast", enabled: false },
+  { id: "budget-settings", label: "Budget Settings", path: "/budget-settings", enabled: true },
+];
+
 export const navSections = [
   {
     label: null,
@@ -404,6 +422,7 @@ export const navSections = [
           { id: "ledger", label: "Ledger" },
           { id: "expenses", label: "Expenses" },
           { id: "balance-sheet", label: "Balance Sheet" },
+          { id: "budget-mgmt", label: "Budget Management", children: budgetPages.filter((page) => page.enabled) },
         ],
       },
     ],
