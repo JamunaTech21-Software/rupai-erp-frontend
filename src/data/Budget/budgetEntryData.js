@@ -3,10 +3,9 @@ const budgetEntryData = {
   title: "Budget Entry",
   subtitle: "Add or edit budget head with annual amount and monthly allocation.",
   path: "/budget-entry",
-  // Back to List is the Department Budget page (RP1-250). Until that page is built the button stays hidden and a
-  // save starts a new entry instead of going to the list.
+  // Back to List and every save go to the Department Budget page (RP1-250).
   listPath: "/budget-department",
-  listReady: false,
+  listReady: true,
 
   monthShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   monthNames: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

@@ -72,6 +72,8 @@ const AnnualBudgetList = lazyPage(() => import("./pages/Budget/AnnualBudgetList"
 const AnnualBudgetPlanning = lazyPage(() => import("./pages/Budget/AnnualBudgetPlanning"));
 const BudgetEntry = lazyPage(() => import("./pages/Budget/BudgetEntry"));
 const BudgetApproval = lazyPage(() => import("./pages/Budget/BudgetApproval"));
+const DepartmentBudget = lazyPage(() => import("./pages/Budget/DepartmentBudget"));
+const AddDepartmentBudget = lazyPage(() => import("./pages/Budget/AddDepartmentBudget"));
 
 // Only in the built site: while developing, Vite would load all pages one by one and slow the first screen down.
 if (import.meta.env.PROD) setTimeout(() => loaders.forEach((load) => load().catch(() => {})), 500);
@@ -429,6 +431,20 @@ const router = createBrowserRouter([
         element: <Page><BudgetEntry /></Page>,
         handle: {
           title: "Budget Entry",
+        },
+      },
+      {
+        path: "budget-department",
+        element: <Page><DepartmentBudget /></Page>,
+        handle: {
+          title: "Department Budget",
+        },
+      },
+      {
+        path: "budget-department/new",
+        element: <Page><AddDepartmentBudget /></Page>,
+        handle: {
+          title: "Add Department Budget",
         },
       },
       {

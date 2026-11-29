@@ -32,6 +32,7 @@ import {
 import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import TableSkeleton from "../../components/common/TableSkeleton";
+import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits } from "../../lib/money";
@@ -82,35 +83,6 @@ const TypePill = ({ type, label }) => {
       <Icon className='h-3.5 w-3.5' />
       {label}
     </span>
-  );
-};
-
-// The Approval Workflow of the design: Prepared, then one numbered step per level, in a row.
-const WorkflowRow = ({ workflow, requestDate, requestedByName }) => {
-  const steps = workflow?.steps ?? [];
-  const prepared = workflow?.prepared;
-  const dot = { done: "border-emerald-600 bg-emerald-600 text-white", current: "border-blue-600 bg-blue-600 text-white", rejected: "border-red-600 bg-red-600 text-white", pending: "border-slate-400 bg-white text-slate-600" };
-  const items = [{ key: "prepared", name: "Prepared", state: "done", sub: [day(prepared?.at ?? requestDate), prepared?.byName ?? requestedByName].filter((value) => value && value !== "-") }].concat(
-    steps.map((step) => ({ key: step.key ?? step.position, name: step.name, state: step.state, sub: [step.state === "done" && step.actedAt ? day(step.actedAt) : `(${step.stateLabel})`, step.actedByName].filter(Boolean), comment: step.comment })),
-  );
-  return (
-    <ol className='grid gap-3' style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
-      {items.map((item, index) => (
-        <li key={item.key} className='relative flex flex-col items-center text-center'>
-          {index < items.length - 1 && <span className='absolute left-[calc(50%+18px)] right-[calc(-50%+18px)] top-3.5 h-px bg-slate-300' />}
-          <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-bold ${dot[item.state] ?? dot.pending}`}>
-            {item.state === "done" ? <Check className='h-4 w-4' /> : item.state === "rejected" ? <X className='h-4 w-4' /> : index}
-          </span>
-          <p className='mt-1.5 text-xs font-semibold leading-tight text-slate-900'>{item.name}</p>
-          {item.sub.map((line) => (
-            <p key={line} className='text-[11px] leading-tight text-slate-600'>
-              {line}
-            </p>
-          ))}
-          {item.comment && <p className='mt-0.5 text-[11px] italic leading-tight text-slate-500'>“{item.comment}”</p>}
-        </li>
-      ))}
-    </ol>
   );
 };
 
@@ -660,7 +632,7 @@ const BudgetApproval = () => {
             <Panel icon={GitBranch} title='Approval Workflow'>
               <div className='overflow-x-auto'>
                 <div className='min-w-[22rem]'>
-                  <WorkflowRow workflow={request.workflow} requestDate={request.requestDate} requestedByName={request.requestedByName} />
+                  <WorkflowSteps workflow={request.workflow} requestDate={request.requestDate} requestedByName={request.requestedByName} />
                 </div>
               </div>
             </Panel>
