@@ -637,7 +637,7 @@ const AnnualBudgetPlanning = () => {
                     const info = headInfo(line.head);
                     const problem = lineError(index);
                     return (
-                      <tr key={index} onClick={() => setSelected(index)} className={`cursor-pointer ${selected === index ? "bg-emerald-50/60" : "hover:bg-slate-50/60"} ${problem ? "bg-red-50/60" : ""}`}>
+                      <tr key={index} onClick={() => setSelected(index)} className={`cursor-pointer ${selected === index ? "bg-emerald-100" : "hover:bg-slate-50"} ${problem ? "bg-red-50/60" : ""}`}>
                         <td className='px-3 py-2.5 xl:px-2 xl:py-2'>{index + 1}</td>
                         <td className='px-3 py-2.5 xl:px-2 xl:py-2 font-medium text-slate-900'>
                           {info?.label ?? line.head}
