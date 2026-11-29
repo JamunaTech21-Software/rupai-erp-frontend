@@ -70,6 +70,7 @@ const WeatherStationSetup = lazyPage(() => import("./pages/Weather/WeatherStatio
 const BudgetSettings = lazyPage(() => import("./pages/Budget/BudgetSettings"));
 const AnnualBudgetList = lazyPage(() => import("./pages/Budget/AnnualBudgetList"));
 const AnnualBudgetPlanning = lazyPage(() => import("./pages/Budget/AnnualBudgetPlanning"));
+const BudgetEntry = lazyPage(() => import("./pages/Budget/BudgetEntry"));
 
 // Only in the built site: while developing, Vite would load all pages one by one and slow the first screen down.
 if (import.meta.env.PROD) setTimeout(() => loaders.forEach((load) => load().catch(() => {})), 500);
@@ -420,6 +421,13 @@ const router = createBrowserRouter([
         element: <Page><AnnualBudgetPlanning /></Page>,
         handle: {
           title: "Annual Budget Planning",
+        },
+      },
+      {
+        path: "budget-entry",
+        element: <Page><BudgetEntry /></Page>,
+        handle: {
+          title: "Budget Entry",
         },
       },
 
