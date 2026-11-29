@@ -7,7 +7,9 @@ import { useApi } from "../../lib/useApi";
 // (`/budget-workflow/:docType/:id`); a new one shows the Required levels of Budget Settings, all pending.
 // `reloadKey` changes when the page wants the card read again (after a save or a workflow action).
 
+// No date yet (null) shows nothing; new Date(null) would be 1 Jan 1970.
 const when = (value) => {
+  if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 };

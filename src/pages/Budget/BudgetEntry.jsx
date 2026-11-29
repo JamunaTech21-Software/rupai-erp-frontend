@@ -316,6 +316,8 @@ const BudgetEntry = () => {
   };
 
   const submit = async () => {
+    // Nothing to approve without a line: say so, without saving.
+    if (lines.length === 0) return toast.error("Add at least one budget line before submitting.");
     setBusy("submit");
     let id = savedId;
     try {

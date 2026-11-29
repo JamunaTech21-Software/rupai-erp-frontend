@@ -9,7 +9,7 @@ export const budgetPages = [
   { id: "budget-monthly-allocation", label: "Monthly Allocation", path: "/budget-monthly-allocation", enabled: false },
   { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: false },
   { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: false },
-  { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: false },
+  { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: true },
   { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: false },
   { id: "budget-utilization", label: "Budget Utilization", path: "/budget-utilization", enabled: false },
   { id: "budget-expense-forecast", label: "Expense Forecast", path: "/budget-expense-forecast", enabled: false },
