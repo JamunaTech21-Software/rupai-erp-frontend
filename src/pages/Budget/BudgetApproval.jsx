@@ -574,12 +574,16 @@ const BudgetApproval = () => {
               )}
             </Panel>
 
-            <Panel icon={BarChart3} title='Monthly Approval Trend'>
+            <Panel
+              icon={BarChart3}
+              title='Monthly Approval Trend'
+              action={data?.monthlyTrendRange?.label && <span className='text-xs font-semibold text-slate-600'>{data.monthlyTrendRange.label}</span>}
+            >
               <div className='h-56'>
                 <ResponsiveContainer width='100%' height='100%'>
                   <BarChart data={data?.monthlyTrend ?? []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#e2e8f0' />
-                    <XAxis dataKey='label' tick={{ fontSize: 11 }} />
+                    <XAxis dataKey='label' tick={{ fontSize: 10 }} interval='preserveStartEnd' minTickGap={4} tickFormatter={(label) => String(label).replace(/^(\w{3}) \d{2}(\d{2})$/, "$1 '$2")} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                     <Tooltip />
                     <Legend verticalAlign='top' height={28} iconType='square' wrapperStyle={{ fontSize: 12 }} />
