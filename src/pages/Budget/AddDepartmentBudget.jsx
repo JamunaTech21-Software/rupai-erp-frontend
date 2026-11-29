@@ -25,11 +25,14 @@ const EMPTY_LINE = { head: "", subHead: "", unit: "", annualAmount: "" };
 
 const FieldError = ({ message }) => (message ? <p className='mt-1 text-xs text-red-500'>{message}</p> : null);
 
+// The label fills the spare height of its grid row, so the boxes in a row line up even when a long label wraps.
 const Field = ({ label, required, optional, error, children, className = "" }) => (
-  <div className={className}>
-    <label className='mb-1 block text-sm font-semibold text-slate-800'>
-      {label} {required && <span className='text-red-500'>*</span>}
-      {optional && <span className='font-normal text-slate-500'>(Optional)</span>}
+  <div className={`flex flex-col ${className}`}>
+    <label className='mb-1 flex flex-1 items-end text-sm font-semibold text-slate-800'>
+      <span>
+        {label} {required && <span className='text-red-500'>*</span>}
+        {optional && <span className='font-normal text-slate-500'>(Optional)</span>}
+      </span>
     </label>
     {children}
     <FieldError message={error} />
@@ -390,7 +393,7 @@ const AddDepartmentBudget = () => {
           </Card>
 
           <Card icon={Layers} title='Budget Head & Amount'>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_1.2fr]'>
+            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_1.4fr]'>
               <Field label='Budget Head' required error={errors["lines.0.head"]}>
                 <Select value={line.head} disabled={disabled} onChange={(event) => setLineValue("head", event.target.value)} className={`${boxClass(errors["lines.0.head"])} cursor-pointer`}>
                   <option value=''>Select Budget Head</option>

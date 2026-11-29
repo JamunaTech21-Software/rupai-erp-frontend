@@ -6,7 +6,7 @@ import { ArrowLeft, BarChart3, CalendarDays, Download, FileText, Info, Layers, P
 import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
-import { api } from "../../lib/api";
+import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal, round2 } from "../../lib/budgetMath";
@@ -24,11 +24,14 @@ const emptyLine = (method, seasonal) => ({ head: "", subHead: "", unit: "", annu
 
 const FieldError = ({ message }) => (message ? <p className='mt-1 text-xs text-red-500'>{message}</p> : null);
 
+// The label fills the spare height of its grid row, so the boxes in a row line up even when a long label wraps.
 const Field = ({ label, required, optional, error, children }) => (
-  <div>
-    <label className='mb-1 block text-xs font-semibold text-slate-700'>
-      {label} {required && <span className='text-red-500'>*</span>}
-      {optional && <span className='font-normal text-slate-500'>(Optional)</span>}
+  <div className='flex flex-col'>
+    <label className='mb-1 flex flex-1 items-end text-xs font-semibold text-slate-700'>
+      <span>
+        {label} {required && <span className='text-red-500'>*</span>}
+        {optional && <span className='font-normal text-slate-500'>(Optional)</span>}
+      </span>
     </label>
     {children}
     <FieldError message={error} />
@@ -287,7 +290,8 @@ const BudgetEntry = () => {
         monthPercents: linePercents(item).map((value) => (value === "" ? null : Number(value))),
       })),
     };
-    const result = savedId ? await api.put(`/department-budgets/${savedId}`, body) : await api.post("/department-budgets", body);
+    // An unchanged saved draft is already saved (the backend refuses an edit that changes nothing).
+    const result = savedId ? await api.put(`/department-budgets/${savedId}`, body).catch((error) => (isNoChanges(error) ? null : Promise.reject(error))) : await api.post("/department-budgets", body);
     if (uploaded.length) {
       setNewFiles([]);
       setAttachments((current) => [...current, ...uploaded.map((id, index) => ({ id, url: null, name: newFiles[index]?.name ?? "File" }))]);
