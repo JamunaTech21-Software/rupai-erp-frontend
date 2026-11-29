@@ -28,6 +28,7 @@ import ApprovalWorkflowCard from "../../components/budget/ApprovalWorkflowCard";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits, takaShort } from "../../lib/money";
+import { methodPercents, monthAmounts, round2 } from "../../lib/budgetMath";
 import annualBudgetData from "../../data/Budget/annualBudgetData";
 
 const DOC_TYPE = "ANNUAL_BUDGET";
@@ -37,21 +38,6 @@ const today = () => new Date().toLocaleDateString("en-CA");
 const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${error ? "border-red-500" : "border-slate-300"}`;
 const readOnlyBox = "flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600";
-const round2 = (value) => Math.round(value * 100) / 100;
-
-// The same 12 % and amounts the server works out (budgets.ts): Equal = 8.33 % (December the rest), Seasonal from
-// Budget Settings; amounts in whole taka with December taking what rounding left.
-const methodPercents = (method, seasonal) => {
-  if (method === "SEASONAL" && seasonal?.length === 12) return [...seasonal];
-  const each = Math.floor((100 / 12) * 100) / 100;
-  return [...Array(11).fill(each), round2(100 - each * 11)];
-};
-const monthAmounts = (amount, percents) => {
-  const out = percents.slice(0, 11).map((percent) => Math.round((amount * (Number(percent) || 0)) / 100));
-  out.push(round2(amount - out.reduce((sum, value) => sum + value, 0)));
-  return out;
-};
-
 const EMPTY = { budgetName: "", financialYear: "", estate: "", budgetType: "ANNUAL", category: "BOTH", preparationDate: today(), remarks: "" };
 const EMPTY_LINE = { head: "", department: "", costCenter: "ALL_DIVISIONS", annualAmount: "", allocationMethod: "" };
 

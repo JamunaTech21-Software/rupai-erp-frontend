@@ -379,7 +379,10 @@ const BudgetSettings = () => {
                       <FieldError message={errors[`approvalLevels.${index}.role`]} />
                     </td>
                     <td className='px-2 py-2 text-right'>
-                      <Switch label={`${level.name} required`} checked={level.required} disabled={!editingLevels || locked} onChange={(value) => setLevel(index, { required: value })} />
+                      {/* The label makes a click on the drawn switch reach its hidden checkbox. */}
+                      <label className={`inline-flex ${!editingLevels || locked ? "cursor-not-allowed" : "cursor-pointer"}`}>
+                        <Switch label={`${level.name} required`} checked={level.required} disabled={!editingLevels || locked} onChange={(value) => setLevel(index, { required: value })} />
+                      </label>
                     </td>
                   </tr>
                 ))}
