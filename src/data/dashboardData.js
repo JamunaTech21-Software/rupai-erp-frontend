@@ -3,7 +3,7 @@
 // Each FE budget story switches its own page on when it is done.
 export const budgetPages = [
   { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: false },
-  { id: "budget-annual-planning", label: "Annual Budget Planning", path: "/budget-annual-planning", enabled: false },
+  { id: "budget-annual-planning", label: "Annual Budget Planning", path: "/budget-planning", enabled: true },
   { id: "budget-entry", label: "Budget Entry", path: "/budget-entry", enabled: false },
   { id: "budget-department", label: "Department Budget", path: "/budget-department", enabled: false },
   { id: "budget-monthly-allocation", label: "Monthly Allocation", path: "/budget-monthly-allocation", enabled: false },
