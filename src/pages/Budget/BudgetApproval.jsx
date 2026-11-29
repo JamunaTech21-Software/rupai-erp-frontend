@@ -95,6 +95,8 @@ const BudgetApproval = () => {
   const [ticked, setTicked] = useState([]); // rows ticked for bulk approve
   const [open, setOpen] = useState({ lines: false, justification: true });
   const [dialog, setDialog] = useState(null); // { action, bulk }
+  const [viewOpen, setViewOpen] = useState(false); // the eye icon's popup: the details of one request
+  const [dialogRow, setDialogRow] = useState(null); // the row whose Approve / Reject button opened the dialog
   const [text, setText] = useState("");
   const [fieldError, setFieldError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -153,8 +155,8 @@ const BudgetApproval = () => {
 
   const view = (row) => {
     setSelected({ docType: row.docType, id: row.id });
-    // On a narrow screen the details are below the table.
-    if (window.innerWidth < 1280) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    // Below 2xl the details are under the table.
+    if (window.innerWidth < 1536) setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
   // =========================================================
@@ -165,6 +167,13 @@ const BudgetApproval = () => {
   const allTicked = tickable.length > 0 && tickable.every((row) => ticked.some((item) => item.id === row.id));
   const toggleTick = (row) => setTicked((current) => (current.some((item) => item.id === row.id) ? current.filter((item) => item.id !== row.id) : [...current, { docType: row.docType, id: row.id }]));
   const toggleAll = () => setTicked(allTicked ? [] : tickable.map((row) => ({ docType: row.docType, id: row.id })));
+
+  // Approve / Reject straight from a row's Status cell: the row becomes the selected request first.
+  const rowAct = (row, action) => {
+    setSelected({ docType: row.docType, id: row.id });
+    setDialogRow(row);
+    openDialog(action);
+  };
 
   const openDialog = (action, bulk = false) => {
     setDialog({ action, bulk });
@@ -190,6 +199,7 @@ const BudgetApproval = () => {
         setTicked((current) => current.filter((item) => item.id !== selected.id));
       }
       setDialog(null);
+      setViewOpen(false);
       refresh();
     } catch (error) {
       const message = error?.fields?.[spec.field] ?? error?.fields?.items;
@@ -288,7 +298,7 @@ const BudgetApproval = () => {
         </div>
       </div>
 
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1fr_26rem]'>
+      <div className='grid grid-cols-1 gap-4 2xl:grid-cols-[1fr_26rem]'>
         {/* =====================================================
             LEFT: CARDS / TABS / FILTERS / TABLE / CHARTS
         ====================================================== */}
@@ -390,7 +400,7 @@ const BudgetApproval = () => {
               </div>
             )}
             <div className='overflow-x-auto'>
-              <table className='w-full min-w-[980px] text-left text-sm'>
+              <table className='w-full min-w-[1000px] text-left text-sm min-[1800px]:min-w-[1080px]'>
                 <thead>
                   <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
                     <th className='w-10 px-3 py-3'>
@@ -446,7 +456,39 @@ const BudgetApproval = () => {
                             <td className='px-2 py-3'>{row.requestedByName ?? "-"}</td>
                             <td className='whitespace-nowrap px-2 py-3'>{day(row.requestDate)}</td>
                             <td className='px-2 py-3'>
-                              <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${budgetApprovalData.statusBadge[row.status] ?? ""}`}>{row.statusLabel}</span>
+                              <div className='flex flex-nowrap items-center gap-1.5'>
+                                <span className={`whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${budgetApprovalData.statusBadge[row.status] ?? ""}`}>{row.statusLabel}</span>
+                                {row.canAct && (
+                                  <>
+                                    <button
+                                      type='button'
+                                      title='Approve'
+                                      aria-label={`Approve ${row.code}`}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        rowAct(row, "approve");
+                                      }}
+                                      className='flex h-7 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-emerald-700 px-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 min-[1800px]:px-2'
+                                    >
+                                      <Check className='h-3.5 w-3.5' />
+                                      <span className='hidden min-[1800px]:inline'>Approve</span>
+                                    </button>
+                                    <button
+                                      type='button'
+                                      title='Reject'
+                                      aria-label={`Reject ${row.code}`}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        rowAct(row, "reject");
+                                      }}
+                                      className='flex h-7 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-red-300 bg-red-50 px-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-100 min-[1800px]:px-2'
+                                    >
+                                      <X className='h-3.5 w-3.5' />
+                                      <span className='hidden min-[1800px]:inline'>Reject</span>
+                                    </button>
+                                  </>
+                                )}
+                              </div>
                               {row.infoRequested && <p className='mt-0.5 whitespace-nowrap text-[11px] font-semibold text-blue-700'>Info requested</p>}
                             </td>
                             <td className='px-2 py-3'>
@@ -455,7 +497,8 @@ const BudgetApproval = () => {
                                 title='View'
                                 onClick={(event) => {
                                   event.stopPropagation();
-                                  view(row);
+                                  setSelected({ docType: row.docType, id: row.id });
+                                  setViewOpen(true);
                                 }}
                                 className='cursor-pointer text-slate-600 hover:text-emerald-700'
                               >
@@ -672,6 +715,94 @@ const BudgetApproval = () => {
       </div>
 
       {/* =====================================================
+          VIEW POPUP (eye icon): one request, approve it without ticking
+      ====================================================== */}
+
+      {viewOpen && selected && (
+        <div className='fixed inset-0 z-[9998] flex items-start justify-center overflow-y-auto bg-black/40 px-3 py-6 sm:px-4' onMouseDown={(event) => event.target === event.currentTarget && setViewOpen(false)}>
+          <div role='dialog' aria-modal='true' className='w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-2xl'>
+            <div className='flex items-center justify-between gap-2 bg-emerald-800 px-5 py-3.5 text-white'>
+              <h2 className='min-w-0 truncate text-lg font-bold'>{request ? request.requestCode + " – " + request.title : "Request Details"}</h2>
+              <button type='button' onClick={() => setViewOpen(false)} aria-label='Close' title='Close' className='flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-white/15'>
+                <X className='h-5 w-5' />
+              </button>
+            </div>
+            <div className='max-h-[calc(100vh-12rem)] space-y-4 overflow-y-auto p-5'>
+              {detail.error ? (
+                <p className='text-sm text-red-600'>{detail.error.message}</p>
+              ) : !request || request.id !== selected.id ? (
+                <div className='h-48 animate-pulse rounded-md bg-slate-100' />
+              ) : (
+                <>
+                  <dl className='divide-y divide-slate-100 text-sm'>
+                    {detailRows.map(([label, value]) => (
+                      <div key={label} className='grid grid-cols-[8.5rem_1fr] gap-2 py-1.5'>
+                        <dt className='text-slate-600'>{label}</dt>
+                        <dd className='min-w-0 break-words font-medium text-slate-900'>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {request.lines?.length > 0 && (
+                    <div>
+                      <p className='mb-1 text-sm font-bold text-slate-900'>{lineTitle}</p>
+                      <ul className='divide-y divide-slate-100 rounded-md border border-slate-200 text-sm'>
+                        {request.lines.map((line, index) => (
+                          <li key={index} className='flex justify-between gap-3 px-3 py-1.5'>
+                            <span>{line.headLabel ?? line.fromHeadLabel + " → " + line.toHeadLabel}</span>
+                            <span className='font-semibold'>{takaDigits(line.revisionAmount ?? line.amount)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div>
+                    <p className='mb-1 text-sm font-bold text-slate-900'>Justification</p>
+                    <p className='whitespace-pre-line text-sm text-slate-700'>{request.justification || "No justification given."}</p>
+                  </div>
+                  {(request.attachments ?? []).length > 0 && (
+                    <div>
+                      <p className='mb-1 text-sm font-bold text-slate-900'>Attachments ({request.attachments.length})</p>
+                      <ul className='space-y-1.5'>
+                        {request.attachments.map((file) => (
+                          <li key={file.id ?? file.url} className='flex items-center gap-2 text-sm'>
+                            <FileText className='h-5 w-5 shrink-0 text-red-500' />
+                            <span className='min-w-0 flex-1 truncate'>{file.name}</span>
+                            <a href={file.url} target='_blank' rel='noreferrer' title='Download' className='text-slate-600 hover:text-emerald-700'>
+                              <Download className='h-4 w-4' />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div>
+                    <p className='mb-2 text-sm font-bold text-slate-900'>Approval Workflow</p>
+                    <div className='overflow-x-auto'>
+                      <div className='min-w-[26rem]'>
+                        <WorkflowSteps workflow={request.workflow} requestDate={request.requestDate} requestedByName={request.requestedByName} />
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            {/* Close, and Approve while the request is pending (Reject, Return and Request Info stay in the row and the action bar). */}
+            <div className='flex justify-end gap-2 border-t border-slate-100 p-4'>
+              <button type='button' onClick={() => setViewOpen(false)} className='h-10 cursor-pointer rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50'>
+                Close
+              </button>
+              {canAct && request?.id === selected.id && (
+                <button type='button' onClick={() => openDialog("approve")} className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800'>
+                  <Check className='h-4 w-4' />
+                  Approve
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================
           ACTION POPUP
       ====================================================== */}
 
@@ -685,10 +816,10 @@ const BudgetApproval = () => {
               </button>
             </div>
             <div className='space-y-3 p-5'>
-              {!dialog.bulk && request && (
+              {!dialog.bulk && (request?.id === selected?.id || dialogRow) && (
                 <p className='text-sm text-slate-700'>
-                  <span className='font-semibold'>{request.requestCode}</span> – {request.title}
-                  {request.workflow?.currentLevel?.name && <span className='block text-xs text-slate-500'>Step: {request.workflow.currentLevel.name}</span>}
+                  <span className='font-semibold'>{request?.id === selected?.id ? request.requestCode : dialogRow.code}</span> – {request?.id === selected?.id ? request.title : dialogRow.title}
+                  {request?.id === selected?.id && request.workflow?.currentLevel?.name && <span className='block text-xs text-slate-500'>Step: {request.workflow.currentLevel.name}</span>}
                 </p>
               )}
               <label className='block text-xs font-semibold text-slate-700'>
