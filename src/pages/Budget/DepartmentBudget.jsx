@@ -417,10 +417,10 @@ const DepartmentBudget = () => {
                 <p className='py-12 text-center text-sm text-slate-500'>No department amounts yet.</p>
               ) : (
                 <div className='grid grid-cols-1 items-center gap-4 sm:grid-cols-[13rem_1fr]'>
-                  <div className='relative mx-auto h-52 w-52'>
+                  <div className='relative mx-auto h-48 w-48 sm:h-52 sm:w-52'>
                     <ResponsiveContainer width='100%' height='100%'>
                       <PieChart>
-                        <Pie data={share} dataKey='amount' nameKey='label' innerRadius='52%' outerRadius='95%' isAnimationActive={false}>
+                        <Pie data={share} dataKey='amount' nameKey='label' innerRadius='64%' outerRadius='98%' stroke={share.length > 1 ? "#fff" : "none"} isAnimationActive={false}>
                           {share.map((item, index) => (
                             <Cell key={item.department} fill={colorOf(item.department, index)} />
                           ))}
@@ -428,8 +428,8 @@ const DepartmentBudget = () => {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center'>
-                      <span className='text-lg font-bold text-slate-900'>{takaShort(shareTotal)}</span>
-                      <span className='text-xs text-slate-600'>Total Budget</span>
+                      <span className='max-w-[58%] text-sm font-bold leading-tight text-slate-900 sm:text-base'>{takaShort(shareTotal)}</span>
+                      <span className='mt-0.5 text-[11px] text-slate-600 sm:text-xs'>Total Budget</span>
                     </div>
                   </div>
                   <ul className='space-y-2.5 text-sm'>

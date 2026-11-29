@@ -205,6 +205,9 @@ export const notifySaved = (result, message) => {
   if (!result?.pending) toast.success(message);
 };
 
+// The backend refuses an edit that changes nothing; a save before Submit can treat that as "already saved".
+export const isNoChanges = (error) => error?.message === "There are no changes to save.";
+
 export const api = {
   get: (path, params) => send("GET", path, { params }),
   // `options.quiet` skips the "Sent for approval" toast (bulk loops show one summary instead).

@@ -25,7 +25,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import ApprovalWorkflowCard from "../../components/budget/ApprovalWorkflowCard";
-import { api } from "../../lib/api";
+import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, round2 } from "../../lib/budgetMath";
@@ -196,7 +196,10 @@ const AnnualBudgetPlanning = () => {
     if (!values.costCenter) problems.costCenter = "Division / Cost Center is required";
     if (!(Number(values.annualAmount) > 0)) problems.annualAmount = "Must be more than 0.";
     if (!values.allocationMethod) problems.allocationMethod = "Allocation Method is required";
-    if (Object.keys(problems).length) return setLineErrors(problems);
+    if (Object.keys(problems).length) {
+      setLineErrors(problems);
+      return toast.error("Please correct the highlighted fields.");
+    }
     const before = lineModal.index === null ? null : lines[lineModal.index];
     // Equal / Seasonal take their %; Manual keeps the % it had (Equal to start with).
     const monthPercents = values.allocationMethod === "MANUAL" ? (before?.allocationMethod === "MANUAL" && before.monthPercents?.length === 12 ? before.monthPercents : methodPercents("EQUAL")) : methodPercents(values.allocationMethod, seasonal);
@@ -209,11 +212,15 @@ const AnnualBudgetPlanning = () => {
       clearLineErrors(lineModal.index);
       setSelected(lineModal.index);
     }
+    // The head is only on the page until Save Draft or Submit.
+    const name = headInfo(values.head)?.label ?? "Budget head";
+    toast.success(lineModal.index === null ? `${name} added to Budget Detail.` : `${name} updated.`);
     setLineModal(null);
   };
 
   const removeLine = () => {
     setLines((currentLines) => currentLines.filter((_, i) => i !== removing));
+    toast.success("Budget head removed.");
     setSelected(0);
     setErrors({});
     setRemoving(null);
@@ -291,7 +298,8 @@ const AnnualBudgetPlanning = () => {
         monthPercents: (line.allocationMethod === "MANUAL" && line.monthPercents?.length === 12 ? line.monthPercents : methodPercents(line.allocationMethod, seasonal)).map((value) => (value === "" ? null : Number(value))),
       })),
     };
-    const result = savedId ? await api.put(`/budgets/${savedId}`, body) : await api.post("/budgets", body);
+    // An unchanged saved draft is already saved (the backend refuses an edit that changes nothing).
+    const result = savedId ? await api.put(`/budgets/${savedId}`, body).catch((error) => (isNoChanges(error) ? null : Promise.reject(error))) : await api.post("/budgets", body);
     const id = result?.id ?? savedId;
     if (uploaded.length) {
       setNewFiles([]);
