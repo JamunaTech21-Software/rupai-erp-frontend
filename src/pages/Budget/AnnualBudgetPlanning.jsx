@@ -53,8 +53,8 @@ const Field = ({ label, required, error, children }) => (
   </div>
 );
 
-const Card = ({ icon: Icon, title, action, children, className = "", bodyClass = "p-4" }) => (
-  <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+const Card = ({ id, icon: Icon, title, action, children, className = "", bodyClass = "p-4" }) => (
+  <section id={id} className={`scroll-mt-4 rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
     <div className='flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-emerald-50/70 px-4 py-2.5'>
       <h3 className='flex items-center gap-2 text-base font-bold text-slate-900'>
         <Icon className='h-5 w-5 text-emerald-700' />
@@ -314,6 +314,12 @@ const AnnualBudgetPlanning = () => {
   };
 
   const submit = async () => {
+    // Nothing to approve without a budget head: say so and show the table, without saving.
+    if (lines.length === 0) {
+      toast.error("Add at least one budget head before submitting.");
+      document.getElementById("budget-detail")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     setBusy("submit");
     let id = savedId;
     try {
@@ -556,6 +562,7 @@ const AnnualBudgetPlanning = () => {
 
       <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr_0.95fr]'>
         <Card
+          id='budget-detail'
           icon={BarChart3}
           title='Budget Detail (Budget Heads)'
           bodyClass='p-0'
