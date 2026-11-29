@@ -604,7 +604,7 @@ const BudgetApproval = () => {
 
           {request?.lines?.length > 0 && (
             <Fold icon={Layers} title={lineTitle} open={open.lines} onToggle={() => setOpen({ ...open, lines: !open.lines })}>
-              <table className='w-full text-sm'>
+              <table data-all-rows className='w-full text-sm'>
                 <thead>
                   <tr className='text-left text-xs font-bold text-slate-700'>
                     <th className='py-1'>{request.requestType === "TRANSFER" ? "From → To" : "Budget Head"}</th>
