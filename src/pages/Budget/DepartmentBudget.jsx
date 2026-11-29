@@ -23,7 +23,7 @@ const utilColor = (value) => (value >= 90 ? "bg-red-500" : value >= 75 ? "bg-amb
 const Panel = ({ icon: Icon, title, action, children, className = "", bodyClass = "p-4" }) => (
   <section className={`min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
     <div className='flex flex-wrap items-center justify-between gap-2 rounded-t-xl bg-emerald-50/70 px-4 py-2.5'>
-      <h3 className='flex items-center gap-2 text-base font-bold text-slate-900'>
+      <h3 className='flex min-w-0 items-center gap-2 text-sm font-bold text-slate-900 sm:text-base'>
         <Icon className='h-5 w-5 shrink-0 text-emerald-700' />
         {title}
       </h3>
@@ -203,40 +203,40 @@ const DepartmentBudget = () => {
           HEADER BANNER
       ====================================================== */}
 
-      <div className='flex flex-col gap-3 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex items-center gap-3'>
+      <div className='flex flex-col gap-3 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 via-white to-white p-4 shadow-sm xl:flex-row xl:items-center xl:justify-between'>
+        <div className='flex min-w-0 items-center gap-3'>
           <span className='flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600'>
             <Network className='h-7 w-7' />
           </span>
           <div>
-            <h2 className='text-xl font-bold text-blue-900'>{departmentBudgetData.title}</h2>
+            <h2 className='text-lg font-bold text-blue-900 sm:text-xl'>{departmentBudgetData.title}</h2>
             <p className='text-sm text-slate-600'>{departmentBudgetData.subtitle}</p>
           </div>
         </div>
-        <div className='flex flex-wrap gap-2'>
+        <div className='grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:flex-nowrap lg:justify-end [&_button]:whitespace-nowrap'>
           <button
             type='button'
             disabled={busy === "import"}
             onClick={() => importInput.current?.click()}
             title='Add department budgets from the filled template (saved as draft).'
-            className='flex h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60'
+            className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60'
           >
             <FileSpreadsheet className='h-4 w-4' />
             {busy === "import" ? "Importing..." : "Import (Excel)"}
           </button>
           <input ref={importInput} type='file' accept='.xlsx' className='hidden' onChange={pickImport} />
-          <button type='button' onClick={template} title='Download the import template' className='flex h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50'>
+          <button type='button' onClick={template} title='Download the import template' className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50'>
             <Download className='h-4 w-4' />
             Template
           </button>
           <div className='relative'>
-            <button type='button' disabled={!data} onClick={() => setExportOpen((open) => !open)} className='flex h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60'>
+            <button type='button' disabled={!data} onClick={() => setExportOpen((open) => !open)} className='flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60'>
               <Download className='h-4 w-4' />
               Export
               <ChevronDown className='h-4 w-4' />
             </button>
             {exportOpen && (
-              <div className='absolute right-0 top-full z-30 mt-1 w-40 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg'>
+              <div className='absolute left-0 top-full z-30 mt-1 w-40 sm:left-auto sm:right-0 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg'>
                 <button type='button' onClick={() => exportAs("xlsx")} className='block w-full cursor-pointer px-3 py-2 text-left hover:bg-slate-50'>
                   Excel (.xlsx)
                 </button>
@@ -246,7 +246,7 @@ const DepartmentBudget = () => {
               </div>
             )}
           </div>
-          <button type='button' onClick={() => navigate(departmentBudgetData.newPath)} className='flex h-10 cursor-pointer items-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800'>
+          <button type='button' onClick={() => navigate(departmentBudgetData.newPath)} className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800'>
             <Plus className='h-4 w-4' />
             Add Department Budget
           </button>
@@ -287,7 +287,7 @@ const DepartmentBudget = () => {
           </Select>
           {fields.category && <span className='mt-1 block font-normal text-red-500'>{fields.category}</span>}
         </label>
-        <button type='button' onClick={apply} className='flex h-10 cursor-pointer items-center justify-center gap-2 self-end rounded-md bg-emerald-700 px-6 text-sm font-semibold text-white hover:bg-emerald-800'>
+        <button type='button' onClick={apply} className='flex h-10 cursor-pointer items-center justify-center gap-2 self-end rounded-md bg-emerald-700 px-6 sm:col-span-2 lg:col-span-1 text-sm font-semibold text-white hover:bg-emerald-800'>
           <Search className='h-4 w-4' />
           Apply
         </button>
@@ -315,15 +315,15 @@ const DepartmentBudget = () => {
               CARDS
           ====================================================== */}
 
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5'>
             {cardList.map((card) => (
-              <div key={card.label} className={`flex items-center gap-3 rounded-xl border p-4 shadow-sm ${card.tone}`}>
-                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${card.iconTone}`}>
+              <div key={card.label} className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 shadow-sm sm:p-4 ${card.tone}`}>
+                <span className={`flex h-10 w-10 shrink-0 sm:h-12 sm:w-12 items-center justify-center rounded-full ${card.iconTone}`}>
                   <card.icon className='h-6 w-6' />
                 </span>
                 <div className='min-w-0'>
                   <p className='text-sm font-semibold text-slate-800'>{card.label}</p>
-                  <p className={`text-2xl font-bold leading-tight ${card.text}`}>{card.value}</p>
+                  <p className={`break-words text-xl font-bold leading-tight sm:text-2xl ${card.text}`}>{card.value}</p>
                 </div>
               </div>
             ))}
@@ -333,7 +333,7 @@ const DepartmentBudget = () => {
               DEPARTMENT-WISE BUDGET / SHARE
           ====================================================== */}
 
-          <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_1fr]'>
+          <div className='grid grid-cols-1 gap-4 2xl:grid-cols-[1.45fr_1fr]'>
             <Panel icon={BarChart3} title='Department-wise Budget' bodyClass='p-0'>
               <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
                 <table data-all-rows className={`${tableClass} min-w-[760px]`}>
@@ -434,11 +434,11 @@ const DepartmentBudget = () => {
                   </div>
                   <ul className='space-y-2.5 text-sm'>
                     {share.map((item, index) => (
-                      <li key={item.department} className='grid grid-cols-[auto_1fr_auto_auto] items-center gap-2'>
+                      <li key={item.department} className='grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-0.5 min-[420px]:grid-cols-[auto_1fr_auto_auto]'>
                         <span className='h-3.5 w-3.5 rounded-sm' style={{ backgroundColor: colorOf(item.department, index) }} />
                         <span className='truncate text-slate-800'>{item.label}</span>
                         <span className='text-slate-700'>{takaShort(item.amount)}</span>
-                        <span className='w-14 text-right text-slate-600'>({pct(item.percent)})</span>
+                        <span className='col-start-3 w-14 text-right text-slate-600 min-[420px]:col-start-auto'>({pct(item.percent)})</span>
                       </li>
                     ))}
                   </ul>
@@ -452,7 +452,7 @@ const DepartmentBudget = () => {
           ====================================================== */}
 
           {selected && (
-            <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr]'>
+            <div className='grid grid-cols-1 gap-4 2xl:grid-cols-2'>
               <Panel icon={Leaf} title={`Department Budget Details – ${selectedLabel}`} bodyClass='p-0'>
                 <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
                   <table data-all-rows className={`${tableClass} min-w-[600px]`}>
@@ -510,7 +510,7 @@ const DepartmentBudget = () => {
               </Panel>
 
               <Panel icon={CalendarDays} title={`Monthly Allocation – ${selectedLabel} (${takaShort(summary?.total)})`}>
-                <div className='h-72'>
+                <div className='h-60 sm:h-72'>
                   <ResponsiveContainer width='100%' height='100%'>
                     <BarChart data={monthly} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#e2e8f0' />
@@ -531,7 +531,7 @@ const DepartmentBudget = () => {
               SUMMARY / APPROVAL WORKFLOW
           ====================================================== */}
 
-          <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]'>
+          <div className='grid grid-cols-1 gap-4 2xl:grid-cols-[1.2fr_1fr]'>
             <Panel icon={Leaf} title={`Budget Summary${selectedLabel ? ` (${selectedLabel})` : ""}`} bodyClass='p-0'>
               <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
                 <table data-all-rows className={`${tableClass} min-w-[640px]`}>
