@@ -59,7 +59,9 @@ const iconMap = {
 };
 
 // A child is on the current page itself, or (a group such as Budget Management) through one of its own children.
-const holdsPath = (child, pathname) => child.path === pathname || Boolean(child.children?.some((sub) => sub.path === pathname));
+// A page's own sub-pages (its form, e.g. /budget-planning/form) count as the page.
+const onPath = (path, pathname) => Boolean(path) && (pathname === path || pathname.startsWith(`${path}/`));
+const holdsPath = (child, pathname) => child.path === pathname || Boolean(child.children?.some((sub) => onPath(sub.path, pathname)));
 
 export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
   const [expandedId, setExpandedId] = useState(null);
