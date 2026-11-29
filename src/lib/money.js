@@ -17,3 +17,6 @@ export const takaShort = (value) => {
   if (size >= 1e5) return `৳${(amount / 1e5).toFixed(2)} Lakh`;
   return taka(amount);
 };
+
+// "3.50 Cr": crores without the sign, for tables whose header already says (৳).
+export const crore = (value) => (isBlank(value) ? "-" : `${(Number(value) / 1e7).toFixed(2)} Cr`);
