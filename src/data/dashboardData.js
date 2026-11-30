@@ -8,7 +8,7 @@ export const budgetPages = [
   { id: "budget-department", label: "Department Budget", path: "/budget-department", enabled: true },
   { id: "budget-monthly-allocation", label: "Monthly Allocation", path: "/budget-monthly-allocation", enabled: true },
   { id: "budget-expenses", label: "Expense Entry", path: "/budget-expenses", enabled: true },
-  { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: false },
+  { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: true },
   { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: false },
   { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: true },
   { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: false },
