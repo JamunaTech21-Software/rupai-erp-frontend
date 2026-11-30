@@ -700,7 +700,7 @@ const MonthlyAllocation = () => {
               NOTES / ACTIONS
           ====================================================== */}
 
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto] lg:items-end'>
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto] lg:items-center'>
             <Panel icon={FileText} title='Notes'>
               <ul className='list-disc space-y-1 pl-5 text-sm text-slate-700'>
                 {(opts.notes ?? []).map((note) => (
