@@ -400,7 +400,7 @@ const BudgetApproval = () => {
               </div>
             )}
             <div className='overflow-x-auto'>
-              <table className='w-full min-w-[1000px] text-left text-sm min-[1800px]:min-w-[1080px]'>
+              <table className='w-full min-w-[1060px] text-left text-sm min-[1800px]:min-w-[1140px]'>
                 <thead>
                   <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
                     <th className='w-10 px-3 py-3'>
@@ -411,7 +411,7 @@ const BudgetApproval = () => {
                     <th className='px-2 py-3'>Request Code</th>
                     <th className='px-2 py-3'>Title / Particulars</th>
                     <th className='px-2 py-3'>Department</th>
-                    <th className='px-2 py-3 text-right'>Amount (৳)</th>
+                    <th className='min-w-32 whitespace-nowrap px-2 py-3 text-right'>Amount (৳)</th>
                     <th className='px-2 py-3'>Requested By</th>
                     <th className='px-2 py-3'>Request Date</th>
                     <th className='px-2 py-3'>Status</th>
@@ -450,9 +450,14 @@ const BudgetApproval = () => {
                               <TypePill type={row.requestType} label={row.requestTypeLabel} />
                             </td>
                             <td className='whitespace-nowrap px-2 py-3 font-medium text-slate-900'>{row.code}</td>
-                            <td className='max-w-56 px-2 py-3 text-slate-800'>{row.title}</td>
+                            {/* Wide enough for a short title on one line; a long one wraps to at most 2 lines (full text on hover). */}
+                            <td className='w-72 min-w-64 max-w-80 px-2 py-3 text-slate-800'>
+                              <span title={row.title} className='line-clamp-2 leading-5'>
+                                {row.title}
+                              </span>
+                            </td>
                             <td className='px-2 py-3'>{row.departmentLabel ?? "-"}</td>
-                            <td className='whitespace-nowrap px-2 py-3 text-right font-semibold'>{takaDigits(row.amount)}</td>
+                            <td className='min-w-32 whitespace-nowrap px-2 py-3 text-right font-semibold'>{takaDigits(row.amount)}</td>
                             <td className='px-2 py-3'>{row.requestedByName ?? "-"}</td>
                             <td className='whitespace-nowrap px-2 py-3'>{day(row.requestDate)}</td>
                             <td className='px-2 py-3'>
