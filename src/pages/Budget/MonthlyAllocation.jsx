@@ -113,12 +113,21 @@ const MonthlyAllocation = () => {
       setSaved(answer.allocation ?? null);
       setMethod(answer.allocationMethod ?? opts.defaultAllocationMethod ?? "EQUAL");
       setNotes(answer.notes ?? "");
+      return true;
     } catch (error) {
       setLoadError(error);
       setErrors(error?.fields ?? {});
+      return false;
     } finally {
       setLoading(false);
     }
+  };
+
+  // Add Monthly Allocation: a fresh allocation from the budget's current split, said so and shown (nothing is saved yet).
+  const startNew = async () => {
+    if (!(await load(applied, view, { fresh: true }))) return;
+    toast.success("New allocation started (not saved yet). Change the split, then Save Draft.");
+    document.getElementById("allocation-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   useEffect(() => {
@@ -343,11 +352,11 @@ const MonthlyAllocation = () => {
   const dataRow = (row) => (
     <tr key={row.key} className={row.balanced === false ? "bg-red-50/70" : "hover:bg-slate-50"}>
       <td className='px-2 py-2'>{row.sl}</td>
-      <td className='left px-2 py-2 font-medium text-slate-900'>{row.label}</td>
+      <td className='left px-2 py-2 font-medium text-slate-900 lg:whitespace-nowrap'>{row.label}</td>
       <td className='px-2 py-2'>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${monthlyAllocationData.categoryPill[row.category] ?? "bg-slate-100 text-slate-600"}`}>{row.categoryLabel ?? row.category}</span>
       </td>
-      <td className='num px-2 py-2'>{takaDigits(row.annualAmount)}</td>
+      <td className='num whitespace-nowrap px-2 py-2'>{takaDigits(row.annualAmount)}</td>
       {monthlyAllocationData.monthShort.map((month, index) => (
         <td key={month} className='px-1 py-2'>
           {monthCell(row, index)}
@@ -366,7 +375,7 @@ const MonthlyAllocation = () => {
         <td className='left px-2 py-2.5' colSpan={3}>
           {total.label}
         </td>
-        <td className='num px-2 py-2.5'>{takaDigits(total.annualAmount)}</td>
+        <td className='num whitespace-nowrap px-2 py-2.5'>{takaDigits(total.annualAmount)}</td>
         {(total.monthAmounts ?? []).map((value, index) => (
           <td key={index} className='px-1 py-2.5'>
             {short(value)}
@@ -434,7 +443,7 @@ const MonthlyAllocation = () => {
           <button
             type='button'
             disabled={!applied?.budget || Boolean(busy) || loading}
-            onClick={() => load(applied, view, { fresh: true })}
+            onClick={startNew}
             title='Start a new allocation from the budget’s current monthly split'
             className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60'
           >
@@ -519,6 +528,12 @@ const MonthlyAllocation = () => {
             ))}
           </div>
 
+          {!saved && (
+            <p className='rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800'>
+              <span className='mr-1.5 rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white'>New</span>
+              A new allocation from the budget's current monthly split. It is not saved yet: change the split, then Save Draft or Submit for Approval.
+            </p>
+          )}
           {saved && (
             <p className={`rounded-lg border px-4 py-2.5 text-sm ${editable ? "border-blue-100 bg-blue-50 text-blue-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
               Showing allocation <span className='font-semibold'>{saved.code}</span>{" "}
@@ -531,7 +546,7 @@ const MonthlyAllocation = () => {
               GRID / OVERVIEW / TREND / STATUS
           ====================================================== */}
 
-          <div className='grid grid-cols-1 gap-4 2xl:grid-cols-[1fr_24rem]'>
+          <div id='allocation-grid' className='grid scroll-mt-4 grid-cols-1 gap-4 2xl:grid-cols-[1fr_24rem]'>
             <Panel
               icon={Layers}
               title='Monthly Allocation Details'
@@ -572,13 +587,13 @@ const MonthlyAllocation = () => {
                       <th rowSpan={2} className='px-2 py-2'>
                         #
                       </th>
-                      <th rowSpan={2} className='left px-2 py-2'>
+                      <th rowSpan={2} className='left px-2 py-2 lg:whitespace-nowrap'>
                         {nameHeader}
                       </th>
                       <th rowSpan={2} className='px-2 py-2'>
                         Category
                       </th>
-                      <th rowSpan={2} className='num px-2 py-2'>
+                      <th rowSpan={2} className='num px-2 py-2 lg:whitespace-nowrap'>
                         Annual Amount (৳)
                       </th>
                       <th colSpan={12} className='border-b border-slate-200 px-2 py-1.5'>
@@ -677,7 +692,17 @@ const MonthlyAllocation = () => {
                 </div>
               </Panel>
 
-              <Panel icon={CheckCircle2} title='Allocation Status'>
+              <Panel
+                icon={CheckCircle2}
+                title='Allocation Status'
+                action={
+                  saved ? (
+                    <span className={`rounded px-2 py-0.5 text-xs font-semibold ${monthlyAllocationData.statusBadge[saved.status] ?? ""}`}>{saved.statusLabel}</span>
+                  ) : (
+                    <span className='rounded bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white'>New – not saved</span>
+                  )
+                }
+              >
                 {status ? (
                   <div className='flex items-start gap-3'>
                     {status.complete ? <CheckCircle2 className='h-7 w-7 shrink-0 text-emerald-600' /> : <AlertTriangle className='h-7 w-7 shrink-0 text-amber-500' />}
