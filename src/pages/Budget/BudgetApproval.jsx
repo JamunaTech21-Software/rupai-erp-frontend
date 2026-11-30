@@ -49,8 +49,9 @@ const day = (value) => {
 const fileSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes ?? 0) / 1024))} KB`);
 const TYPE_ICON = { BUDGET: Layers, REVISION: RefreshCw, TRANSFER: ArrowLeftRight, ALLOCATION: FileClock };
 
-const Panel = ({ icon: Icon, title, action, children, className = "" }) => (
-  <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+// A flex column: the body fills the card, so a stretched card can spread its content over the whole height.
+const Panel = ({ icon: Icon, title, action, children, className = "", bodyClass = "" }) => (
+  <section className={`flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
     <div className='flex items-center justify-between gap-2 rounded-t-xl bg-emerald-50/70 px-4 py-2.5'>
       <h3 className='flex items-center gap-2 text-base font-bold text-slate-900'>
         <Icon className='h-5 w-5 text-emerald-700' />
@@ -58,7 +59,7 @@ const Panel = ({ icon: Icon, title, action, children, className = "" }) => (
       </h3>
       {action}
     </div>
-    <div className='p-4'>{children}</div>
+    <div className={`flex-1 p-4 ${bodyClass}`}>{children}</div>
   </section>
 );
 
@@ -303,7 +304,8 @@ const BudgetApproval = () => {
             LEFT: CARDS / TABS / FILTERS / TABLE / CHARTS
         ====================================================== */}
 
-        <div className='min-w-0 space-y-4'>
+        {/* Both columns are flex columns whose last card fills the rest, so they end on one line (side by side from 2xl). */}
+        <div className='flex min-w-0 flex-col gap-4'>
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
             {cardList.map((card) => (
               <div key={card.label} className={`flex items-center gap-3 rounded-xl border p-4 shadow-sm ${card.tone}`}>
@@ -539,13 +541,13 @@ const BudgetApproval = () => {
             )}
           </section>
 
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-[0.9fr_1.1fr]'>
-            <Panel icon={PieIcon} title={`Request Summary by Type${fyLabel ? ` (${fyLabel})` : ""}`}>
+          <div className='grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[0.9fr_1.1fr]'>
+            <Panel icon={PieIcon} title={`Request Summary by Type${fyLabel ? ` (${fyLabel})` : ""}`} bodyClass='flex flex-col justify-center'>
               {summaryTotal === 0 ? (
                 <p className='py-10 text-center text-sm text-slate-500'>No requests in this financial year yet.</p>
               ) : (
-                <div className='grid grid-cols-1 items-center gap-3 sm:grid-cols-[11rem_1fr]'>
-                  <div className='relative mx-auto h-44 w-44'>
+                <div className='grid grid-cols-1 items-center gap-4 sm:grid-cols-[11rem_1fr] 2xl:grid-cols-[13rem_1fr]'>
+                  <div className='relative mx-auto h-44 w-44 2xl:h-52 2xl:w-52'>
                     <ResponsiveContainer width='100%' height='100%'>
                       <PieChart>
                         <Pie data={summary.filter((item) => item.count)} dataKey='count' nameKey='label' innerRadius='55%' outerRadius='95%' isAnimationActive={false}>
@@ -562,7 +564,7 @@ const BudgetApproval = () => {
                       <span className='text-xs text-slate-600'>Requests</span>
                     </div>
                   </div>
-                  <ul className='space-y-2.5 text-sm'>
+                  <ul className='space-y-3 text-sm'>
                     {summary.map((item) => (
                       <li key={item.type} className='flex items-center justify-between gap-2'>
                         <span className='flex items-center gap-2 text-slate-700'>
@@ -583,8 +585,9 @@ const BudgetApproval = () => {
               icon={BarChart3}
               title='Monthly Approval Trend'
               action={data?.monthlyTrendRange?.label && <span className='text-xs font-semibold text-slate-600'>{data.monthlyTrendRange.label}</span>}
+              bodyClass='flex flex-col'
             >
-              <div className='h-56'>
+              <div className='min-h-56 flex-1'>
                 <ResponsiveContainer width='100%' height='100%'>
                   <BarChart data={data?.monthlyTrend ?? []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#e2e8f0' />
@@ -606,8 +609,8 @@ const BudgetApproval = () => {
             RIGHT: REQUEST DETAILS
         ====================================================== */}
 
-        <div ref={detailRef} className='scroll-mt-4 space-y-4'>
-          <Panel icon={FileText} title='Request Details'>
+        <div ref={detailRef} className='flex min-w-0 scroll-mt-4 flex-col gap-4'>
+          <Panel icon={FileText} title='Request Details' className={request ? "" : "flex-1"}>
             {!selected ? (
               <p className='py-6 text-center text-sm text-slate-500'>Pick a request in the table to see its details.</p>
             ) : detail.error ? (
@@ -681,7 +684,7 @@ const BudgetApproval = () => {
           )}
 
           {request && (
-            <Panel icon={GitBranch} title='Approval Workflow'>
+            <Panel icon={GitBranch} title='Approval Workflow' className='flex-1'>
               <div className='overflow-x-auto'>
                 <div className='min-w-[22rem]'>
                   <WorkflowSteps workflow={request.workflow} requestDate={request.requestDate} requestedByName={request.requestedByName} />
