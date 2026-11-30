@@ -80,6 +80,7 @@ const BudgetRevisionList = lazyPage(() => import("./pages/Budget/BudgetRevisionL
 const BudgetRevision = lazyPage(() => import("./pages/Budget/BudgetRevision"));
 const BudgetTransferList = lazyPage(() => import("./pages/Budget/BudgetTransferList"));
 const BudgetTransfer = lazyPage(() => import("./pages/Budget/BudgetTransfer"));
+const BudgetDashboard = lazyPage(() => import("./pages/Budget/BudgetDashboard"));
 
 // Only in the built site: while developing, Vite would load all pages one by one and slow the first screen down.
 if (import.meta.env.PROD) setTimeout(() => loaders.forEach((load) => load().catch(() => {})), 500);
@@ -493,6 +494,13 @@ const router = createBrowserRouter([
         element: <Page><BudgetTransfer /></Page>,
         handle: {
           title: "Budget Transfer",
+        },
+      },
+      {
+        path: "budget-dashboard",
+        element: <Page><BudgetDashboard /></Page>,
+        handle: {
+          title: "Budget Dashboard",
         },
       },
       {

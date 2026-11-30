@@ -2,7 +2,7 @@
 // left out). One on / off switch per page: only pages switched on appear, so testers see only finished pages.
 // Each FE budget story switches its own page on when it is done.
 export const budgetPages = [
-  { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: false },
+  { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: true },
   { id: "budget-annual-planning", label: "Annual Budget Planning", path: "/budget-planning", enabled: true },
   { id: "budget-entry", label: "Budget Entry", path: "/budget-entry", enabled: true },
   { id: "budget-department", label: "Department Budget", path: "/budget-department", enabled: true },
