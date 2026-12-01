@@ -85,8 +85,9 @@ const optionList = (items) =>
 
 // Approved Budget / Actual / Committed / Available of the picked head (From or To box).
 const PositionRow = ({ position }) => (
+  // mt-auto keeps the figures at the bottom of the box, so the From and To rows line up when one box shows a warning.
   // Large screens: the four figures stay on one line with no wrapping (the row scrolls sideways if the box is too narrow).
-  <dl className='mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4 lg:flex lg:gap-1 lg:overflow-x-auto'>
+  <dl className='mt-auto grid grid-cols-2 pt-3 gap-2 text-center sm:grid-cols-4 lg:flex lg:gap-1 lg:overflow-x-auto'>
     {[
       ["Approved Budget", position?.budget],
       ["Actual Expense", position?.actual],
@@ -497,13 +498,13 @@ const BudgetTransfer = () => {
         <div id='transfer-details' className='min-w-0 scroll-mt-4'>
           <Card icon={ArrowLeftRight} title='Transfer Details' className='h-full'>
             <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
-              <div className='min-w-0 rounded-lg border border-red-100 p-3'>
+              <div className='flex min-w-0 flex-col rounded-lg border border-red-100 p-3'>
                 <h4 className='mb-2 flex items-center gap-1.5 rounded-md bg-red-50 px-2 py-1.5 text-sm font-bold'>
                   <ArrowUpRight className='h-4 w-4 text-red-600' />
                   <span className='text-red-600'>From (Debit)</span>
                   <span className='text-blue-900'>– Source Budget</span>
                 </h4>
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <div className='grid grid-cols-1 items-start gap-3 sm:grid-cols-2'>
                   <Field label='Budget Head' required error={pairErrors.fromHead}>
                     <Select value={pair.fromHead} onChange={(event) => setPairValue("fromHead", event.target.value)} disabled={disabled || !scope} className={boxClass(pairErrors.fromHead)}>
                       <option value=''>{!scope ? "Select department first" : deptPosition.loading ? "Loading..." : deptHeads.length ? "Select Budget Head" : "No budget heads"}</option>
@@ -530,12 +531,12 @@ const BudgetTransfer = () => {
                 <PositionRow position={fromBox} />
               </div>
 
-              <div className='min-w-0 rounded-lg border border-emerald-100 p-3'>
+              <div className='flex min-w-0 flex-col rounded-lg border border-emerald-100 p-3'>
                 <h4 className='mb-2 flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-1.5 text-sm font-bold text-emerald-800'>
                   <ArrowDown className='h-4 w-4' />
                   To (Credit) – Target Budget
                 </h4>
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <div className='grid grid-cols-1 items-start gap-3 sm:grid-cols-2'>
                   <Field label='Budget Head' required error={pairErrors.toHead}>
                     <Select value={pair.toHead} onChange={(event) => setPairValue("toHead", event.target.value)} disabled={disabled || !scope} className={boxClass(pairErrors.toHead)}>
                       <option value=''>{scope ? "Select Budget Head" : "Select department first"}</option>
@@ -553,14 +554,14 @@ const BudgetTransfer = () => {
               </div>
             </div>
 
-            <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[14rem_1fr_auto] lg:items-end'>
+            <div className='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[14rem_1fr_auto] lg:items-start'>
               <Field label='Transfer Amount (৳)' required error={pairErrors.amount}>
                 <input type='number' min='0' step='0.01' inputMode='decimal' value={pair.amount} disabled={disabled} onChange={(event) => setPairValue("amount", event.target.value)} placeholder='0' className={`${boxClass(pairErrors.amount)} text-right`} />
               </Field>
               <Field label='Line Remarks' optional>
                 <input type='text' maxLength={250} value={pair.remarks} disabled={disabled} onChange={(event) => setPairValue("remarks", event.target.value)} placeholder='e.g. Reallocation' className={boxClass()} />
               </Field>
-              <div className='flex gap-2 sm:col-span-2 lg:col-span-1'>
+              <div className='flex gap-2 sm:col-span-2 lg:col-span-1 lg:mt-5'>
                 {editingIndex !== null && (
                   <button type='button' onClick={cancelEdit} className='h-10 flex-1 cursor-pointer whitespace-nowrap rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:flex-none'>
                     Cancel
