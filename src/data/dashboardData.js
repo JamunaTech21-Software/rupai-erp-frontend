@@ -2,14 +2,14 @@
 // left out). One on / off switch per page: only pages switched on appear, so testers see only finished pages.
 // Each FE budget story switches its own page on when it is done.
 export const budgetPages = [
-  { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: false },
+  { id: "budget-dashboard", label: "Budget Dashboard", path: "/budget-dashboard", enabled: true },
   { id: "budget-annual-planning", label: "Annual Budget Planning", path: "/budget-planning", enabled: true },
   { id: "budget-entry", label: "Budget Entry", path: "/budget-entry", enabled: true },
   { id: "budget-department", label: "Department Budget", path: "/budget-department", enabled: true },
   { id: "budget-monthly-allocation", label: "Monthly Allocation", path: "/budget-monthly-allocation", enabled: true },
   { id: "budget-expenses", label: "Expense Entry", path: "/budget-expenses", enabled: true },
   { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: true },
-  { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: false },
+  { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: true },
   { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: true },
   { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: false },
   { id: "budget-utilization", label: "Budget Utilization", path: "/budget-utilization", enabled: false },
