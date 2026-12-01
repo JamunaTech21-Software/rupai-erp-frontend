@@ -85,15 +85,16 @@ const optionList = (items) =>
 
 // Approved Budget / Actual / Committed / Available of the picked head (From or To box).
 const PositionRow = ({ position }) => (
-  <dl className='mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4'>
+  // Large screens: the four figures stay on one line with no wrapping (the row scrolls sideways if the box is too narrow).
+  <dl className='mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4 lg:flex lg:gap-1 lg:overflow-x-auto'>
     {[
       ["Approved Budget", position?.budget],
       ["Actual Expense", position?.actual],
       ["Committed", position?.committed],
       ["Available", position?.available],
     ].map(([label, value], index) => (
-      <div key={label} className={`min-w-0 rounded-md px-1 py-1.5 ${index === 3 ? "bg-emerald-100" : ""}`}>
-        <dt className='text-[11px] text-slate-600'>{label}</dt>
+      <div key={label} className={`min-w-0 rounded-md px-1 py-1.5 lg:min-w-max lg:flex-1 ${index === 3 ? "bg-emerald-100" : ""}`}>
+        <dt className='text-[11px] text-slate-600 lg:whitespace-nowrap'>{label}</dt>
         <dd className={`whitespace-nowrap text-sm font-semibold ${index === 3 ? "text-emerald-800" : "text-slate-900"}`}>{position ? taka(value) : "-"}</dd>
       </div>
     ))}
@@ -505,13 +506,19 @@ const BudgetTransfer = () => {
                 <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                   <Field label='Budget Head' required error={pairErrors.fromHead}>
                     <Select value={pair.fromHead} onChange={(event) => setPairValue("fromHead", event.target.value)} disabled={disabled || !scope} className={boxClass(pairErrors.fromHead)}>
-                      <option value=''>{deptPosition.loading ? "Loading..." : deptHeads.length ? "Select Budget Head" : "No budget heads"}</option>
+                      <option value=''>{!scope ? "Select department first" : deptPosition.loading ? "Loading..." : deptHeads.length ? "Select Budget Head" : "No budget heads"}</option>
                       {deptHeads.map((item) => (
                         <option key={item.head} value={item.head}>
                           {item.headLabel}
                         </option>
                       ))}
                     </Select>
+                    {!scope && editable && <p className='mt-1 text-xs text-slate-500'>Pick the financial year, estate and department above to load the heads.</p>}
+                    {scope && !deptPosition.loading && !deptPosition.error && !deptHeads.length && (
+                      <p className='mt-1 text-xs text-amber-700'>
+                        {departmentLabel || "This department"} has no budget heads in {deptPosition.data?.budget?.budgetCode ?? "this budget"}. Add heads to it in Budget Entry, or pick another department.
+                      </p>
+                    )}
                   </Field>
                   <Field label='Sub Head' optional>
                     <Select value={pair.fromSubHead} onChange={(event) => setPairValue("fromSubHead", event.target.value)} disabled={disabled || !pair.fromHead || !fromSubs.data?.length} className={boxClass()}>
@@ -531,7 +538,7 @@ const BudgetTransfer = () => {
                 <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                   <Field label='Budget Head' required error={pairErrors.toHead}>
                     <Select value={pair.toHead} onChange={(event) => setPairValue("toHead", event.target.value)} disabled={disabled || !scope} className={boxClass(pairErrors.toHead)}>
-                      <option value=''>Select Budget Head</option>
+                      <option value=''>{scope ? "Select Budget Head" : "Select department first"}</option>
                       {optionList(toChoices)}
                     </Select>
                   </Field>
@@ -707,7 +714,7 @@ const BudgetTransfer = () => {
             <div className='overflow-x-auto'>
               <table data-all-rows className='w-full min-w-[360px] text-sm [&_td]:static!'>
                 <thead>
-                  <tr className='bg-slate-50 text-xs text-slate-800'>
+                  <tr className='bg-slate-50 text-xs text-slate-800 lg:whitespace-nowrap'>
                     <th className='px-2 py-2 text-left! font-bold'>Budget Head</th>
                     <th className='px-2 py-2 text-right! font-bold'>Current Budget (৳)</th>
                     <th className='px-2 py-2 text-right! font-bold'>Transfer (৳)</th>
@@ -724,7 +731,7 @@ const BudgetTransfer = () => {
                   ) : (
                     after.map((row) => (
                       <tr key={row.head}>
-                        <td className='px-2 py-2 text-left!'>{row.headLabel}</td>
+                        <td className='px-2 py-2 text-left! lg:whitespace-nowrap'>{row.headLabel}</td>
                         <td className='whitespace-nowrap px-2 py-2 text-right!'>{takaDigits(row.currentBudget)}</td>
                         <td className='whitespace-nowrap px-2 py-2 text-right!'>
                           <span className={`rounded px-2 py-0.5 font-semibold ${row.transfer < 0 ? "text-red-600" : "bg-emerald-100 text-emerald-700"}`}>{signed(row.transfer)}</span>
