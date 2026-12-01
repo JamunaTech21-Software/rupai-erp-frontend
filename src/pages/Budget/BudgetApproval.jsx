@@ -184,6 +184,19 @@ const BudgetApproval = () => {
 
   const refresh = () => setReloadKey((key) => key + 1);
 
+  // Which workflow level an approval cleared (from the answer's log) and what comes next, e.g.
+  // "BUD-2026-0001: Department Head Review approved (step 2 of 5). Next: Finance Approval."
+  const approvedMessage = (workflow, fallbackCode) => {
+    const code = workflow?.code ?? fallbackCode ?? "Request";
+    const steps = workflow?.steps ?? [];
+    const last = [...(workflow?.log ?? [])].reverse().find((item) => item.action === "APPROVED");
+    const position = steps.findIndex((step) => step.key === last?.levelKey) + 1;
+    const level = last?.levelName ?? steps[position - 1]?.name ?? "This level";
+    const stepText = position > 0 && steps.length ? ` (step ${position} of ${steps.length})` : "";
+    if (workflow?.status === "APPROVED") return `${code}: ${level} approved${stepText}. All levels are done: the request is fully approved.`;
+    return `${code}: ${level} approved${stepText}.${workflow?.currentLevel?.name ? ` Next: ${workflow.currentLevel.name}.` : ""}`;
+  };
+
   const act = async () => {
     const spec = budgetApprovalData.actions[dialog.action];
     if (spec.required && !text.trim()) return setFieldError(`${spec.field === "reason" ? "Reason" : "Comment"} is required`);
@@ -191,12 +204,19 @@ const BudgetApproval = () => {
     try {
       if (dialog.bulk) {
         const result = await api.post("/budget-approvals/bulk-approve", { items: ticked, ...(text.trim() ? { comment: text.trim() } : {}) });
-        if (result.approved) toast.success(`${result.approved} request(s) approved.`);
+        // One line per approved request: fully approved, or the level it waits on next.
+        const done = (result.results ?? []).filter((value) => value.ok);
+        if (done.length)
+          toast.success(
+            [`${done.length} request(s) approved:`, ...done.slice(0, 6).map((item) => `${item.code}: ${item.status === "APPROVED" ? "fully approved" : `next ${item.currentLevel?.name ?? "level"}`}`), ...(done.length > 6 ? [`…and ${done.length - 6} more`] : [])].join("\n"),
+            { duration: 6000, style: { whiteSpace: "pre-line" } },
+          );
         for (const item of (result.results ?? []).filter((value) => !value.ok)) toast.error(`${item.code ?? "A request"}: ${item.error}`);
         setTicked([]);
       } else {
-        await api.post(`/budget-workflow/${selected.docType}/${selected.id}/${dialog.action}`, text.trim() ? { [spec.field]: text.trim() } : {});
-        toast.success(spec.success);
+        const workflow = await api.post(`/budget-workflow/${selected.docType}/${selected.id}/${dialog.action}`, text.trim() ? { [spec.field]: text.trim() } : {});
+        if (dialog.action === "approve") toast.success(approvedMessage(workflow, dialogRow?.code ?? selected.code), { duration: 6000 });
+        else toast.success(spec.success);
         setTicked((current) => current.filter((item) => item.id !== selected.id));
       }
       setDialog(null);
