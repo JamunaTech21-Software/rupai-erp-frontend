@@ -11,7 +11,7 @@ export const budgetPages = [
   { id: "budget-revision", label: "Budget Revision", path: "/budget-revision", enabled: true },
   { id: "budget-transfer", label: "Budget Transfer", path: "/budget-transfer", enabled: true },
   { id: "budget-approval", label: "Budget Approval", path: "/budget-approval", enabled: true },
-  { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: false },
+  { id: "budget-vs-actual", label: "Budget vs Actual", path: "/budget-vs-actual", enabled: true },
   { id: "budget-utilization", label: "Budget Utilization", path: "/budget-utilization", enabled: false },
   { id: "budget-expense-forecast", label: "Expense Forecast", path: "/budget-expense-forecast", enabled: false },
   { id: "budget-settings", label: "Budget Settings", path: "/budget-settings", enabled: true },
