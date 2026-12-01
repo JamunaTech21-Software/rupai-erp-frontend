@@ -25,7 +25,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import ApprovalWorkflowCard from "../../components/budget/ApprovalWorkflowCard";
-import { api, isNoChanges } from "../../lib/api";
+import { api, isNoChanges, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, round2 } from "../../lib/budgetMath";
@@ -83,6 +83,7 @@ const AnnualBudgetPlanning = () => {
   const [removing, setRemoving] = useState(null); // line index
   const [importing, setImporting] = useState(null); // the picked file, waiting for Add / Replace
   const [workflowKey, setWorkflowKey] = useState(0);
+  const [detailsMode, setDetailsMode] = useState(false); // Edit Details on an Approved budget (RP1-281)
   const loadedFor = useRef(null);
   const fileInput = useRef(null);
   const importInput = useRef(null);
@@ -103,6 +104,10 @@ const AnnualBudgetPlanning = () => {
   const opts = options.data ?? {};
   const record = saved.data;
   const editable = !record || record.editable !== false;
+  // An Approved budget: only the name, remarks and new attachments can change, and that goes for approval.
+  const pendingRequest = record?.pendingRequest ?? null;
+  const canEditDetails = Boolean(record && !editable && record.detailsEditable && !pendingRequest);
+  const detailsOpen = detailsMode && canEditDetails;
   const seasonal = opts.seasonalPercents;
   const defaultMethod = opts.defaultAllocationMethod ?? "EQUAL";
 
@@ -347,6 +352,44 @@ const AnnualBudgetPlanning = () => {
     }
   };
 
+  // Edit Details: only Budget Name, Remarks and Attachments (existing ones are kept) go to PUT /budgets/:id/details.
+  const cancelDetails = () => {
+    setForm((currentForm) => ({ ...currentForm, budgetName: record?.budgetName ?? "", remarks: record?.remarks ?? "" }));
+    setNewFiles([]);
+    setErrors({});
+    setDetailsMode(false);
+  };
+
+  const saveDetails = async () => {
+    const problems = {};
+    if (!form.budgetName.trim()) problems.budgetName = "Budget Name is required.";
+    if (Object.keys(problems).length) {
+      setErrors(problems);
+      return toast.error(problems.budgetName);
+    }
+    setBusy("details");
+    try {
+      const uploaded = [];
+      for (const file of newFiles) uploaded.push((await api.upload(file)).id);
+      const result = await api.put(`/budgets/${savedId}/details`, {
+        budgetName: form.budgetName.trim(),
+        remarks: form.remarks.trim(),
+        attachments: [...attachments.map((file) => file.id), ...uploaded],
+      });
+      notifySaved(result, "Budget details updated.");
+      setNewFiles([]);
+      setErrors({});
+      setDetailsMode(false);
+      loadedFor.current = null;
+      saved.reload();
+    } catch (error) {
+      if (isNoChanges(error)) toast.error("There are no changes to save.");
+      else showError(error);
+    } finally {
+      setBusy("");
+    }
+  };
+
   const download = async (path, fileName) => {
     try {
       const blob = await api.download(path);
@@ -446,6 +489,45 @@ const AnnualBudgetPlanning = () => {
             <ArrowLeft className='h-4 w-4' />
             Back to List
           </button>
+          {pendingRequest && (
+            <span title={`Edit waiting for approval (${pendingRequest.requestNo})`} className='self-center whitespace-nowrap rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700'>
+              Pending approval · {pendingRequest.requestNo}
+            </span>
+          )}
+          {record?.status === "APPROVED" && !detailsOpen && (
+            <button
+              type='button'
+              onClick={() => setDetailsMode(true)}
+              disabled={!canEditDetails}
+              title={pendingRequest ? "An edit is waiting for approval." : canEditDetails ? "Change the name, remarks and attachments (needs approval)" : "Details cannot be edited now."}
+              className='flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              <Pencil className='h-4 w-4' />
+              Edit Details
+            </button>
+          )}
+          {detailsOpen && (
+            <>
+              <button
+                type='button'
+                onClick={cancelDetails}
+                disabled={Boolean(busy)}
+                className='flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
+              >
+                <X className='h-4 w-4' />
+                Cancel
+              </button>
+              <button
+                type='button'
+                onClick={saveDetails}
+                disabled={Boolean(busy)}
+                className='flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60'
+              >
+                <Save className='h-4 w-4' />
+                {busy === "details" ? "Saving..." : "Save Details"}
+              </button>
+            </>
+          )}
           {editable && (
             <>
               <button
@@ -473,7 +555,11 @@ const AnnualBudgetPlanning = () => {
 
       {!editable && (
         <p className='rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800'>
-          This budget is {statusText}: it can only be viewed here. An approved budget changes through Budget Revision or Budget Transfer.
+          {status === "APPROVED"
+            ? detailsOpen
+              ? "Edit Details: change the Budget Name, Remarks or add attachments, then press Save Details. The change is sent for approval; everything else stays locked."
+              : "This budget is Approved: amounts change through Budget Revision or Budget Transfer. The name, remarks and attachments can be changed with Edit Details (needs approval)."
+            : `This budget is ${statusText}: it can only be viewed here.`}
         </p>
       )}
 
@@ -488,7 +574,7 @@ const AnnualBudgetPlanning = () => {
               <div className={readOnlyBox}>{record?.budgetCode ?? nextCode.data?.budgetCode ?? "-"}</div>
             </Field>
             <Field label='Budget Name' required error={errors.budgetName}>
-              <input type='text' maxLength={150} value={form.budgetName} disabled={disabled} onChange={(event) => set("budgetName", event.target.value)} placeholder='e.g. Annual Operating & Capital Budget' className={boxClass(errors.budgetName)} />
+              <input type='text' maxLength={150} value={form.budgetName} disabled={detailsOpen ? Boolean(busy) : disabled} onChange={(event) => set("budgetName", event.target.value)} placeholder='e.g. Annual Operating & Capital Budget' className={boxClass(errors.budgetName)} />
             </Field>
             <Field label='Financial Year' required error={errors.financialYear}>
               <Select value={form.financialYear} disabled={disabled} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
@@ -804,17 +890,17 @@ const AnnualBudgetPlanning = () => {
                   <Upload className='h-4 w-4 shrink-0 text-emerald-600' />
                   <span className='min-w-0 flex-1 truncate'>{file.name}</span>
                   <span className='text-xs text-slate-500'>{(file.size / 1024 / 1024).toFixed(1)} MB</span>
-                  <button type='button' title='Remove' disabled={disabled} onClick={() => setNewFiles((currentFiles) => currentFiles.filter((_, i) => i !== index))} className='cursor-pointer text-red-500 hover:text-red-700'>
+                  <button type='button' title='Remove' disabled={Boolean(busy)} onClick={() => setNewFiles((currentFiles) => currentFiles.filter((_, i) => i !== index))} className='cursor-pointer text-red-500 hover:text-red-700'>
                     <X className='h-4 w-4' />
                   </button>
                 </div>
               ))}
-              {attachments.length + newFiles.length === 0 && !editable && <p className='text-sm text-slate-500'>No attachments.</p>}
-              {editable && (
+              {attachments.length + newFiles.length === 0 && !editable && !detailsOpen && <p className='text-sm text-slate-500'>No attachments.</p>}
+              {(editable || detailsOpen) && (
                 <>
                   <button
                     type='button'
-                    disabled={disabled || attachments.length + newFiles.length >= maxFiles}
+                    disabled={(detailsOpen ? Boolean(busy) : disabled) || attachments.length + newFiles.length >= maxFiles}
                     onClick={() => fileInput.current?.click()}
                     className='flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-slate-300 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50'
                   >
@@ -836,7 +922,7 @@ const AnnualBudgetPlanning = () => {
               rows={3}
               maxLength={2000}
               value={form.remarks}
-              disabled={disabled}
+              disabled={detailsOpen ? Boolean(busy) : disabled}
               onChange={(event) => set("remarks", event.target.value)}
               placeholder='Enter remarks or justification for the budget...'
               className={`w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-emerald-600 disabled:bg-slate-100 ${errors.remarks ? "border-red-500" : "border-slate-300"}`}
