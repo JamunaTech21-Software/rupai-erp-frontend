@@ -5,7 +5,10 @@ import "./index.css";
 import App from "./App.jsx";
 import "leaflet/dist/leaflet.css";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
-createRoot(document.getElementById("root")).render(
+import { checkOpenTabs } from "./lib/api";
+
+// A new tab first checks whether another tab is still signed in (all tabs closed: sign in again).
+checkOpenTabs().then(() => createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
     <Toaster
@@ -53,4 +56,4 @@ createRoot(document.getElementById("root")).render(
       }}
     />
   </StrictMode>,
-);
+));
