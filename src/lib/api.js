@@ -16,6 +16,8 @@ const SESSION_END_KEY = "rupai.sessionEndsAt";
 const IDLE_KEY = "rupai.idleMinutes";
 const ACTIVITY_KEY = "rupai.lastActivity";
 const NOTICE_KEY = "rupai.loginNotice";
+// Per tab (sessionStorage): this tab is signed in. Kept on reload, gone when the tab is closed.
+const TAB_KEY = "rupai.tabSignedIn";
 export const SESSION_ENDED = "Your session has ended. Please sign in again.";
 
 export class ApiError extends Error {
@@ -57,6 +59,7 @@ export const tokens = {
     if (refreshToken) localStorage.setItem(REFRESH_KEY, refreshToken);
     if (sessionEndsAt) localStorage.setItem(SESSION_END_KEY, sessionEndsAt);
     if (idleMinutes) localStorage.setItem(IDLE_KEY, String(idleMinutes));
+    if (accessToken) sessionStorage.setItem(TAB_KEY, "1");
   },
   touch() {
     localStorage.setItem(ACTIVITY_KEY, String(Date.now()));
@@ -67,8 +70,46 @@ export const tokens = {
     localStorage.removeItem(SESSION_END_KEY);
     localStorage.removeItem(IDLE_KEY);
     localStorage.removeItem(ACTIVITY_KEY);
+    sessionStorage.removeItem(TAB_KEY);
   },
 };
+
+// The sign-in lasts only while a tab of the app is open. A signed-in tab answers "ping" from a new tab;
+// when no tab answers (every tab was closed), the saved sign-in is dropped and the sign-in page shows.
+const tabChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("rupai.tabs") : null;
+if (tabChannel) {
+  tabChannel.onmessage = (event) => {
+    if (event.data === "ping" && sessionStorage.getItem(TAB_KEY) && tokens.access) tabChannel.postMessage("pong");
+  };
+}
+
+// Runs once before the app renders. A reload keeps this tab's mark, so only a new tab asks the others.
+export function checkOpenTabs() {
+  if (!tabChannel || !tokens.access || sessionStorage.getItem(TAB_KEY)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = (otherTabOpen) => {
+      tabChannel.removeEventListener("message", onAnswer);
+      clearTimeout(timer);
+      if (otherTabOpen) {
+        sessionStorage.setItem(TAB_KEY, "1");
+      } else {
+        // The server is told (best effort), so the left-over refresh token stops working too.
+        const refreshToken = tokens.refresh;
+        if (refreshToken) {
+          fetch(`${BASE_URL}/auth/logout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refreshToken }) }).catch(() => {});
+        }
+        tokens.clear();
+      }
+      resolve();
+    };
+    const onAnswer = (event) => {
+      if (event.data === "pong") finish(true);
+    };
+    tabChannel.addEventListener("message", onAnswer);
+    const timer = setTimeout(() => finish(false), 400);
+    tabChannel.postMessage("ping");
+  });
+}
 
 // The message the sign-in page shows once after a sign-out we caused.
 export const loginNotice = {
