@@ -8,6 +8,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import Select from "../../components/common/Select";
+import PlantCensusViewModal from "../../components/PlantationManagement/PlantCensusViewModal";
 import { api, notifySaved } from "../../lib/api";
 import { waitingTitle } from "../../lib/waitingTitle";
 import { useApi } from "../../lib/useApi";
@@ -49,6 +50,7 @@ const PlantCensusList = () => {
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
+  const [viewingId, setViewingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -240,7 +242,7 @@ const PlantCensusList = () => {
                         <button
                           type='button'
                           title='View'
-                          onClick={() => navigate(`/plant-census?id=${row.id}`)}
+                          onClick={() => setViewingId(row.id)}
                           className='cursor-pointer rounded-md p-2 text-gray-600 transition hover:bg-gray-100'
                         >
                           <Eye size={16} />
@@ -294,6 +296,8 @@ const PlantCensusList = () => {
           </div>
         </div>
       </div>
+
+      {viewingId && <PlantCensusViewModal id={viewingId} onClose={() => setViewingId(null)} onEdit={() => navigate(`/plant-census?id=${viewingId}`)} />}
 
       <ConfirmDialog
         open={Boolean(deleting)}

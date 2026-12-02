@@ -8,6 +8,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import Select from "../../components/common/Select";
+import NurseryViewModal from "../../components/PlantationManagement/NurseryViewModal";
 import { api, notifySaved } from "../../lib/api";
 import { waitingTitle } from "../../lib/waitingTitle";
 import { useApi } from "../../lib/useApi";
@@ -41,6 +42,7 @@ const NurseryList = () => {
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
+  const [viewingId, setViewingId] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -217,7 +219,7 @@ const NurseryList = () => {
                         <button
                           type='button'
                           title='View'
-                          onClick={() => navigate(`/nursery-management?id=${row.id}`)}
+                          onClick={() => setViewingId(row.id)}
                           className='cursor-pointer rounded-md p-2 text-gray-600 transition hover:bg-gray-100'
                         >
                           <Eye size={16} />
@@ -271,6 +273,8 @@ const NurseryList = () => {
           </div>
         </div>
       </div>
+
+      {viewingId && <NurseryViewModal id={viewingId} onClose={() => setViewingId(null)} onEdit={() => navigate(`/nursery-management?id=${viewingId}`)} />}
 
       <ConfirmDialog
         open={Boolean(deleting)}

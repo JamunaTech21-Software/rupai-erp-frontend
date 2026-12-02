@@ -8,6 +8,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import Select from "../../components/common/Select";
+import ReplantingViewModal from "../../components/PlantationManagement/ReplantingViewModal";
 import { api, notifySaved } from "../../lib/api";
 import { waitingTitle } from "../../lib/waitingTitle";
 import { useApi } from "../../lib/useApi";
@@ -41,6 +42,7 @@ const ReplantingList = () => {
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
+  const [viewing, setViewing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -224,7 +226,7 @@ const ReplantingList = () => {
                         <button
                           type='button'
                           title='View'
-                          onClick={() => navigate(`/replanting-&-gap-filling?id=${row.id}`)}
+                          onClick={() => setViewing(row)}
                           className='cursor-pointer rounded-md p-2 text-gray-600 transition hover:bg-gray-100'
                         >
                           <Eye size={16} />
@@ -278,6 +280,8 @@ const ReplantingList = () => {
           </div>
         </div>
       </div>
+
+      {viewing && <ReplantingViewModal project={viewing} onClose={() => setViewing(null)} onEdit={() => navigate(`/replanting-&-gap-filling?id=${viewing.id}`)} />}
 
       <ConfirmDialog
         open={Boolean(deleting)}

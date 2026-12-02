@@ -85,6 +85,11 @@ export const navSections = [
             path: "/nursery-management",
           },
           {
+            id: "field-planting-list",
+            label: "Field Planting List",
+            path: "/field-planting-list",
+          },
+          {
             id: "field-planting",
             label: "Field Planting",
             path: "/field-planting",
