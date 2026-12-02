@@ -213,9 +213,27 @@ const AnnualBudgetList = () => {
                             <Pencil className='h-4 w-4' />
                           </button>
                         ) : (
-                          <button type='button' title='View' onClick={() => navigate(`${annualBudgetData.formPath}?id=${row.id}`)} className={`${iconButton} border-blue-200 text-blue-600 hover:bg-blue-50`}>
-                            <Eye className='h-4 w-4' />
-                          </button>
+                          <>
+                            <button type='button' title='View' onClick={() => navigate(`${annualBudgetData.formPath}?id=${row.id}`)} className={`${iconButton} border-blue-200 text-blue-600 hover:bg-blue-50`}>
+                              <Eye className='h-4 w-4' />
+                            </button>
+                            {/* An Approved budget: only the name, remarks and attachments change (Edit Details, needs approval). */}
+                            <button
+                              type='button'
+                              title={
+                                row.pendingRequest
+                                  ? `Waiting for approval (${row.pendingRequest.requestNo})`
+                                  : row.detailsEditable
+                                    ? "Edit Details (name, remarks, attachments)"
+                                    : `A ${row.statusLabel} budget cannot be edited`
+                              }
+                              disabled={!row.detailsEditable || Boolean(row.pendingRequest)}
+                              onClick={() => navigate(`${annualBudgetData.formPath}?id=${row.id}&edit=details`)}
+                              className={`${iconButton} border-emerald-200 text-emerald-700 hover:bg-emerald-50`}
+                            >
+                              <Pencil className='h-4 w-4' />
+                            </button>
+                          </>
                         )}
                         <button
                           type='button'

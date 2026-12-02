@@ -29,6 +29,7 @@ const NurseryList = lazyPage(() => import("./pages/PlantationManagement/NurseryL
 const PlantCensusList = lazyPage(() => import("./pages/PlantationManagement/PlantCensusList"));
 const PlantCensus = lazyPage(() => import("./pages/PlantationManagement/PlantCensus"));
 const BushRegister = lazyPage(() => import("./pages/PlantationManagement/BushRegister"));
+const FieldPlantingList = lazyPage(() => import("./pages/PlantationManagement/FieldPlantingList"));
 const FieldPlanting = lazyPage(() => import("./pages/PlantationManagement/FieldPlanting"));
 const NotFound = lazyPage(() => import("./components/404Page/NotFound"));
 const AddNewContractor = lazyPage(() => import("./pages/HrAndWorkforcedManagement/AddNewContractor"));
@@ -181,6 +182,13 @@ const router = createBrowserRouter([
           element: <Page><NurseryManagement /></Page>,
           handle: {
             title: "Nursery Management",
+          },
+        },
+        {
+          path: "field-planting-list",
+          element: <Page><FieldPlantingList /></Page>,
+          handle: {
+            title: "Field Planting List",
           },
         },
         {

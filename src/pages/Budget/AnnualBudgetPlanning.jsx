@@ -83,7 +83,8 @@ const AnnualBudgetPlanning = () => {
   const [removing, setRemoving] = useState(null); // line index
   const [importing, setImporting] = useState(null); // the picked file, waiting for Add / Replace
   const [workflowKey, setWorkflowKey] = useState(0);
-  const [detailsMode, setDetailsMode] = useState(false); // Edit Details on an Approved budget (RP1-281)
+  // Edit Details on an Approved budget (RP1-281); the list's Edit icon opens the page with it on (?edit=details).
+  const [detailsMode, setDetailsMode] = useState(searchParams.get("edit") === "details");
   const loadedFor = useRef(null);
   const fileInput = useRef(null);
   const importInput = useRef(null);

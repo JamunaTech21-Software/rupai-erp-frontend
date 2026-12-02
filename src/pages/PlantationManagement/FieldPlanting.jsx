@@ -1,19 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "../../lib/useForm";
 
 import { fieldPlantingData } from "../../data/PlantationManagementData/fieldPlantingData";
 import { api, notifySaved } from "../../lib/api";
-import PendingBadge from "../../components/common/PendingBadge";
-import { waitingTitle } from "../../lib/waitingTitle";
 import { useApi } from "../../lib/useApi";
-import CardSkeleton from "../../components/common/CardSkeleton";
-import TableSkeleton from "../../components/common/TableSkeleton";
-import EmptyRow from "../../components/common/EmptyRow";
 import ErrorState from "../../components/common/ErrorState";
-import ConfirmDialog from "../../components/common/ConfirmDialog";
-const { historyTableHeaders, fieldMap, quickSummary, plantingProgress } = fieldPlantingData;
+const { fieldMap, quickSummary, plantingProgress } = fieldPlantingData;
 
 import {
   Upload,
@@ -32,10 +26,6 @@ import {
   TrendingUp,
   Sprout,
   CirclePercent,
-  Download,
-  Eye,
-  Pencil,
-  Trash2,
 } from "lucide-react";
 import Select from "../../components/common/Select";
 const summaryIconMap = {
@@ -46,7 +36,6 @@ const summaryIconMap = {
   Sprout,
   CirclePercent,
 };
-const PER_PAGE = 10;
 const DASH = "-";
 const FIELDS = [
   "estate", "division", "section", "fieldBlock", "plantingYear", "plantingSeason", "plantingDate", "plantingMethod",
@@ -61,12 +50,6 @@ const num = (value) => (value === null || value === undefined ? DASH : Number(va
 const fixed = (value) => (value === null || value === undefined ? DASH : Number(value).toFixed(2));
 // 2026-02-15 -> 15/02/2026 (no timezone: the text is rearranged, not parsed as a date)
 const dmy = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : DASH);
-const orDash = (value) => (value === null || value === undefined || value === "" ? DASH : value);
-const STATUS_CLASS = {
-  Planned: "bg-gray-100 text-gray-600",
-  "In Progress": "bg-yellow-100 text-yellow-700",
-  Completed: "bg-green-100 text-green-700",
-};
 const yesNo = (value) => (value ? "Yes" : "No");
 const VIEW_FIELDS = [
   ["Estate", "estateName"], ["Division", "divisionName"], ["Section", "sectionName"], ["Field / Block", "fieldBlockName"],
@@ -103,22 +86,11 @@ const FieldPlanting = () => {
   } = useForm();
   const formRef = useRef(null);
   const navigate = useNavigate();
-  // After a save, return to the page the user came from (the dashboard when the page was opened directly).
-  const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate("/"));
-  const [editingId, setEditingId] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
-  const [page, setPage] = useState(1);
-  const [viewOpen, setViewOpen] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [deleting, setDeleting] = useState(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-
-  // History table, and the record shown in the panels (the clicked row, else the first).
-  const history = useApi(() => api.get("/field-plantings", { page, perPage: PER_PAGE }), [page]);
-  const historyRows = history.data?.data ?? [];
-  const meta = history.data?.meta;
-  const activeId = editingId ?? (historyRows.some((row) => row.id === selectedId) ? selectedId : historyRows[0]?.id);
-  const record = useApi(() => (activeId ? api.get(`/field-plantings/${activeId}`) : Promise.resolve(null)), [activeId, history.data]);
+  // ?id= opens a planting for edit (from the Field Planting List); after a save or Cancel the list shows again.
+  const [searchParams] = useSearchParams();
+  const editingId = searchParams.get("id");
+  const backToList = () => navigate("/field-planting-list");
+  const record = useApi(() => (editingId ? api.get(`/field-plantings/${editingId}`) : Promise.resolve(null)), [editingId]);
   const shown = record.data;
   const progress = shown?.plantingProgress;
   const percent = Math.max(0, Math.min(100, Number(progress?.percentage) || 0));
@@ -128,7 +100,9 @@ const FieldPlanting = () => {
   const mapRef = useRef(null);
   const [mapZoom, setMapZoom] = useState(1);
   const [showLegend, setShowLegend] = useState(true);
-  const fieldShape = useApi(() => (shown?.fieldBlock ? api.get(`/fields/${shown.fieldBlock}`).catch(() => null) : Promise.resolve(null)), [shown?.fieldBlock]);
+  // The map follows the Field / Block picked in the form (the saved one while it loads).
+  const mapFieldId = watch("fieldBlock") || shown?.fieldBlock;
+  const fieldShape = useApi(() => (mapFieldId ? api.get(`/fields/${mapFieldId}`).catch(() => null) : Promise.resolve(null)), [mapFieldId]);
   const boundary = Array.isArray(fieldShape.data?.polygon) ? fieldShape.data.polygon.filter((p) => Array.isArray(p) && p.length >= 2) : [];
   const centre = boundary.length
     ? [boundary.reduce((t, p) => t + Number(p[0]), 0) / boundary.length, boundary.reduce((t, p) => t + Number(p[1]), 0) / boundary.length]
@@ -191,38 +165,7 @@ const FieldPlanting = () => {
     }
   }, [editing, divisionOptions.data, sectionOptions.data, fieldOptions.data, setValue]);
 
-  const reloadAll = () => {
-    history.reload();
-    record.reload();
-  };
   const resetForm = () => reset(editing ? toForm(editing) : EMPTY_FORM);
-  const cancelEdit = () => {
-    setEditingId(null);
-    reset(EMPTY_FORM);
-  };
-  // Edit and View open as popups.
-  const startEdit = (id) => {
-    setViewOpen(false);
-    setEditingId(id);
-  };
-  const startView = (id) => {
-    if (editingId) cancelEdit();
-    setSelectedId(id);
-    setViewOpen(true);
-  };
-  useEffect(() => {
-    if (!editingId && !viewOpen) return undefined;
-    const onKey = (event) => {
-      if (event.key !== "Escape") return;
-      if (viewOpen) setViewOpen(false);
-      else {
-        setEditingId(null);
-        reset(EMPTY_FORM);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [editingId, viewOpen, reset]);
 
   // Each picked file is uploaded first; the record keeps the ids.
   const uploadAll = async (files, kept) => {
@@ -239,14 +182,10 @@ const FieldPlanting = () => {
       };
       const saved = editingId ? await api.put(`/field-plantings/${editingId}`, body) : await api.post("/field-plantings", body);
       notifySaved(saved, "Field planting saved successfully!");
-      const wasEditing = Boolean(editingId);
       reset(EMPTY_FORM);
-      if (!wasEditing && !saved?.pending) setSelectedId(saved.id);
-      reloadAll();
       if (print) window.print();
-      // The edit popup closes after saving; the add form goes back to the previous page.
-      if (wasEditing) setEditingId(null);
-      else goBack();
+      // After a save (add or edit) the Field Planting List shows again.
+      backToList();
     } catch (error) {
       const problems = Object.entries(error.fields ?? {});
       problems.forEach(([key, message], index) => setError(key, { message }, { shouldFocus: index === 0 }));
@@ -259,67 +198,6 @@ const FieldPlanting = () => {
   };
   const onSubmit = (values) => savePlanting(values);
 
-  // Export: every planting of the history (all pages) as a CSV file, in the table's columns.
-  const exportHistory = async () => {
-    setExporting(true);
-    try {
-      const rows = [];
-      for (let pageNo = 1; ; pageNo += 1) {
-        const part = await api.get("/field-plantings", { page: pageNo, perPage: 100 });
-        rows.push(...part.data);
-        if (pageNo >= (part.meta?.totalPages ?? 1)) break;
-      }
-      if (rows.length === 0) {
-        toast.error("There is nothing to export.");
-        return;
-      }
-      const cell = (value) => {
-        const text = String(value ?? "");
-        return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-      };
-      const lines = [
-        historyTableHeaders.slice(1, -1),
-        ...rows.map((item) => [
-          item.plantingYear,
-          item.fieldBlockName,
-          item.totalArea,
-          item.cloneVariety,
-          dmy(item.plantingDate),
-          item.plantingMethod,
-          item.expectedPlants,
-          item.plantingProgress?.plantsPlanted,
-          item.completion,
-          item.plantingStatus,
-        ]),
-      ];
-      const blob = new Blob(["\ufeff" + lines.map((line) => line.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `field-planting-history-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      URL.revokeObjectURL(link.href);
-      toast.success(`${rows.length} ${rows.length === 1 ? "planting" : "plantings"} exported successfully!`);
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const confirmDelete = async () => {
-    setDeleteBusy(true);
-    try {
-      const result = await api.del(`/field-plantings/${deleting.id}`);
-      notifySaved(result, "Field planting deleted successfully!");
-      if (editingId === deleting.id) cancelEdit();
-      setDeleting(null);
-      reloadAll();
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setDeleteBusy(false);
-    }
-  };
   const documentCount = (editing?.documents?.length ?? 0) + (watch("documents")?.length ?? 0);
   const photoCount = watch("photos")?.length ?? 0;
 
@@ -332,24 +210,12 @@ const FieldPlanting = () => {
       <form
         ref={formRef}
         onSubmit={handleSubmit(onSubmit)}
-        className={`${editingId ? "fixed inset-0 z-[90] overflow-y-auto bg-black/40 p-2 sm:p-6" : ""}`}
-        onMouseDown={editingId ? (event) => event.target === event.currentTarget && cancelEdit() : undefined}
       >
-        {/* In the edit popup the form and its buttons share one panel, so there is no gap between them. */}
-        <div className={editingId ? "mx-auto w-full max-w-5xl rounded-xl bg-slate-50 p-3" : "contents"}>
         <div className='grid grid-cols-12 gap-2'>
-          {editingId && (
-            <div className='col-span-12 flex items-center justify-between border-b border-gray-200 pb-2'>
-              <h2 className='text-base font-semibold text-green-700'>Edit Field Planting</h2>
-              <button type='button' onClick={cancelEdit} aria-label='Close' className='rounded p-1 text-gray-500 hover:bg-gray-100'>
-                <X size={18} />
-              </button>
-            </div>
-          )}
           {/* ===========================
               Left Section
           =========================== */}
-          <div className={editingId ? "col-span-12 space-y-6" : "col-span-12 lg:col-span-8 space-y-6"}>
+          <div className='col-span-12 space-y-6 lg:col-span-8'>
             {/* ===========================
                 Planting Information
             =========================== */}
@@ -357,17 +223,17 @@ const FieldPlanting = () => {
               {/* Card Header */}
               <div className='border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4'>
                 <h2 className='text-lg font-semibold text-green-700'>
-                  Field Planting Information
+                  {editingId ? "Edit Field Planting" : "Field Planting Information"}
                 </h2>
               </div>
 
-              {/* Card Body */}
-              <div className='space-y-5 p-2'>
+              {/* Card Body: one grid, so the fields run on 4 to a line on large screens (the Row groups below are only for reading the code). */}
+              <div className='grid grid-cols-1 gap-x-3 gap-y-4 p-2 md:grid-cols-2 lg:grid-cols-4'>
                 {/* ===========================
                   Row 01
                  =========================== */}
 
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Estate */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -531,7 +397,7 @@ const FieldPlanting = () => {
                   Row 02
               =========================== */}
 
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Planting Season */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -647,7 +513,7 @@ const FieldPlanting = () => {
                 {/* ===========================
                           Row 03
                     =========================== */}
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Clone / Variety */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -756,7 +622,7 @@ const FieldPlanting = () => {
                     =========================== */}
                 {/* ---------------- Row 04 ---------------- */}
 
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Plant Spacing */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -859,7 +725,7 @@ const FieldPlanting = () => {
                         Row 05
                     =========================== */}
 
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Soil Type */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -955,7 +821,7 @@ const FieldPlanting = () => {
                 {/* ===========================
                     Row 06
                 =========================== */}
-                <div className='grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+                <div className='contents'>
                   {/* Irrigation Source */}
                   <div className='space-y-1.5'>
                     <label className='text-sm font-medium text-gray-700'>
@@ -1413,7 +1279,7 @@ const FieldPlanting = () => {
 
                 {/* Body */}
                 <div className='space-y-5 p-2'>
-                  <div className='grid grid-cols-2 gap-2 xl:grid-cols-4'>
+                  <div className='grid grid-cols-2 gap-2 lg:grid-cols-4'>
                     {/* Total Labour Required */}
                     <div className='space-y-1.5'>
                       <label className='text-sm font-normal text-gray-700'>
@@ -1632,7 +1498,7 @@ const FieldPlanting = () => {
             {/* ===========================
                     Quick Summary
                 =========================== */}
-            <div className={`rounded-xl border py-6 border-gray-200 bg-white shadow-sm ${editingId ? "hidden" : ""}`}>
+            <div className='rounded-xl border border-gray-200 bg-white py-6 shadow-sm'>
               {/* Header */}
               <div className='border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4'>
                 <h2 className='text-lg font-semibold text-green-700'>
@@ -1686,7 +1552,7 @@ const FieldPlanting = () => {
           {/* ===========================
               Right Section
           =========================== */}
-          <div className={editingId ? "hidden" : "col-span-12 flex flex-col gap-6 lg:col-span-4"}>
+          <div className='col-span-12 flex flex-col gap-6 lg:col-span-4'>
             {/* ===========================
                     Field Map
                 =========================== */}
@@ -1864,7 +1730,7 @@ const FieldPlanting = () => {
             Action Buttons
         =========================== */}
 
-        <div className={`rounded-xl border border-gray-200 bg-white shadow-sm ${editingId ? "mt-2" : "mt-6"}`}>
+        <div className='mt-6 rounded-xl border border-gray-200 bg-white shadow-sm'>
           <div className='flex flex-wrap items-center justify-end gap-3 p-4 *:flex-1 *:justify-center sm:p-5 sm:*:flex-none'>
             <button
               type='button'
@@ -1877,7 +1743,7 @@ const FieldPlanting = () => {
 
             <button
               type='button'
-              onClick={cancelEdit}
+              onClick={backToList}
               className='flex cursor-pointer h-10 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition-all hover:bg-red-50 hover:text-red-600'
             >
               <X size={16} />
@@ -1914,240 +1780,7 @@ const FieldPlanting = () => {
             </button>
           </div>
         </div>
-        </div>
       </form>
-      {/* ===========================
-            History Section
-        =========================== */}
-      <div className='rounded-xl border border-gray-200 bg-white shadow-sm'>
-        {/* Header */}
-        <div className='border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4'>
-          <h2 className='text-lg font-semibold text-green-700'>
-            Field Planting History
-          </h2>
-        </div>
-
-        {/* Body */}
-        <div className='p-4 sm:p-6'>
-          {/* Table */}
-          <div className='overflow-x-auto rounded-lg border border-gray-200'>
-            <table className='w-full border-collapse text-sm'>
-              {/* Table Header */}
-              <thead className='bg-gray-50'>
-                <tr>
-                  {historyTableHeaders.map((header, index) => (
-                    <th
-                      key={index}
-                      className='border-b border-r border-gray-200 px-4 py-3 text-center text-xs font-semibold whitespace-nowrap text-gray-700 last:border-r-0'
-                    >
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              {/* Table Body */}
-              <tbody>
-                {history.loading && !history.data ? (
-                  <TableSkeleton rows={5} columns={historyTableHeaders.length} />
-                ) : history.error ? (
-                  <tr>
-                    <td colSpan={historyTableHeaders.length} className='p-4'>
-                      <ErrorState message={history.error.message} onRetry={history.reload} />
-                    </td>
-                  </tr>
-                ) : historyRows.length === 0 ? (
-                  <EmptyRow columns={historyTableHeaders.length} />
-                ) : (
-                historyRows.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className={`hover:bg-gray-50 ${item.id === activeId ? "bg-green-50" : ""}`}
-                  >
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {(page - 1) * PER_PAGE + index + 1}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {item.plantingYear}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {orDash(item.fieldBlockName)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {fixed(item.totalArea)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {orDash(item.cloneVariety)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center whitespace-nowrap'>
-                      {dmy(item.plantingDate)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {orDash(item.plantingMethod)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {num(item.expectedPlants)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      {num(item.plantingProgress?.plantsPlanted)}
-                    </td>
-
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      <span
-                        className={`font-semibold ${
-                          item.completion >= 100
-                            ? "text-green-600"
-                            : "text-amber-500"
-                        }`}
-                      >
-                        {item.completion}%
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className='border-b border-r border-gray-200 px-4 py-3 text-center'>
-                      <span
-                        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${STATUS_CLASS[item.plantingStatus] ?? "bg-gray-100 text-gray-600"}`}
-                      >
-                        {item.plantingStatus}
-                      </span>
-                    </td>
-
-                    {/* Action */}
-                    <td className='border-b border-gray-200 px-4 py-3'>
-                      <PendingBadge row={item} />
-                      <div className='flex items-center justify-center gap-2'>
-                        {/* View */}
-                        <button
-                          type='button'
-                          onClick={() => startView(item.id)}
-                          className='rounded p-1 text-sky-500 transition hover:bg-sky-50 hover:text-sky-600'
-                          title='View'
-                        >
-                          <Eye size={16} />
-                        </button>
-
-                        {/* Edit */}
-                        <button
-                          type='button'
-                          disabled={Boolean(item.pendingRequest)}
-                          title={waitingTitle(item, "Edit")}
-                          onClick={() => startEdit(item.id)}
-                          className='rounded p-1 text-blue-500 transition hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40'
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        {/* Delete */}
-                        <button
-                          type='button'
-                          disabled={Boolean(item.pendingRequest)}
-                          title={waitingTitle(item, "Delete")}
-                          onClick={() => setDeleting(item)}
-                          className='rounded p-1 text-red-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40'
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Footer */}
-          <div className='mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
-            {/* Left */}
-            <p className='text-sm text-gray-600'>
-              Showing {historyRows.length > 0 ? (page - 1) * PER_PAGE + 1 : 0} to{" "}
-              {(page - 1) * PER_PAGE + historyRows.length} of {meta?.total ?? 0} entries
-            </p>
-
-            {/* Right */}
-            <div className='flex flex-wrap items-center justify-end gap-2'>
-              <button
-                type='button'
-                disabled={exporting}
-                onClick={exportHistory}
-                className='flex h-9 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 text-sm hover:bg-gray-50 disabled:opacity-60'
-              >
-                <Download size={16} />
-                {exporting ? "Exporting..." : "Export"}
-              </button>
-
-              <div className='flex items-center gap-1'>
-                {Array.from({ length: meta?.totalPages ?? 1 }, (_, i) => i + 1).map((number) => (
-                  <button
-                    key={number}
-                    type='button'
-                    onClick={() => setPage(number)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-md text-sm
-          ${
-            number === page
-              ? "bg-green-700 text-white"
-              : "border border-gray-300 hover:bg-gray-50"
-          }`}
-                  >
-                    {number}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {viewOpen && (
-        <div
-          className='fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-3'
-          onMouseDown={() => setViewOpen(false)}
-        >
-          <div
-            role='dialog'
-            aria-modal='true'
-            aria-label='Field planting details'
-            className='flex max-h-[90vh] w-full max-w-4xl flex-col rounded-xl bg-white shadow-xl'
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <div className='flex items-center justify-between border-b border-gray-200 px-5 py-3'>
-              <h2 className='text-base font-semibold text-green-700'>Field Planting Details</h2>
-              <button type='button' onClick={() => setViewOpen(false)} aria-label='Close' className='rounded p-1 text-gray-500 hover:bg-gray-100'>
-                <X size={18} />
-              </button>
-            </div>
-            <div className='overflow-y-auto p-5'>
-              {shown?.id === selectedId ? (
-                <dl className='grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3'>
-                  {VIEW_FIELDS.map(([label, key, format]) => (
-                    <div key={label}>
-                      <dt className='text-xs text-gray-500'>{label}</dt>
-                      <dd className='text-sm font-medium text-gray-800'>{format ? format(shown[key]) : orDash(shown[key])}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <CardSkeleton />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-      <ConfirmDialog
-        open={Boolean(deleting)}
-        title='Delete field planting?'
-        message={`${deleting?.fieldBlockName ?? ""} (${deleting?.plantingYear ?? ""}) will be removed.`}
-        loading={deleteBusy}
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleting(null)}
-      />
     </div>
   );
 };
