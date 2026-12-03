@@ -9,6 +9,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { api, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaDigits } from "../../lib/money";
 import budgetRevisionData from "../../data/Budget/budgetRevisionData";
 
@@ -48,7 +49,7 @@ const BudgetRevisionList = () => {
 
   const searchText = useDebounced(search.trim());
   const options = useApi(() => api.get("/budget-revisions/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const params = { search: searchText, estate, financialYear, department, revisionType, status };
   const list = useApi(() => api.get("/budget-revisions", { ...params, page, perPage: PER_PAGE }), [searchText, estate, financialYear, department, revisionType, status, page]);

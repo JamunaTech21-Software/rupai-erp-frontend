@@ -30,6 +30,7 @@ import ErrorState from "../../components/common/ErrorState";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import budgetRevisionData from "../../data/Budget/budgetRevisionData";
 
@@ -112,7 +113,7 @@ const BudgetRevision = () => {
 
   // ---- lists ------------------------------------------------------------------------------------------------------
   const options = useApi(() => api.get("/budget-revisions/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const budgets = useApi(() => api.get("/options/budgets", { status: "APPROVED", estate: form.estate, financialYear: form.financialYear }), [form.estate, form.financialYear]);
   const heads = useApi(() => api.get("/options/budget-heads", { category: form.category }), [form.category]);
@@ -472,7 +473,7 @@ const BudgetRevision = () => {
             <Field label='Financial Year'>
               <Select value={form.financialYear} onChange={(event) => setForm((current) => ({ ...current, financialYear: event.target.value, budget: "" }))} disabled={disabled || Boolean(savedId)} className={boxClass()}>
                 <option value=''>All Financial Years</option>
-                {optionList(years.data?.financialYears)}
+                {optionList(years.formYears(form.financialYear))}
               </Select>
             </Field>
             <Field label='Estate' required>

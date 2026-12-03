@@ -55,4 +55,9 @@ export const masterDataTabs = [
     label: "12. Regulatory Authority",
     path: "/master-data-regulatory-authority",
   },
+  {
+    id: "financial-year",
+    label: "13. Financial Year",
+    path: "/master-data-financial-year",
+  },
 ];

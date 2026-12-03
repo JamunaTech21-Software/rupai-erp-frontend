@@ -258,6 +258,11 @@ export const navSections = [
             label: "Regulatory Authority",
             path: "/master-data-regulatory-authority",
           },
+          {
+            id: "financial-year",
+            label: "Financial Year",
+            path: "/master-data-financial-year",
+          },
         ],
       },
     ],

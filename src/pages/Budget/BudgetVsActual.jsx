@@ -6,6 +6,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaShort } from "../../lib/money";
 import budgetDashboardData from "../../data/Budget/budgetDashboardData";
 
@@ -54,7 +55,7 @@ const BudgetVsActual = () => {
   const [firstMonth, setFirstMonth] = useState({});
   const [exporting, setExporting] = useState(false);
 
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
 

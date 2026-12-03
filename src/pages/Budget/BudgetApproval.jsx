@@ -35,6 +35,7 @@ import TableSkeleton from "../../components/common/TableSkeleton";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import budgetApprovalData from "../../data/Budget/budgetApprovalData";
 
@@ -109,7 +110,7 @@ const BudgetApproval = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budget-approvals/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const list = useApi(
     () => api.get("/budget-approvals", { tab, ...Object.fromEntries(Object.entries(applied).filter(([, value]) => value)), page, perPage: budgetApprovalData.perPage }),
@@ -122,13 +123,13 @@ const BudgetApproval = () => {
   const totalPages = Math.max(data?.meta?.totalPages ?? 1, 1);
   const request = detail.data;
 
-  // The financial year starts on the Budget Settings default.
+  // The financial year starts on the current year (Master Data → Financial Year).
   useEffect(() => {
-    const fy = options.data?.defaultFinancialYear;
+    const fy = years.data?.defaultFinancialYear;
     if (!fy) return;
     setDraft((current) => (current.financialYear ? current : { ...current, financialYear: fy }));
     setApplied((current) => (current.financialYear ? current : { ...current, financialYear: fy }));
-  }, [options.data]);
+  }, [years.data]);
 
   // Request Details shows the first row until another one is picked; a row that left the list is dropped.
   useEffect(() => {

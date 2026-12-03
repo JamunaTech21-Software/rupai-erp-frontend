@@ -27,6 +27,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import ApprovalWorkflowCard from "../../components/budget/ApprovalWorkflowCard";
 import { api, isNoChanges, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, round2 } from "../../lib/budgetMath";
 import annualBudgetData from "../../data/Budget/annualBudgetData";
@@ -94,6 +95,7 @@ const AnnualBudgetPlanning = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
@@ -117,10 +119,10 @@ const AnnualBudgetPlanning = () => {
     if (savedId) return;
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || opts.defaultFinancialYear || "",
+      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
       estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [savedId, opts.defaultFinancialYear, estates.data]);
+  }, [savedId, years.data, estates.data]);
 
   // A saved budget fills the form once.
   useEffect(() => {
@@ -193,6 +195,11 @@ const AnnualBudgetPlanning = () => {
     setLineErrors({});
     setLineModal({ index, values: index === null ? { ...EMPTY_LINE, allocationMethod: defaultMethod } : { ...lines[index] } });
   };
+
+  // Add / Edit Budget Head popup: Budget Category is read-only and follows the chosen head (a head has one category);
+  // before a head is picked, an OPEX or CAPEX budget shows its own category.
+  const categoryLabel = (value) => (opts.categories ?? []).find((item) => item.value === value)?.label ?? value;
+  const modalCategory = lineModal ? (headInfo(lineModal.values.head)?.category ?? (form.category !== "BOTH" ? form.category : "")) : "";
 
   const saveLine = () => {
     const values = lineModal.values;
@@ -580,7 +587,7 @@ const AnnualBudgetPlanning = () => {
             <Field label='Financial Year' required error={errors.financialYear}>
               <Select value={form.financialYear} disabled={disabled} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
                 <option value=''>Select Financial Year</option>
-                {optionList(opts.financialYears)}
+                {optionList(years.formYears(form.financialYear))}
               </Select>
             </Field>
             <Field label='Estate' required error={errors.estate}>
@@ -949,10 +956,16 @@ const AnnualBudgetPlanning = () => {
             <div className='grid grid-cols-1 gap-3 p-5 sm:grid-cols-2'>
               {[
                 ["head", "Budget Head", headChoices],
+                ["category"],
                 ["department", "Department", departments.data],
                 ["costCenter", "Division / Cost Center", costCenters.data],
                 ["allocationMethod", "Allocation Method", opts.allocationMethods],
-              ].map(([key, label, list]) => (
+              ].map(([key, label, list]) =>
+                key === "category" ? (
+                  <Field key={key} label='Budget Category'>
+                    <div className={readOnlyBox}>{modalCategory ? categoryLabel(modalCategory) : "-"}</div>
+                  </Field>
+                ) : (
                 <Field key={key} label={label} required error={lineErrors[key]}>
                   <Select
                     value={lineModal.values[key]}
@@ -967,8 +980,9 @@ const AnnualBudgetPlanning = () => {
                     {optionList(list)}
                   </Select>
                 </Field>
-              ))}
-              <div className='sm:col-span-2'>
+                ),
+              )}
+              <div>
                 <Field label='Annual Amount (৳)' required error={lineErrors.annualAmount}>
                   <input
                     type='number'
