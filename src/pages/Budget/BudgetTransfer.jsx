@@ -30,6 +30,7 @@ import ErrorState from "../../components/common/ErrorState";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import budgetTransferData from "../../data/Budget/budgetTransferData";
 
@@ -121,7 +122,7 @@ const BudgetTransfer = () => {
 
   // ---- lists ------------------------------------------------------------------------------------------------------
   const options = useApi(() => api.get("/budget-transfers/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
   const fromSubs = useApi(() => (pair.fromHead ? api.get("/options/budget-sub-heads", { head: pair.fromHead }) : Promise.resolve([])), [pair.fromHead]);
@@ -425,7 +426,7 @@ const BudgetTransfer = () => {
             <Field label='Financial Year' required error={errors.financialYear}>
               <Select value={form.financialYear} onChange={(event) => set("financialYear", event.target.value)} disabled={disabled} className={boxClass(errors.financialYear)}>
                 <option value=''>Select Financial Year</option>
-                {optionList(years.data?.financialYears)}
+                {optionList(years.formYears(form.financialYear))}
               </Select>
             </Field>
             <Field label='Estate' required error={errors.estate}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, BarChart3, Bell, Check, GripVertical, Hash, Info, Layers, Link2, Network, Pencil, RotateCcw, Save, Settings, Shield } from "lucide-react";
 import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
@@ -11,7 +12,8 @@ import budgetSettingsData from "../../data/Budget/budgetSettingsData";
 const ICONS = { Settings, Shield, Network, Bell, BarChart3, Layers, Hash, Link2 };
 
 // What the API sends but does not take back on save.
-const READ_ONLY = ["id", "updatedAt", "updatedBy", "updatedByName", "pendingRequest", "financialYearRange", "integrationStatus", "auditTrail"];
+// RP1-289: the Default Financial Year is the current year of Master Data → Financial Year (shown, not sent).
+const READ_ONLY = ["id", "updatedAt", "updatedBy", "updatedByName", "pendingRequest", "financialYearRange", "integrationStatus", "auditTrail", "defaultFinancialYear", "defaultFinancialYearReadOnly", "financialYear", "yearStartMonth"];
 
 const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${error ? "border-red-500" : "border-slate-300"}`;
@@ -141,7 +143,7 @@ const BudgetSettings = () => {
   };
 
   // Field errors go under their fields; one that has no field on the page is shown as a toast.
-  const ON_PAGE = /^(defaultFinancialYear|defaultCategory|budgetPeriod|currency|decimalPlaces|yearStartMonth|overspendingLimit|approvalLevels.*|warningThreshold|criticalThreshold|overBudgetThreshold|abnormalPercent|forecastMethod|trendMonths|forecastFrequency|allocationMethod|allocationRounding|numbering.*)$/;
+  const ON_PAGE = /^(defaultFinancialYear|defaultCategory|budgetPeriod|currency|decimalPlaces|overspendingLimit|approvalLevels.*|warningThreshold|criticalThreshold|overBudgetThreshold|abnormalPercent|forecastMethod|trendMonths|forecastFrequency|allocationMethod|allocationRounding|numbering.*)$/;
   const showError = (error) => {
     const fields = error?.fields ?? {};
     setErrors(fields);
@@ -161,7 +163,7 @@ const BudgetSettings = () => {
   const save = async () => {
     const body = Object.fromEntries(Object.entries(form).filter(([key]) => !READ_ONLY.includes(key)));
     body.numbering = form.numbering.map(({ docType, prefix, digits }) => ({ docType, prefix, digits }));
-    ["decimalPlaces", "yearStartMonth", "trendMonths", "allocationRounding"].forEach((key) => (body[key] = Number(body[key])));
+    ["decimalPlaces", "trendMonths", "allocationRounding"].forEach((key) => (body[key] = Number(body[key])));
     ["overspendingLimit", "warningThreshold", "criticalThreshold", "overBudgetThreshold", "abnormalPercent"].forEach((key) => (body[key] = body[key] === "" ? null : Number(body[key])));
     setBusy(true);
     try {
@@ -269,8 +271,14 @@ const BudgetSettings = () => {
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
         <Card id='general' icon={Settings} title='General Settings'>
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-            <Field label='Default Financial Year' required error={errors.defaultFinancialYear}>
-              {selectOf("defaultFinancialYear", opts.financialYears)}
+            {/* RP1-289 read only: the current year of Master Data → Financial Year. */}
+            <Field label='Default Financial Year' error={errors.defaultFinancialYear}>
+              <div title={form.financialYear ? `${form.financialYear.startDate} to ${form.financialYear.endDate}` : undefined} className='flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600'>
+                <span className='truncate'>{form.financialYear ? `${form.financialYear.name} (${form.financialYear.code})` : form.defaultFinancialYear || "-"}</span>
+              </div>
+              <Link to='/master-data-financial-year' className='mt-1 inline-block text-xs font-semibold text-emerald-700 hover:underline'>
+                Set in Master Data → Financial Year
+              </Link>
             </Field>
             <Field label='Default Budget Category' error={errors.defaultCategory}>
               {selectOf("defaultCategory", opts.categories)}
@@ -283,9 +291,6 @@ const BudgetSettings = () => {
             </Field>
             <Field label='Decimal Places' error={errors.decimalPlaces}>
               {selectOf("decimalPlaces", opts.decimalPlaces)}
-            </Field>
-            <Field label='Budget Calendar (Year Start)' error={errors.yearStartMonth}>
-              {selectOf("yearStartMonth", opts.months)}
             </Field>
           </div>
         </Card>

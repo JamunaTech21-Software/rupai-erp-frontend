@@ -6,6 +6,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaShort } from "../../lib/money";
 import budgetDashboardData from "../../data/Budget/budgetDashboardData";
 
@@ -62,7 +63,7 @@ const BudgetDashboard = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [firstMonth, setFirstMonth] = useState({}); // financial year → its first month, learned from the answer
 
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const divisions = useApi(() => (draft.estate ? api.get("/options/budget-cost-centers", { estate: draft.estate }) : Promise.resolve([])), [draft.estate]);

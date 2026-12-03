@@ -9,6 +9,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { api, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka } from "../../lib/money";
 import annualBudgetData from "../../data/Budget/annualBudgetData";
 
@@ -42,6 +43,7 @@ const AnnualBudgetList = () => {
   const searchText = useDebounced(search.trim());
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const params = { search: searchText, estate, financialYear, category, status };
   const list = useApi(() => api.get("/budgets", { ...params, page, perPage: PER_PAGE }), [searchText, estate, financialYear, category, status, page]);
@@ -148,7 +150,7 @@ const AnnualBudgetList = () => {
           </Select>
           <Select value={financialYear} onChange={change(setFinancialYear)} className={filterBox}>
             <option value=''>All Financial Years</option>
-            {optionList(options.data?.financialYears)}
+            {optionList(years.data?.financialYears)}
           </Select>
           <Select value={category} onChange={change(setCategory)} className={filterBox}>
             <option value=''>All Categories</option>

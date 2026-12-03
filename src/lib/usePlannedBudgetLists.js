@@ -14,14 +14,15 @@ const has = (list, value) => (list ?? []).some((item) => String(item.value) === 
  */
 export function usePlannedBudgetLists({ budget, department, category, head, exclude, fallbackDepartments, fallbackCategories, active = true, keepCategory = false, pickFirstCategory = false, onDepartment, onCategory, onHead }) {
   const departmentKey = budget ? `${budget}|${exclude ?? ""}` : "";
-  const categoryKey = budget && department ? `${budget}|${department}` : "";
+  // Categories follow the annual budget alone until a department is picked, then that department.
+  const categoryKey = budget ? `${budget}|${department ?? ""}` : "";
   const headKey = `${budget ?? ""}|${department ?? ""}|${category ?? ""}`;
 
   const departments = useApi(
     () => (departmentKey ? keyed(departmentKey, api.get("/options/budget-departments", { budget, ...(exclude ? { exclude } : {}) })) : Promise.resolve(null)),
     [departmentKey],
   );
-  const categories = useApi(() => (categoryKey ? keyed(categoryKey, api.get("/options/budget-categories", { budget, department })) : Promise.resolve(null)), [categoryKey]);
+  const categories = useApi(() => (categoryKey ? keyed(categoryKey, api.get("/options/budget-categories", { budget, ...(department ? { department } : {}) })) : Promise.resolve(null)), [categoryKey]);
   const heads = useApi(
     () => keyed(headKey, api.get("/options/budget-heads", { category, ...(budget ? { budget } : {}), ...(budget && department ? { department } : {}) })),
     [headKey],

@@ -31,6 +31,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import { api, isNoChanges, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaShort } from "../../lib/money";
 import expenseEntryData from "../../data/Budget/expenseEntryData";
 
@@ -113,7 +114,7 @@ const ExpenseEntry = () => {
 
   const searchText = useDebounced(search.trim());
   const options = useApi(() => api.get("/budget-expenses/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
 
@@ -199,6 +200,9 @@ const ExpenseEntry = () => {
 
   const subHeads = useApi(() => (formOpen && form.head ? api.get("/options/budget-sub-heads", { head: form.head }) : Promise.resolve([])), [formOpen, form.head]);
   const costCenters = useApi(() => (formOpen && form.estate ? api.get("/options/budget-cost-centers", { estate: form.estate }) : Promise.resolve([])), [formOpen, form.estate]);
+  // RP1-289 the financial year holding the Expense Date (Master Data → Financial Year), with a message when the
+  // date is in no year or in a Closed one.
+  const dateYear = useApi(() => (formOpen && /^d{4}-d{2}-d{2}$/.test(form.expenseDate) ? api.get("/financial-years/of-date", { date: form.expenseDate }) : Promise.resolve(null)), [formOpen, form.expenseDate]);
   const nextCode = useApi(() => (formOpen && !editing && form.expenseDate ? api.get("/budget-expenses/next-code", { date: form.expenseDate }) : Promise.resolve(null)), [formOpen, editing, form.expenseDate]);
 
   // Budget Check: asked again (debounced) whenever estate, date, department, head, amount or type change.
@@ -576,6 +580,17 @@ const ExpenseEntry = () => {
                   </Field>
                   <Field label='Expense Date' required error={errors.expenseDate}>
                     <input type='date' value={form.expenseDate} max={today()} onChange={(event) => set("expenseDate", event.target.value)} className={box(errors.expenseDate)} />
+                  </Field>
+                  <Field label='Financial Year'>
+                    <input
+                      type='text'
+                      readOnly
+                      value={dateYear.data?.financialYear ? `${dateYear.data.financialYear.name} (${dateYear.data.financialYear.code})` : ""}
+                      placeholder={dateYear.loading && form.expenseDate ? "Loading..." : "From the expense date"}
+                      title='From Master Data → Financial Year'
+                      className={`${box()} bg-slate-100! text-slate-500 ${dateYear.data?.message ? "border-amber-400!" : ""}`}
+                    />
+                    {dateYear.data?.message && <p className='mt-1 rounded bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700'>{dateYear.data.message}</p>}
                   </Field>
                   <Field label='Estate' required error={errors.estate}>
                     <Select value={form.estate} onChange={(event) => set("estate", event.target.value)} className={box(errors.estate)}>

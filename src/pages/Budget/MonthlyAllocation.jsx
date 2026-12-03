@@ -6,6 +6,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaDigits, takaShort } from "../../lib/money";
 import monthlyAllocationData from "../../data/Budget/monthlyAllocationData";
 
@@ -67,7 +68,7 @@ const MonthlyAllocation = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budget-allocations/filter-options"), []);
-  const years = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const budgets = useApi(
     () => (draft.estate && draft.financialYear ? api.get("/options/budgets", { estate: draft.estate, financialYear: draft.financialYear, status: "APPROVED" }) : Promise.resolve([])),
@@ -475,7 +476,7 @@ const MonthlyAllocation = () => {
         <label className='text-xs font-semibold text-slate-700'>
           Financial Year <span className='text-red-500'>*</span>
           <Select value={draft.financialYear} onChange={(event) => setDraft({ ...draft, financialYear: event.target.value, budget: "" })} className={`${boxClass(errors.financialYear)} mt-1`}>
-            {optionList(years.data?.financialYears)}
+            {optionList(years.formYears(draft.financialYear))}
           </Select>
         </label>
         <label className='text-xs font-semibold text-slate-700'>

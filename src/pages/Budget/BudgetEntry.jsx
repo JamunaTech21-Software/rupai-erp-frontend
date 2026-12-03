@@ -8,6 +8,7 @@ import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal, round2 } from "../../lib/budgetMath";
 import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
@@ -77,7 +78,7 @@ const BudgetEntry = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
-  const budgetOptions = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line?.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line?.head]);
   const allSubHeads = useApi(() => api.get("/options/budget-sub-heads"), []);
@@ -121,9 +122,9 @@ const BudgetEntry = () => {
     if (savedId) return;
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || budgetOptions.data?.defaultFinancialYear || "",
+      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
     }));
-  }, [savedId, budgetOptions.data, formKey]);
+  }, [savedId, years.data, formKey]);
 
   useEffect(() => {
     if (!line && options.data) setLine(emptyLine(defaultMethod, seasonal));
@@ -392,10 +393,9 @@ const BudgetEntry = () => {
       </option>
     ));
   // A saved entry keeps showing its value even when the annual budget no longer plans it.
-  // The read-only fields show a value only once it is known: Budget Type once the estate and year find the annual
-  // budget, Budget Category once the department is picked too (a saved entry shows its own).
+  // The read-only fields fill in once the estate and year find the annual budget (a saved entry shows its own).
   const showType = Boolean(record || annualBudget);
-  const showCategory = Boolean(record || lines.length > 0 || (annualBudget && form.department));
+  const showCategory = Boolean(record || lines.length > 0 || annualBudget);
   const withCurrent = (items, value, all) => (!value || (items ?? []).some((item) => String(item.value) === String(value)) ? items : [...(items ?? []), ...(all ?? []).filter((item) => String(item.value) === String(value))]);
   const donut = shownPercents.map((value, index) => ({ name: budgetEntryData.monthShort[index], value: Number(value) || 0 }));
   const viewLine = viewing === null ? null : lines[viewing];
@@ -478,7 +478,7 @@ const BudgetEntry = () => {
               <Field label='Financial Year' required error={errors.financialYear}>
                 <Select value={form.financialYear} disabled={disabled || Boolean(record)} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
                   <option value=''>Select Financial Year</option>
-                  {optionList(budgetOptions.data?.financialYears)}
+                  {optionList(years.formYears(form.financialYear))}
                 </Select>
               </Field>
               <Field label='Budget Name' required error={errors.budgetName}>

@@ -5,6 +5,7 @@ import { ArrowLeft, BarChart3, CalendarDays, CheckCircle2, FileText, Info, Layer
 import Select from "../../components/common/Select";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal } from "../../lib/budgetMath";
 import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
@@ -76,7 +77,7 @@ const AddDepartmentBudget = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
-  const budgetOptions = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line.head]);
   // The Approved annual budget of the estate and year (one per estate and year) holds this department budget.
@@ -119,10 +120,10 @@ const AddDepartmentBudget = () => {
   useEffect(() => {
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || budgetOptions.data?.defaultFinancialYear || "",
+      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
       estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [budgetOptions.data, estates.data]);
+  }, [years.data, estates.data]);
 
   // The appropriation check follows the amount after typing stops.
   useEffect(() => {
@@ -366,7 +367,7 @@ const AddDepartmentBudget = () => {
               <Field label='Financial Year' required error={errors.financialYear}>
                 <Select value={form.financialYear} disabled={disabled} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
                   <option value=''>Select Financial Year</option>
-                  {optionList(budgetOptions.data?.financialYears)}
+                  {optionList(years.formYears(form.financialYear))}
                 </Select>
               </Field>
               <Field label='Estate' required error={errors.estate}>

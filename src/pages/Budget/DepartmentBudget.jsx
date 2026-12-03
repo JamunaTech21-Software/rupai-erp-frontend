@@ -9,6 +9,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useFinancialYears } from "../../lib/useFinancialYears";
 import { crore, takaDigits, takaShort } from "../../lib/money";
 import departmentBudgetData from "../../data/Budget/departmentBudgetData";
 
@@ -60,7 +61,7 @@ const DepartmentBudget = () => {
 
   const estates = useApi(() => api.get("/options/estates"), []);
   const settingsOptions = useApi(() => api.get("/budget-settings/filter-options"), []);
-  const budgetOptions = useApi(() => api.get("/budgets/filter-options"), []);
+  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const overview = useApi(
     () => (applied ? api.get("/budget/department-overview", Object.fromEntries(Object.entries(applied).filter(([, value]) => value))) : Promise.resolve(null)),
@@ -71,12 +72,12 @@ const DepartmentBudget = () => {
   useEffect(() => {
     if (applied) return;
     const estate = estates.data?.[0]?.value;
-    const financialYear = budgetOptions.data?.defaultFinancialYear;
+    const financialYear = years.data?.defaultFinancialYear;
     if (!estate || !financialYear) return;
     const start = { estate, financialYear, department: "", category: "ALL" };
     setDraft(start);
     setApplied(start);
-  }, [applied, estates.data, budgetOptions.data]);
+  }, [applied, estates.data, years.data]);
 
   const data = overview.data;
   const fields = overview.error?.fields ?? {};
@@ -268,7 +269,7 @@ const DepartmentBudget = () => {
         <label className='text-xs font-semibold text-slate-700'>
           Financial Year
           <Select value={draft.financialYear} onChange={(event) => setDraft({ ...draft, financialYear: event.target.value })} className={`${boxClass(fields.financialYear)} mt-1`}>
-            {optionList(settingsOptions.data?.financialYears)}
+            {optionList(years.data?.financialYears)}
           </Select>
           {fields.financialYear && <span className='mt-1 block font-normal text-red-500'>{fields.financialYear}</span>}
         </label>
