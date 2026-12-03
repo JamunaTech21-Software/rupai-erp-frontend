@@ -109,6 +109,7 @@ const BudgetEntry = () => {
     fallbackCategories: opts.categories,
     active: editable,
     keepCategory: lines.length > 0, // the added lines are of this category
+    pickFirstCategory: true, // Budget Category is read-only: it follows what the annual budget planned
     onDepartment: (value) => set("department", value),
     onCategory: (value) => set("category", value),
     onHead: () => setLine((current) => ({ ...current, head: "", subHead: "", unit: "" })),
@@ -480,9 +481,11 @@ const BudgetEntry = () => {
                 <div title={form.budgetName || undefined} className={`${readOnlyBox} truncate ${errors.budgetName ? "border-red-500" : ""}`}>{form.budgetName || "-"}</div>
               </Field>
               <Field label='Budget Type' required error={errors.budgetType}>
-                <Select value={form.budgetType} disabled={disabled} onChange={(event) => set("budgetType", event.target.value)} className={`${boxClass(errors.budgetType)} cursor-pointer`}>
-                  {optionList(opts.budgetTypes)}
-                </Select>
+                <div className={`${readOnlyBox} ${errors.budgetType ? "border-red-500" : ""}`}>{labelOf(opts.budgetTypes, form.budgetType) ?? (form.budgetType || "-")}</div>
+              </Field>
+              {/* Read-only: the planned category of the department (fixed once a line is added). */}
+              <Field label='Budget Category' required error={errors.category}>
+                <div className={`${readOnlyBox} ${errors.category ? "border-red-500" : ""}`}>{labelOf(planned.categories, form.category) ?? labelOf(opts.categories, form.category) ?? (form.category || "-")}</div>
               </Field>
               <Field label='Department' required error={errors.department}>
                 <Select value={form.department} disabled={disabled} onChange={(event) => set("department", event.target.value)} className={`${boxClass(errors.department)} cursor-pointer`}>
@@ -493,12 +496,6 @@ const BudgetEntry = () => {
               <Field label='Division / Cost Center' required error={errors.costCenter}>
                 <Select value={form.costCenter} disabled={disabled} onChange={(event) => set("costCenter", event.target.value)} className={`${boxClass(errors.costCenter)} cursor-pointer`}>
                   {optionList(costCenters.data)}
-                </Select>
-              </Field>
-              <Field label='Budget Category' required error={errors.category}>
-                <Select value={form.category} disabled={disabled || lines.length > 0} onChange={(event) => set("category", event.target.value)} className={`${boxClass(errors.category)} cursor-pointer`}>
-                  {!form.category && <option value=''>Select Budget Category</option>}
-                  {optionList(withCurrent(planned.categories, form.category, opts.categories))}
                 </Select>
               </Field>
             </div>
