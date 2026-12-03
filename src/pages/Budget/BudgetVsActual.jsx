@@ -55,8 +55,9 @@ const BudgetVsActual = () => {
   const [firstMonth, setFirstMonth] = useState({});
   const [exporting, setExporting] = useState(false);
 
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const estates = useApi(() => api.get("/options/estates"), []);
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(draft.estate || estates.data?.[0]?.value, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })) });
   const departments = useApi(() => api.get("/options/budget-departments"), []);
 
   // First load: the first estate, the default financial year, Year to Date.

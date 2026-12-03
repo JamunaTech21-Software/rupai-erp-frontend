@@ -110,7 +110,8 @@ const BudgetApproval = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budget-approvals/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(draft.estate, { year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })), mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
   const list = useApi(
     () => api.get("/budget-approvals", { tab, ...Object.fromEntries(Object.entries(applied).filter(([, value]) => value)), page, perPage: budgetApprovalData.perPage }),

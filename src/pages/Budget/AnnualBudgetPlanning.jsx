@@ -95,7 +95,8 @@ const AnnualBudgetPlanning = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
@@ -119,10 +120,9 @@ const AnnualBudgetPlanning = () => {
     if (savedId) return;
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
       estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [savedId, years.data, estates.data]);
+  }, [savedId, estates.data]);
 
   // A saved budget fills the form once.
   useEffect(() => {

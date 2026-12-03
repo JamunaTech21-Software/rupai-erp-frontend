@@ -78,7 +78,8 @@ const BudgetEntry = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line?.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line?.head]);
   const allSubHeads = useApi(() => api.get("/options/budget-sub-heads"), []);
@@ -117,14 +118,7 @@ const BudgetEntry = () => {
   });
   const heads = { data: planned.heads };
 
-  // A new entry starts on the default year and an empty line; the estate is picked by the user (Select Estate).
-  useEffect(() => {
-    if (savedId) return;
-    setForm((current) => ({
-      ...current,
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
-    }));
-  }, [savedId, years.data, formKey]);
+  // A new entry: the estate is picked by the user (Select Estate); the year then follows it (RP1-292).
 
   useEffect(() => {
     if (!line && options.data) setLine(emptyLine(defaultMethod, seasonal));

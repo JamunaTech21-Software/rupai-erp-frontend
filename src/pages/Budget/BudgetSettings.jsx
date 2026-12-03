@@ -13,7 +13,7 @@ const ICONS = { Settings, Shield, Network, Bell, BarChart3, Layers, Hash, Link2 
 
 // What the API sends but does not take back on save.
 // RP1-289: the Default Financial Year is the current year of Master Data → Financial Year (shown, not sent).
-const READ_ONLY = ["id", "updatedAt", "updatedBy", "updatedByName", "pendingRequest", "financialYearRange", "integrationStatus", "auditTrail", "defaultFinancialYear", "defaultFinancialYearReadOnly", "financialYear", "yearStartMonth"];
+const READ_ONLY = ["id", "updatedAt", "updatedBy", "updatedByName", "pendingRequest", "financialYearRange", "integrationStatus", "auditTrail", "defaultFinancialYear", "defaultFinancialYearReadOnly", "financialYear", "yearStartMonth", "currentYears", "estate"];
 
 const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 ${error ? "border-red-500" : "border-slate-300"}`;
@@ -271,15 +271,25 @@ const BudgetSettings = () => {
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
         <Card id='general' icon={Settings} title='General Settings'>
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-            {/* RP1-289 read only: the current year of Master Data → Financial Year. */}
-            <Field label='Default Financial Year' error={errors.defaultFinancialYear}>
-              <div title={form.financialYear ? `${form.financialYear.startDate} to ${form.financialYear.endDate}` : undefined} className='flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600'>
-                <span className='truncate'>{form.financialYear ? `${form.financialYear.name} (${form.financialYear.code})` : form.defaultFinancialYear || "-"}</span>
-              </div>
+            {/* RP1-292 read only: each estate's current year, from Master Data → Financial Year. */}
+            <div className='sm:col-span-2'>
+            <Field label='Current Financial Year (per Estate)' error={errors.defaultFinancialYear}>
+              <ul className='max-h-32 space-y-1 overflow-y-auto rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600'>
+                {(form.currentYears ?? []).length === 0 && <li>{form.financialYear ? `${form.financialYear.name} (${form.financialYear.code})` : "-"}</li>}
+                {(form.currentYears ?? []).map((item) => (
+                  <li key={item.estate} className='flex justify-between gap-2'>
+                    <span className='truncate font-semibold text-slate-700'>{item.estateName}</span>
+                    <span className='shrink-0' title={item.financialYear ? `${item.financialYear.startDate} to ${item.financialYear.endDate}` : undefined}>
+                      {item.financialYear ? `${item.financialYear.name} (${item.financialYear.code})` : "No current year"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
               <Link to='/master-data-financial-year' className='mt-1 inline-block text-xs font-semibold text-emerald-700 hover:underline'>
                 Set in Master Data → Financial Year
               </Link>
             </Field>
+            </div>
             <Field label='Default Budget Category' error={errors.defaultCategory}>
               {selectOf("defaultCategory", opts.categories)}
             </Field>
