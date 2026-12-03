@@ -7,6 +7,7 @@ import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal } from "../../lib/budgetMath";
+import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
 import departmentBudgetData from "../../data/Budget/departmentBudgetData";
 
 const DOC_TYPE = "DEPARTMENT_BUDGET";
@@ -77,7 +78,6 @@ const AddDepartmentBudget = () => {
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
   const budgetOptions = useApi(() => api.get("/budgets/filter-options"), []);
   const estates = useApi(() => api.get("/options/estates"), []);
-  const heads = useApi(() => api.get("/options/budget-heads", { category: form.category }), [form.category]);
   const subHeads = useApi(() => (line.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line.head]);
   // The Approved annual budget of the estate and year (one per estate and year) holds this department budget.
   const annual = useApi(
@@ -100,6 +100,20 @@ const AddDepartmentBudget = () => {
   const methodDetail = (opts.allocationMethodDetails ?? []).find((item) => item.value === currentMethod);
   const disabled = Boolean(busy);
   const noAnnual = form.estate && form.financialYear && !annual.loading && !annualBudget;
+
+  // RP1-284 only what the annual budget planned can be picked; what stops fitting is cleared.
+  const planned = usePlannedBudgetLists({
+    budget: annualBudget?.value,
+    department: form.department,
+    category: form.category,
+    head: line.head,
+    fallbackDepartments: opts.departments,
+    fallbackCategories: opts.categories,
+    onDepartment: (value) => set("department", value),
+    onCategory: (value) => changeCategory(value),
+    onHead: () => setLine((current) => ({ ...current, head: "", subHead: "", unit: "" })),
+  });
+  const heads = { data: planned.heads };
 
   // A new form starts on the default year and the first estate.
   useEffect(() => {
@@ -364,12 +378,13 @@ const AddDepartmentBudget = () => {
               <Field label='Department' required error={errors.department}>
                 <Select value={form.department} disabled={disabled} onChange={(event) => set("department", event.target.value)} className={`${boxClass(errors.department)} cursor-pointer`}>
                   <option value=''>Select Department</option>
-                  {optionList(opts.departments)}
+                  {optionList(planned.departments)}
                 </Select>
               </Field>
               <Field label='Budget Category' required error={errors.category}>
                 <Select value={form.category} disabled={disabled} onChange={(event) => changeCategory(event.target.value)} className={`${boxClass(errors.category)} cursor-pointer`}>
-                  {optionList(opts.categories)}
+                  {!form.category && <option value=''>Select Budget Category</option>}
+                  {optionList(planned.categories)}
                 </Select>
               </Field>
               <Field label='Status'>

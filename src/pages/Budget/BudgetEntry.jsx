@@ -10,6 +10,7 @@ import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { taka, takaDigits } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal, round2 } from "../../lib/budgetMath";
+import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
 import budgetEntryData from "../../data/Budget/budgetEntryData";
 
 const DOC_TYPE = "DEPARTMENT_BUDGET";
@@ -78,7 +79,6 @@ const BudgetEntry = () => {
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
   const budgetOptions = useApi(() => api.get("/budgets/filter-options"), []);
   const estates = useApi(() => api.get("/options/estates"), []);
-  const heads = useApi(() => api.get("/options/budget-heads", { category: form.category }), [form.category]);
   const subHeads = useApi(() => (line?.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line?.head]);
   const allSubHeads = useApi(() => api.get("/options/budget-sub-heads"), []);
   const costCenters = useApi(() => (form.estate ? api.get("/options/budget-cost-centers", { estate: form.estate }) : Promise.resolve([])), [form.estate]);
@@ -97,6 +97,23 @@ const BudgetEntry = () => {
   const defaultMethod = opts.defaultAllocationMethod ?? "EQUAL";
   const editable = !record || record.editable !== false;
   const disabled = !editable || Boolean(busy);
+
+  // RP1-284 only what the annual budget planned can be picked; what stops fitting is cleared.
+  const planned = usePlannedBudgetLists({
+    budget: annualBudget?.value,
+    department: form.department,
+    category: form.category,
+    head: line?.head,
+    exclude: record?.id,
+    fallbackDepartments: opts.departments,
+    fallbackCategories: opts.categories,
+    active: editable,
+    keepCategory: lines.length > 0, // the added lines are of this category
+    onDepartment: (value) => set("department", value),
+    onCategory: (value) => set("category", value),
+    onHead: () => setLine((current) => ({ ...current, head: "", subHead: "", unit: "" })),
+  });
+  const heads = { data: planned.heads };
 
   // A new entry starts on the default year, the first estate and an empty line.
   useEffect(() => {
@@ -140,6 +157,20 @@ const BudgetEntry = () => {
     setAttachments((record.attachments ?? []).map((id, index) => ({ id, url: record.attachmentsUrl?.[index] ?? null, name: record.attachmentsName?.[index] ?? `File ${index + 1}` })));
     setNewFiles([]);
   }, [record]);
+
+  // Budget Name is read-only: a new entry is named after the approved annual budget of the estate and year (and the
+  // department once picked), e.g. "budge-26 – Agriculture". No approved annual budget: the name is empty.
+  const annualName = annualBudget?.label ? annualBudget.label.split(" — ").slice(1).join(" — ") || annualBudget.label : "";
+  const departmentName = (opts.departments ?? []).find((item) => String(item.value) === String(form.department))?.label ?? "";
+  // While the estate / year lookup runs, the old annual budget is still on screen: wait for the new answer.
+  const annualLoading = annual.loading;
+  useEffect(() => {
+    if (record || annualLoading) return;
+    // No approved annual budget for this estate and year: the name filled in for the previous one is cleared.
+    const name = annualName ? (departmentName ? `${annualName} – ${departmentName}` : annualName).slice(0, 150) : "";
+    setForm((current) => (current.budgetName === name ? current : { ...current, budgetName: name }));
+    setErrors((current) => (current.budgetName ? { ...current, budgetName: undefined } : current));
+  }, [record, annualLoading, annualName, departmentName, formKey]);
 
   // =========================================================
   // LABELS AND TOTALS
@@ -360,6 +391,8 @@ const BudgetEntry = () => {
         {item.label}
       </option>
     ));
+  // A saved entry keeps showing its value even when the annual budget no longer plans it.
+  const withCurrent = (items, value, all) => (!value || (items ?? []).some((item) => String(item.value) === String(value)) ? items : [...(items ?? []), ...(all ?? []).filter((item) => String(item.value) === String(value))]);
   const donut = shownPercents.map((value, index) => ({ name: budgetEntryData.monthShort[index], value: Number(value) || 0 }));
   const viewLine = viewing === null ? null : lines[viewing];
 
@@ -432,8 +465,11 @@ const BudgetEntry = () => {
               <Field label='Budget Code'>
                 <div className={readOnlyBox}>{record?.code ?? code.data?.code ?? "-"}</div>
               </Field>
-              <Field label='Budget Name' required error={errors.budgetName}>
-                <input type='text' maxLength={150} value={form.budgetName} disabled={disabled} onChange={(event) => set("budgetName", event.target.value)} placeholder='e.g. Agriculture – Operational Budget' className={boxClass(errors.budgetName)} />
+              <Field label='Estate' required error={errors.estate}>
+                <Select value={form.estate} disabled={disabled || Boolean(record)} onChange={(event) => set("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
+                  <option value=''>Select Estate</option>
+                  {optionList(estates.data)}
+                </Select>
               </Field>
               <Field label='Financial Year' required error={errors.financialYear}>
                 <Select value={form.financialYear} disabled={disabled || Boolean(record)} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
@@ -441,21 +477,18 @@ const BudgetEntry = () => {
                   {optionList(budgetOptions.data?.financialYears)}
                 </Select>
               </Field>
+              <Field label='Budget Name' required error={errors.budgetName}>
+                <div title={form.budgetName || undefined} className={`${readOnlyBox} truncate ${errors.budgetName ? "border-red-500" : ""}`}>{form.budgetName || "-"}</div>
+              </Field>
               <Field label='Budget Type' required error={errors.budgetType}>
                 <Select value={form.budgetType} disabled={disabled} onChange={(event) => set("budgetType", event.target.value)} className={`${boxClass(errors.budgetType)} cursor-pointer`}>
                   {optionList(opts.budgetTypes)}
                 </Select>
               </Field>
-              <Field label='Estate' required error={errors.estate}>
-                <Select value={form.estate} disabled={disabled || Boolean(record)} onChange={(event) => set("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
-                  <option value=''>Select Estate</option>
-                  {optionList(estates.data)}
-                </Select>
-              </Field>
               <Field label='Department' required error={errors.department}>
                 <Select value={form.department} disabled={disabled} onChange={(event) => set("department", event.target.value)} className={`${boxClass(errors.department)} cursor-pointer`}>
                   <option value=''>Select Department</option>
-                  {optionList(opts.departments)}
+                  {optionList(withCurrent(planned.departments, form.department, opts.departments))}
                 </Select>
               </Field>
               <Field label='Division / Cost Center' required error={errors.costCenter}>
@@ -465,7 +498,8 @@ const BudgetEntry = () => {
               </Field>
               <Field label='Budget Category' required error={errors.category}>
                 <Select value={form.category} disabled={disabled || lines.length > 0} onChange={(event) => set("category", event.target.value)} className={`${boxClass(errors.category)} cursor-pointer`}>
-                  {optionList(opts.categories)}
+                  {!form.category && <option value=''>Select Budget Category</option>}
+                  {optionList(withCurrent(planned.categories, form.category, opts.categories))}
                 </Select>
               </Field>
             </div>
