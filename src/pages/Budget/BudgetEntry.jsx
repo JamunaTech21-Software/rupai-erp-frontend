@@ -115,15 +115,14 @@ const BudgetEntry = () => {
   });
   const heads = { data: planned.heads };
 
-  // A new entry starts on the default year, the first estate and an empty line.
+  // A new entry starts on the default year and an empty line; the estate is picked by the user (Select Estate).
   useEffect(() => {
     if (savedId) return;
     setForm((current) => ({
       ...current,
       financialYear: current.financialYear || budgetOptions.data?.defaultFinancialYear || "",
-      estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [savedId, budgetOptions.data, estates.data, formKey]);
+  }, [savedId, budgetOptions.data, formKey]);
 
   useEffect(() => {
     if (!line && options.data) setLine(emptyLine(defaultMethod, seasonal));
