@@ -196,10 +196,19 @@ const AnnualBudgetPlanning = () => {
     setLineModal({ index, values: index === null ? { ...EMPTY_LINE, allocationMethod: defaultMethod } : { ...lines[index] } });
   };
 
-  // Add / Edit Budget Head popup: Budget Category is read-only and follows the chosen head (a head has one category);
-  // before a head is picked, an OPEX or CAPEX budget shows its own category.
-  const categoryLabel = (value) => (opts.categories ?? []).find((item) => item.value === value)?.label ?? value;
-  const modalCategory = lineModal ? (headInfo(lineModal.values.head)?.category ?? (form.category !== "BOTH" ? form.category : "")) : "";
+  // Add / Edit Budget Head popup: Budget Category is picked for the user (the chosen head's category, else the budget's
+  // own when it is OPEX or CAPEX) and can be changed; it narrows the Budget Head list. Only the head is saved.
+  // A "Both" budget also offers Both (OPEX & CAPEX): every head is listed.
+  const categoryChoices = (opts.categories ?? []).filter((item) => form.category === "BOTH" || item.value === form.category);
+  const modalCategory = lineModal ? (lineModal.values.headCategory ?? headInfo(lineModal.values.head)?.category ?? "") : ""; // empty until a head is picked
+  const modalHeads = modalCategory && modalCategory !== "BOTH" ? headChoices.filter((item) => item.category === modalCategory) : headChoices;
+  const pickModalCategory = (value) => {
+    setLineModal((currentModal) => {
+      const keepHead = value === "BOTH" || headInfo(currentModal.values.head)?.category === value;
+      return { ...currentModal, values: { ...currentModal.values, headCategory: value, head: keepHead ? currentModal.values.head : "" } };
+    });
+    setLineErrors((currentErrors) => ({ ...currentErrors, category: undefined }));
+  };
 
   const saveLine = () => {
     const values = lineModal.values;
@@ -216,7 +225,8 @@ const AnnualBudgetPlanning = () => {
     const before = lineModal.index === null ? null : lines[lineModal.index];
     // Equal / Seasonal take their %; Manual keeps the % it had (Equal to start with).
     const monthPercents = values.allocationMethod === "MANUAL" ? (before?.allocationMethod === "MANUAL" && before.monthPercents?.length === 12 ? before.monthPercents : methodPercents("EQUAL")) : methodPercents(values.allocationMethod, seasonal);
-    const line = { ...values, monthPercents };
+    const { headCategory: _category, ...lineValues } = values;
+    const line = { ...lineValues, monthPercents };
     if (lineModal.index === null) {
       setLines((currentLines) => [...currentLines, line]);
       setSelected(lines.length);
@@ -955,15 +965,18 @@ const AnnualBudgetPlanning = () => {
             </div>
             <div className='grid grid-cols-1 gap-3 p-5 sm:grid-cols-2'>
               {[
-                ["head", "Budget Head", headChoices],
+                ["head", "Budget Head", modalHeads],
                 ["category"],
                 ["department", "Department", departments.data],
                 ["costCenter", "Division / Cost Center", costCenters.data],
                 ["allocationMethod", "Allocation Method", opts.allocationMethods],
               ].map(([key, label, list]) =>
                 key === "category" ? (
-                  <Field key={key} label='Budget Category'>
-                    <div className={readOnlyBox}>{modalCategory ? categoryLabel(modalCategory) : "-"}</div>
+                  <Field key={key} label='Budget Category' error={lineErrors.category}>
+                    <Select value={modalCategory} onChange={(event) => pickModalCategory(event.target.value)} className={`${boxClass(lineErrors.category)} cursor-pointer`}>
+                      <option value=''>Select Budget Category</option>
+                      {optionList(categoryChoices)}
+                    </Select>
                   </Field>
                 ) : (
                 <Field key={key} label={label} required error={lineErrors[key]}>
@@ -971,7 +984,8 @@ const AnnualBudgetPlanning = () => {
                     value={lineModal.values[key]}
                     onChange={(event) => {
                       const value = event.target.value;
-                      setLineModal((currentModal) => ({ ...currentModal, values: { ...currentModal.values, [key]: value } }));
+                      // A chosen head brings its category with it.
+                      setLineModal((currentModal) => ({ ...currentModal, values: { ...currentModal.values, [key]: value, ...(key === "head" && value ? { headCategory: headInfo(value)?.category } : {}) } }));
                       setLineErrors((currentErrors) => ({ ...currentErrors, [key]: undefined }));
                     }}
                     className={`${boxClass(lineErrors[key])} cursor-pointer`}
