@@ -392,6 +392,10 @@ const BudgetEntry = () => {
       </option>
     ));
   // A saved entry keeps showing its value even when the annual budget no longer plans it.
+  // The read-only fields show a value only once it is known: Budget Type once the estate and year find the annual
+  // budget, Budget Category once the department is picked too (a saved entry shows its own).
+  const showType = Boolean(record || annualBudget);
+  const showCategory = Boolean(record || lines.length > 0 || (annualBudget && form.department));
   const withCurrent = (items, value, all) => (!value || (items ?? []).some((item) => String(item.value) === String(value)) ? items : [...(items ?? []), ...(all ?? []).filter((item) => String(item.value) === String(value))]);
   const donut = shownPercents.map((value, index) => ({ name: budgetEntryData.monthShort[index], value: Number(value) || 0 }));
   const viewLine = viewing === null ? null : lines[viewing];
@@ -481,11 +485,11 @@ const BudgetEntry = () => {
                 <div title={form.budgetName || undefined} className={`${readOnlyBox} truncate ${errors.budgetName ? "border-red-500" : ""}`}>{form.budgetName || "-"}</div>
               </Field>
               <Field label='Budget Type' required error={errors.budgetType}>
-                <div className={`${readOnlyBox} ${errors.budgetType ? "border-red-500" : ""}`}>{labelOf(opts.budgetTypes, form.budgetType) ?? (form.budgetType || "-")}</div>
+                <div className={`${readOnlyBox} ${errors.budgetType ? "border-red-500" : ""}`}>{showType ? (labelOf(opts.budgetTypes, form.budgetType) ?? (form.budgetType || "-")) : "-"}</div>
               </Field>
               {/* Read-only: the planned category of the department (fixed once a line is added). */}
               <Field label='Budget Category' required error={errors.category}>
-                <div className={`${readOnlyBox} ${errors.category ? "border-red-500" : ""}`}>{labelOf(planned.categories, form.category) ?? labelOf(opts.categories, form.category) ?? (form.category || "-")}</div>
+                <div className={`${readOnlyBox} ${errors.category ? "border-red-500" : ""}`}>{showCategory ? (labelOf(planned.categories, form.category) ?? labelOf(opts.categories, form.category) ?? (form.category || "-")) : "-"}</div>
               </Field>
               <Field label='Department' required error={errors.department}>
                 <Select value={form.department} disabled={disabled} onChange={(event) => set("department", event.target.value)} className={`${boxClass(errors.department)} cursor-pointer`}>
