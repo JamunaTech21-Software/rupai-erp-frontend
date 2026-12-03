@@ -12,7 +12,7 @@ const has = (list, value) => (list ?? []).some((item) => String(item.value) === 
  * show only what it planned. Without a budget the full lists are used (the `fallback*` lists).
  * The fields that stop fitting (Estate / Year / Department changed) are cleared through the `on*` callbacks.
  */
-export function usePlannedBudgetLists({ budget, department, category, head, exclude, fallbackDepartments, fallbackCategories, active = true, keepCategory = false, onDepartment, onCategory, onHead }) {
+export function usePlannedBudgetLists({ budget, department, category, head, exclude, fallbackDepartments, fallbackCategories, active = true, keepCategory = false, pickFirstCategory = false, onDepartment, onCategory, onHead }) {
   const departmentKey = budget ? `${budget}|${exclude ?? ""}` : "";
   const categoryKey = budget && department ? `${budget}|${department}` : "";
   const headKey = `${budget ?? ""}|${department ?? ""}|${category ?? ""}`;
@@ -41,10 +41,11 @@ export function usePlannedBudgetLists({ budget, department, category, head, excl
   useEffect(() => {
     if (!active || keepCategory || !categoriesReady) return;
     const list = categories.data.list;
-    const only = list.length === 1 && list[0].default ? list[0].value : null;
+    // pickFirstCategory (a read-only Budget Category): a category that is not planned becomes the first planned one.
+    const only = list.length === 1 && list[0].default ? list[0].value : pickFirstCategory && list.length && !has(list, category) ? list[0].value : null;
     if (only && only !== category) onCategory?.(only);
     else if (!only && category && !has(list, category)) onCategory?.("");
-  }, [active, keepCategory, categoriesReady, categories.data, category]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, keepCategory, pickFirstCategory, categoriesReady, categories.data, category]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A head that is not in the list any more is cleared.
   useEffect(() => {
