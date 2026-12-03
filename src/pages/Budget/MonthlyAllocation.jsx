@@ -68,7 +68,8 @@ const MonthlyAllocation = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budget-allocations/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(draft.estate, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value, budget: "" })) });
   const estates = useApi(() => api.get("/options/estates"), []);
   const budgets = useApi(
     () => (draft.estate && draft.financialYear ? api.get("/options/budgets", { estate: draft.estate, financialYear: draft.financialYear, status: "APPROVED" }) : Promise.resolve([])),
@@ -81,9 +82,8 @@ const MonthlyAllocation = () => {
     setDraft((current) => ({
       ...current,
       estate: current.estate || estates.data?.[0]?.value || "",
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
     }));
-  }, [estates.data, years.data]);
+  }, [estates.data]);
   useEffect(() => {
     const list = budgets.data ?? [];
     setDraft((current) => (list.some((item) => item.value === current.budget) ? current : { ...current, budget: list[0]?.value ?? "" }));
