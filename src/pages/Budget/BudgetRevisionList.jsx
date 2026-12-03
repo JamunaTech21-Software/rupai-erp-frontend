@@ -207,7 +207,7 @@ const BudgetRevisionList = () => {
                       <td className='whitespace-nowrap px-2.5 py-3'>{row.revisionNo}</td>
                       <td className='whitespace-nowrap px-2.5 py-3'>{row.budgetCode ?? "-"}</td>
                       <td className='whitespace-nowrap px-2.5 py-3'>{row.financialYearLabel ?? row.financialYear}</td>
-                      <td className='px-2.5 py-3 text-left!'>{row.departmentLabel ?? "-"}</td>
+                      <td className='whitespace-nowrap px-2.5 py-3 text-left!'>{row.departmentLabel ?? "-"}</td>
                       <td className='px-2.5 py-3'>
                         <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${budgetRevisionData.typePill[row.revisionType] ?? budgetRevisionData.typePill.REALLOCATION}`}>{row.revisionTypeLabel}</span>
                       </td>

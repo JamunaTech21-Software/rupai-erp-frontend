@@ -24,10 +24,13 @@ const previewOf = (row) => `${row.prefix || "…"}-${new Date().getFullYear()}-$
 
 const FieldError = ({ message }) => (message ? <p className='mt-1 text-xs text-red-500'>{message}</p> : null);
 
+// The label fills the spare height of its grid row, so the boxes in a row line up even when a long label wraps.
 const Field = ({ label, required, error, children }) => (
-  <div>
-    <label className='mb-1 block text-xs font-semibold text-slate-700'>
-      {label} {required && <span className='text-red-500'>*</span>}
+  <div className='flex min-w-0 flex-col'>
+    <label className='mb-1 flex flex-1 items-end text-xs font-semibold text-slate-700'>
+      <span>
+        {label} {required && <span className='text-red-500'>*</span>}
+      </span>
     </label>
     {children}
     <FieldError message={error} />
@@ -238,7 +241,8 @@ const BudgetSettings = () => {
           TABS
       ====================================================== */}
 
-      <div className='flex gap-2 overflow-x-auto pb-1'>
+      {/* Each tab keeps its text on one line; the tabs share the row by their text width (it scrolls if it cannot fit). */}
+      <div className='flex gap-2 overflow-x-auto pb-1 lg:gap-1.5 2xl:gap-2'>
         {budgetSettingsData.tabs.map((tab) => {
           const Icon = ICONS[tab.icon];
           const active = activeTab === tab.id;
@@ -247,11 +251,11 @@ const BudgetSettings = () => {
               key={tab.id}
               type='button'
               onClick={() => goTo(tab.id)}
-              className={`flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition lg:flex-1 lg:justify-center ${
+              className={`flex h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border px-4 text-sm font-semibold transition lg:flex-auto lg:justify-center lg:gap-1.5 lg:px-2.5 lg:text-[13px] 2xl:gap-2 2xl:px-4 2xl:text-sm ${
                 active ? "border-emerald-700 bg-emerald-700 text-white shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              <Icon className='h-4 w-4' />
+              <Icon className='h-4 w-4 shrink-0' />
               {tab.label}
             </button>
           );
@@ -400,14 +404,15 @@ const BudgetSettings = () => {
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
         <Card id='threshold' icon={Bell} title='Threshold & Alert Settings' subtitle='Set budget utilization thresholds and alert notifications.'>
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-            <Field label='Warning Threshold' required error={errors.warningThreshold}>
+          {/* Short labels (the card title says Threshold) so each stays on one line in the narrow card. */}
+          <div className='grid grid-cols-1 items-start gap-3 sm:grid-cols-3 [&_label>span]:min-w-0 [&_label>span]:truncate'>
+            <Field label='Warning' required error={errors.warningThreshold}>
               <PercentInput label='Warning Threshold' value={form.warningThreshold} error={errors.warningThreshold} disabled={locked} onChange={(value) => set("warningThreshold", value)} />
             </Field>
-            <Field label='Critical Threshold' required error={errors.criticalThreshold}>
+            <Field label='Critical' required error={errors.criticalThreshold}>
               <PercentInput label='Critical Threshold' value={form.criticalThreshold} error={errors.criticalThreshold} disabled={locked} onChange={(value) => set("criticalThreshold", value)} />
             </Field>
-            <Field label='Over Budget Threshold' required error={errors.overBudgetThreshold}>
+            <Field label='Over Budget' required error={errors.overBudgetThreshold}>
               <PercentInput label='Over Budget Threshold' value={form.overBudgetThreshold} error={errors.overBudgetThreshold} disabled={locked} onChange={(value) => set("overBudgetThreshold", value)} />
             </Field>
           </div>
