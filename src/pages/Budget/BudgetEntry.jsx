@@ -12,6 +12,7 @@ import { useFinancialYears } from "../../lib/useFinancialYears";
 import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { taka, takaDigits } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal, round2 } from "../../lib/budgetMath";
+import { plannedLine } from "../../lib/plannedLine";
 import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
 import budgetEntryData from "../../data/Budget/budgetEntryData";
 
@@ -96,6 +97,11 @@ const BudgetEntry = () => {
   const record = saved.data;
   const annualBudget = record ? { value: record.budget, label: record.annualBudgetCode } : annual.data?.[0];
   const code = useApi(() => (record || !annualBudget?.value ? Promise.resolve(null) : api.get("/department-budgets/next-code", { budget: annualBudget.value })), [record?.id, annualBudget?.value]);
+  // The annual budget's own lines: picking a Budget Head fills Annual Amount, Unit and Allocation Method from them.
+  const annualLines = useApi(
+    () => (annualBudget?.value ? api.get(`/budgets/${annualBudget.value}`).then((result) => result?.lines ?? []).catch(() => []) : Promise.resolve([])),
+    [annualBudget?.value],
+  );
 
   const opts = options.data ?? {};
   const seasonal = opts.seasonalPercents;
@@ -115,6 +121,7 @@ const BudgetEntry = () => {
     active: editable,
     keepCategory: lines.length > 0, // the added lines are of this category
     pickFirstCategory: true, // Budget Category is read-only: it follows what the annual budget planned
+    plannedOnly: true, // only the heads the Approved annual budget planned (none until it is known)
     onDepartment: (value) => set("department", value),
     onCategory: (value) => set("category", value),
     onHead: () => setLine((current) => ({ ...current, head: "", subHead: "", unit: "" })),
@@ -206,7 +213,9 @@ const BudgetEntry = () => {
       const next = { ...current, [key]: value };
       if (key === "head") {
         next.subHead = "";
-        next.unit = (heads.data ?? []).find((item) => item.value === value)?.defaultUnit ?? "";
+        const option = (heads.data ?? []).find((item) => item.value === value);
+        next.unit = option?.defaultUnit ?? "";
+        Object.assign(next, plannedLine({ head: value, department: form.department, option, annualLines: annualLines.data, seasonal }));
       }
       if (key === "allocationMethod" && value !== "MANUAL") next.monthPercents = methodPercents(value, seasonal);
       return next;
@@ -520,8 +529,8 @@ const BudgetEntry = () => {
           >
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_1fr_1.2fr]'>
               <Field label='Budget Head' required error={lineErrors.head}>
-                <Select value={line.head} disabled={disabled} onChange={(event) => setLineValue("head", event.target.value)} className={`${boxClass(lineErrors.head)} cursor-pointer`}>
-                  <option value=''>Select Budget Head</option>
+                <Select value={line.head} disabled={disabled || !annualBudget} onChange={(event) => setLineValue("head", event.target.value)} className={`${boxClass(lineErrors.head)} cursor-pointer`}>
+                  <option value=''>{annualBudget ? "Select Budget Head" : "Select Estate and Financial Year first"}</option>
                   {optionList(heads.data)}
                 </Select>
               </Field>

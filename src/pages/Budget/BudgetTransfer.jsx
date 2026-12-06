@@ -32,6 +32,7 @@ import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useBudgetDepartments } from "../../lib/useBudgetDepartments";
 import { useFinancialYears } from "../../lib/useFinancialYears";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { taka, takaDigits } from "../../lib/money";
 import budgetTransferData from "../../data/Budget/budgetTransferData";
 
@@ -127,6 +128,8 @@ const BudgetTransfer = () => {
   // RP1-292 the estate's own years; the year follows the estate.
   const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter", enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
+  // Only the estates and years with an Approved annual budget (a transfer moves money inside one).
+  const approvedBudgets = useBudgetPairs({ status: "APPROVED" });
   // RP1-300 the common head list (Master Data → Budget Head) and each head's sub heads.
   const heads = useApi(() => api.get("/options/budget-heads"), []);
   const fromSubs = useApi(() => (pair.fromHead ? api.get("/options/budget-sub-heads", { head: pair.fromHead }) : Promise.resolve([])), [pair.fromHead]);
@@ -422,13 +425,13 @@ const BudgetTransfer = () => {
             <Field label='Estate' required error={errors.estate}>
               <Select value={form.estate} onChange={(event) => set("estate", event.target.value)} disabled={disabled} className={boxClass(errors.estate)}>
                 <option value=''>Select Estate</option>
-                {optionList(estates.data)}
+                {optionList(approvedBudgets.estates(estates.data, form.estate))}
               </Select>
             </Field>
             <Field label='Financial Year' required error={errors.financialYear}>
               <Select value={form.financialYear} onChange={(event) => set("financialYear", event.target.value)} disabled={disabled || !form.estate} className={boxClass(errors.financialYear)}>
                 <option value=''>{form.estate ? "Select Financial Year" : "Select an estate first"}</option>
-                {optionList(years.formYears(form.financialYear))}
+                {optionList(approvedBudgets.years(years.formYears(form.financialYear), form.estate, form.financialYear))}
               </Select>
             </Field>
             <Field label='Department' required error={errors.department}>

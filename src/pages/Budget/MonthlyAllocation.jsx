@@ -7,6 +7,7 @@ import ErrorState from "../../components/common/ErrorState";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { takaDigits, takaShort } from "../../lib/money";
 import monthlyAllocationData from "../../data/Budget/monthlyAllocationData";
 
@@ -68,22 +69,28 @@ const MonthlyAllocation = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budget-allocations/filter-options"), []);
-  // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(draft.estate, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value, budget: "" })) });
+  // RP1-292 the estate's own years. Nothing is pre-selected: the user picks the estate, then the year.
+  const years = useFinancialYears(draft.estate, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value, budget: "" })), mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
+  // Only the estates and years with an Approved annual budget (an allocation splits one).
+  const approved = useBudgetPairs({ status: "APPROVED" });
+  const pairs = approved.data ?? [];
+  const estateList = (estates.data ?? []).filter((item) => pairs.some((pair) => pair.estate === item.value));
+  const yearList = years.formYears(draft.financialYear).filter((item) => pairs.some((pair) => pair.estate === draft.estate && pair.financialYear === item.value));
   const budgets = useApi(
     () => (draft.estate && draft.financialYear ? api.get("/options/budgets", { estate: draft.estate, financialYear: draft.financialYear, status: "APPROVED" }) : Promise.resolve([])),
     [draft.estate, draft.financialYear],
   );
   const opts = options.data ?? {};
 
-  // Start on the first estate and the default financial year; the budget follows their first approved budget.
+  // The page starts on "Select Estate" and "Select Financial Year". A year the newly picked estate has no approved
+  // budget for is cleared; the budget follows the estate and year's approved budget.
+  const listsReady = Boolean(estates.data && approved.data);
   useEffect(() => {
-    setDraft((current) => ({
-      ...current,
-      estate: current.estate || estates.data?.[0]?.value || "",
-    }));
-  }, [estates.data]);
+    if (!listsReady || !years.data || !draft.financialYear) return;
+    if (!yearList.some((item) => item.value === draft.financialYear)) setDraft((current) => ({ ...current, financialYear: "", budget: "" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listsReady, years.data, approved.data, draft.estate, draft.financialYear]);
   useEffect(() => {
     const list = budgets.data ?? [];
     setDraft((current) => (list.some((item) => item.value === current.budget) ? current : { ...current, budget: list[0]?.value ?? "" }));
@@ -470,13 +477,15 @@ const MonthlyAllocation = () => {
         <label className='text-xs font-semibold text-slate-700'>
           Estate <span className='text-red-500'>*</span>
           <Select value={draft.estate} onChange={(event) => setDraft({ ...draft, estate: event.target.value, budget: "" })} className={`${boxClass(errors.estate)} mt-1`}>
-            {optionList(estates.data)}
+            <option value=''>{approved.loading ? "Loading..." : estateList.length ? "Select Estate" : "No approved budget"}</option>
+            {optionList(estateList)}
           </Select>
         </label>
         <label className='text-xs font-semibold text-slate-700'>
           Financial Year <span className='text-red-500'>*</span>
           <Select value={draft.financialYear} onChange={(event) => setDraft({ ...draft, financialYear: event.target.value, budget: "" })} className={`${boxClass(errors.financialYear)} mt-1`}>
-            {optionList(years.formYears(draft.financialYear))}
+            <option value=''>{!draft.estate || yearList.length ? "Select Financial Year" : approved.loading || years.loading ? "Loading..." : "No approved budget"}</option>
+            {optionList(yearList)}
           </Select>
         </label>
         <label className='text-xs font-semibold text-slate-700'>

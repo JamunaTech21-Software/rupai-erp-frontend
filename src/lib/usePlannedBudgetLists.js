@@ -11,9 +11,10 @@ const has = (list, value) => (list ?? []).some((item) => String(item.value) === 
  * RP1-300 heads: the common list for the department (only the planned ones once the annual budget is known).
  * RP1-284 Budget Entry lists: once the annual budget is known, the Department, Budget Category and Budget Head lists
  * show only what it planned. Without a budget the full lists are used (the `fallback*` lists).
+ * `plannedOnly` (Budget Entry): no annual budget, no heads; the list shows only once the planned heads have come back.
  * The fields that stop fitting (Estate / Year / Department changed) are cleared through the `on*` callbacks.
  */
-export function usePlannedBudgetLists({ budget, department, category, head, exclude, fallbackDepartments, fallbackCategories, active = true, keepCategory = false, pickFirstCategory = false, onDepartment, onCategory, onHead }) {
+export function usePlannedBudgetLists({ budget, department, category, head, exclude, fallbackDepartments, fallbackCategories, active = true, keepCategory = false, pickFirstCategory = false, plannedOnly = false, onDepartment, onCategory, onHead }) {
   const departmentKey = budget ? `${budget}|${exclude ?? ""}` : "";
   // Categories follow the annual budget alone until a department is picked, then that department.
   const categoryKey = budget ? `${budget}|${department ?? ""}` : "";
@@ -26,7 +27,10 @@ export function usePlannedBudgetLists({ budget, department, category, head, excl
   );
   const categories = useApi(() => (categoryKey ? keyed(categoryKey, api.get("/options/budget-categories", { budget, ...(department ? { department } : {}) })) : Promise.resolve(null)), [categoryKey]);
   const heads = useApi(
-    () => keyed(headKey, api.get("/options/budget-heads", { category, ...(budget ? { budget } : {}), ...(department ? { department } : {}) })),
+    () =>
+      plannedOnly && !budget
+        ? Promise.resolve({ key: headKey, list: [] })
+        : keyed(headKey, api.get("/options/budget-heads", { category, ...(budget ? { budget } : {}), ...(department ? { department } : {}) })),
     [headKey],
   );
 
@@ -62,7 +66,7 @@ export function usePlannedBudgetLists({ budget, department, category, head, excl
   return {
     departments: (departmentKey && plannedDepartments) || fallbackDepartments || [],
     categories: (categoryKey && plannedCategories) || fallbackCategories || [],
-    heads: heads.data?.list ?? [],
+    heads: plannedOnly ? (headsReady ? heads.data.list : []) : (heads.data?.list ?? []),
     headsLoading: heads.loading,
   };
 }
