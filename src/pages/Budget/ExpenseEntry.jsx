@@ -215,8 +215,8 @@ const ExpenseEntry = () => {
     () => (formOpen && form.estate && /^\d{4}-\d{2}-\d{2}$/.test(form.expenseDate) ? api.get("/financial-years/of-date", { estate: form.estate, date: form.expenseDate }) : Promise.resolve(null)),
     [formOpen, form.estate, form.expenseDate],
   );
-  // RP1-297 / RP1-300 Budget Head: the common heads for the department and category; the estate + the date's year
-  // put the ones its approved budget planned first.
+  // RP1-297 / RP1-300 Budget Head: only the heads the estate's Approved budget for the date's year planned for the
+  // department and category. An expense being edited keeps its own head even when the budget no longer plans it.
   const formYear = dateYear.data?.financialYear?.code ?? "";
   const headsKey = formOpen && form.estate && formYear && form.department && form.category ? [form.estate, formYear, form.department, form.category].join("|") : "";
   const formHeads = useApi(
@@ -226,7 +226,7 @@ const ExpenseEntry = () => {
         : Promise.resolve({ key: "", list: [] }),
     [headsKey],
   );
-  const headChoices = formHeads.data?.key === headsKey ? formHeads.data.list : [];
+  const headChoices = formHeads.data?.key === headsKey ? formHeads.data.list.filter((item) => item.planned || (editing && item.value === editing.head)) : [];
   const headsReady = Boolean(headsKey) && !formHeads.loading && formHeads.data?.key === headsKey;
   const subHeads = useApi(
     () => (formOpen && form.head ? api.get("/options/budget-sub-heads", { head: form.head }) : Promise.resolve([])),
@@ -636,9 +636,6 @@ const ExpenseEntry = () => {
                       {optionList(estates.data)}
                     </Select>
                   </Field>
-                  <Field label='Expense Date' required error={errors.expenseDate}>
-                    <input type='date' value={form.expenseDate} max={today()} onChange={(event) => set("expenseDate", event.target.value)} className={box(errors.expenseDate)} />
-                  </Field>
                   <Field label='Financial Year'>
                     <input
                       type='text'
@@ -649,6 +646,9 @@ const ExpenseEntry = () => {
                       className={`${box()} bg-slate-100! text-slate-500 ${dateYear.data?.message ? "border-amber-400!" : ""}`}
                     />
                     {dateYear.data?.message && <p className='mt-1 rounded bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700'>{dateYear.data.message}</p>}
+                  </Field>
+                  <Field label='Expense Date' required error={errors.expenseDate}>
+                    <input type='date' value={form.expenseDate} max={today()} onChange={(event) => set("expenseDate", event.target.value)} className={box(errors.expenseDate)} />
                   </Field>
                   <Field label='Department' required error={errors.department}>
                     <Select value={form.department} onChange={(event) => set("department", event.target.value)} className={box(errors.department)}>
@@ -670,9 +670,9 @@ const ExpenseEntry = () => {
                   </Field>
                   <Field label='Budget Head' required error={errors.head}>
                     <Select value={form.head} onChange={(event) => set("head", event.target.value)} disabled={Boolean(needs)} title={needs || undefined} className={box(errors.head)}>
-                      <option value=''>{needs || (formHeads.loading ? "Loading..." : headChoices.length ? "Select Budget Head" : "No budget heads")}</option>
+                      <option value=''>{needs || (formHeads.loading ? "Loading..." : headChoices.length ? "Select Budget Head" : "No approved budget heads")}</option>
                       {headChoices.map((item) => (
-                        <option key={item.value} value={item.value} data-badge={item.planned ? "Planned" : undefined}>
+                        <option key={item.value} value={item.value}>
                           {item.label}
                         </option>
                       ))}

@@ -8,6 +8,8 @@ import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
 import { takaDigits, takaShort } from "../../lib/money";
 import { methodPercents, monthAmounts, percentTotal } from "../../lib/budgetMath";
+import { plannedLine } from "../../lib/plannedLine";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { usePlannedBudgetLists } from "../../lib/usePlannedBudgetLists";
 import departmentBudgetData from "../../data/Budget/departmentBudgetData";
 
@@ -80,6 +82,8 @@ const AddDepartmentBudget = () => {
   // RP1-292 the estate's own years; the year follows the estate.
   const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
+  // Only estates and years with an Approved annual budget: a department budget lives inside one.
+  const approvedBudgets = useBudgetPairs({ status: "APPROVED" });
   const subHeads = useApi(() => (line.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line.head]);
   // The Approved annual budget of the estate and year (one per estate and year) holds this department budget.
   const annual = useApi(
@@ -87,6 +91,11 @@ const AddDepartmentBudget = () => {
     [form.estate, form.financialYear],
   );
   const annualBudget = annual.data?.[0];
+  // The annual budget's own lines: picking a Budget Head fills the amount and the allocation method from them.
+  const annualLines = useApi(
+    () => (annualBudget?.value ? api.get(`/budgets/${annualBudget.value}`).then((result) => result?.lines ?? []).catch(() => []) : Promise.resolve([])),
+    [annualBudget?.value],
+  );
   const code = useApi(() => (annualBudget?.value ? api.get("/department-budgets/next-code", { budget: annualBudget.value }) : Promise.resolve(null)), [annualBudget?.value]);
   const check = useApi(
     () => (annualBudget?.value && form.department ? api.get("/department-budgets/appropriation-check", { budget: annualBudget.value, department: form.department, amount: checkAmount }) : Promise.resolve(null)),
@@ -111,6 +120,7 @@ const AddDepartmentBudget = () => {
     head: line.head,
     fallbackDepartments: opts.departments,
     fallbackCategories: opts.categories,
+    plannedOnly: true, // only the heads the Approved annual budget planned (none until it is known)
     onDepartment: (value) => set("department", value),
     onCategory: (value) => changeCategory(value),
     onHead: () => setLine((current) => ({ ...current, head: "", subHead: "", unit: "" })),
@@ -135,15 +145,25 @@ const AddDepartmentBudget = () => {
     clearError(key);
   };
   const setLineValue = (key, value) => {
+    const plan = key === "head" ? plannedLine({ head: value, department: form.department, option: (heads.data ?? []).find((item) => item.value === value), annualLines: annualLines.data, seasonal: opts.seasonalPercents }) : {};
     setLine((current) => {
       const next = { ...current, [key]: value };
       if (key === "head") {
         next.subHead = "";
-        next.unit = (heads.data ?? []).find((item) => item.value === value)?.defaultUnit ?? "";
+        const option = (heads.data ?? []).find((item) => item.value === value);
+        next.unit = option?.defaultUnit ?? "";
+        if (plan.annualAmount) next.annualAmount = plan.annualAmount;
       }
       return next;
     });
     clearError(`lines.0.${key}`);
+    // The head's planned allocation method and monthly % (all still editable).
+    if (plan.allocationMethod) {
+      setMethod(plan.allocationMethod);
+      setPercents(plan.monthPercents);
+      clearError("lines.0.monthPercents");
+    }
+    if (plan.annualAmount) clearError("lines.0.annualAmount");
   };
   const changeCategory = (value) => {
     set("category", value);
@@ -360,13 +380,13 @@ const AddDepartmentBudget = () => {
               <Field label='Estate' required error={errors.estate}>
                 <Select value={form.estate} disabled={disabled} onChange={(event) => set("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
                   <option value=''>Select Estate</option>
-                  {optionList(estates.data)}
+                  {optionList(approvedBudgets.estates(estates.data, form.estate))}
                 </Select>
               </Field>
               <Field label='Financial Year' required error={errors.financialYear}>
                 <Select value={form.financialYear} disabled={disabled || !form.estate} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
                   <option value=''>{form.estate ? "Select Financial Year" : "Select an estate first"}</option>
-                  {optionList(years.formYears(form.financialYear))}
+                  {optionList(approvedBudgets.years(years.formYears(form.financialYear), form.estate, form.financialYear))}
                 </Select>
               </Field>
               <Field label='Department' required error={errors.department}>
@@ -404,8 +424,8 @@ const AddDepartmentBudget = () => {
           <Card icon={Layers} title='Budget Head & Amount'>
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_1.4fr]'>
               <Field label='Budget Head' required error={errors["lines.0.head"]}>
-                <Select value={line.head} disabled={disabled} onChange={(event) => setLineValue("head", event.target.value)} className={`${boxClass(errors["lines.0.head"])} cursor-pointer`}>
-                  <option value=''>Select Budget Head</option>
+                <Select value={line.head} disabled={disabled || !annualBudget} onChange={(event) => setLineValue("head", event.target.value)} className={`${boxClass(errors["lines.0.head"])} cursor-pointer`}>
+                  <option value=''>{annualBudget ? "Select Budget Head" : "Select Estate and Financial Year first"}</option>
                   {optionList(heads.data)}
                 </Select>
               </Field>
