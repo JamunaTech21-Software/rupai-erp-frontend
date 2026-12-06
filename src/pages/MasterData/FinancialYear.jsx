@@ -13,7 +13,6 @@ import {
   Eye,
   FileSpreadsheet,
   Lock,
-  LockOpen,
   Pencil,
   Plus,
   Save,
@@ -405,15 +404,6 @@ const FinancialYear = () => {
                           >
                             <Star className='h-4 w-4' />
                           </button>
-                          {row.status === "CLOSED" ? (
-                            <button type='button' title={titleOf(row, "Reopen")} disabled={pending || !row.canReopen} onClick={() => setActing({ type: "reopen", row })} className={`${iconButton} border-emerald-200 text-emerald-700 hover:bg-emerald-50`}>
-                              <LockOpen className='h-4 w-4' />
-                            </button>
-                          ) : (
-                            <button type='button' title={titleOf(row, "Close", reason.close(row))} disabled={pending || !row.canClose} onClick={() => setActing({ type: "close", row })} className={`${iconButton} border-slate-300 text-slate-600 hover:bg-slate-50`}>
-                              <Lock className='h-4 w-4' />
-                            </button>
-                          )}
                           <button type='button' title={titleOf(row, "Delete", reason.delete(row))} disabled={pending || !row.canDelete} onClick={() => setDeleting(row)} className={`${iconButton} border-red-200 text-red-500 hover:bg-red-50`}>
                             <Trash2 className='h-4 w-4' />
                           </button>

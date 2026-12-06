@@ -270,15 +270,16 @@ const BudgetSettings = () => {
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
         <Card id='general' icon={Settings} title='General Settings'>
-          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+          {/* Same look on every large screen: one line per estate and per label, two columns of settings. */}
+          <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 [&_label>span]:min-w-0 [&_label>span]:truncate [&_select]:truncate'>
             {/* RP1-292 read only: each estate's current year, from Master Data → Financial Year. */}
             <div className='sm:col-span-2'>
             <Field label='Current Financial Year (per Estate)' error={errors.defaultFinancialYear}>
-              <ul className='max-h-32 space-y-1 overflow-y-auto rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600'>
+              <ul className='max-h-32 space-y-1 overflow-y-auto whitespace-nowrap rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600'>
                 {(form.currentYears ?? []).length === 0 && <li>{form.financialYear ? `${form.financialYear.name} (${form.financialYear.code})` : "-"}</li>}
                 {(form.currentYears ?? []).map((item) => (
-                  <li key={item.estate} className='flex justify-between gap-2'>
-                    <span className='truncate font-semibold text-slate-700'>{item.estateName}</span>
+                  <li key={item.estate} className='flex min-w-0 items-center justify-between gap-2'>
+                    <span className='min-w-0 truncate font-semibold text-slate-700' title={item.estateName}>{item.estateName}</span>
                     <span className='shrink-0' title={item.financialYear ? `${item.financialYear.startDate} to ${item.financialYear.endDate}` : undefined}>
                       {item.financialYear ? `${item.financialYear.name} (${item.financialYear.code})` : "No current year"}
                     </span>
