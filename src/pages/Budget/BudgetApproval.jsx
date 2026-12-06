@@ -124,13 +124,7 @@ const BudgetApproval = () => {
   const totalPages = Math.max(data?.meta?.totalPages ?? 1, 1);
   const request = detail.data;
 
-  // The financial year starts on the current year (Master Data → Financial Year).
-  useEffect(() => {
-    const fy = years.data?.defaultFinancialYear;
-    if (!fy) return;
-    setDraft((current) => (current.financialYear ? current : { ...current, financialYear: fy }));
-    setApplied((current) => (current.financialYear ? current : { ...current, financialYear: fy }));
-  }, [years.data]);
+  // The Financial Year filter starts on "All Financial Years" (no year pre-selected).
 
   // Request Details shows the first row until another one is picked; a row that left the list is dropped.
   useEffect(() => {
@@ -385,6 +379,7 @@ const BudgetApproval = () => {
             <label className='text-xs font-semibold text-slate-700'>
               Financial Year
               <Select value={draft.financialYear} onChange={(event) => setDraft({ ...draft, financialYear: event.target.value })} className={`${boxClass} mt-1`}>
+                <option value=''>All Financial Years</option>
                 {optionList(years.data?.financialYears)}
               </Select>
             </label>

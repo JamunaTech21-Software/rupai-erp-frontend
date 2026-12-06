@@ -10,6 +10,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import { api, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { taka } from "../../lib/money";
 import annualBudgetData from "../../data/Budget/annualBudgetData";
 
@@ -49,6 +50,11 @@ const AnnualBudgetList = () => {
   const params = { search: searchText, estate, financialYear, category, status };
   const list = useApi(() => api.get("/budgets", { ...params, page, perPage: PER_PAGE }), [searchText, estate, financialYear, category, status, page]);
   const rows = list.data?.data ?? [];
+
+  // The Estate and Financial Year filters list only what has a budget (read again after the list changes, e.g. a delete).
+  const budgeted = useBudgetPairs({ deps: [list.data] });
+  const estateChoices = budgeted.estates(estates.data, estate);
+  const yearChoices = budgeted.years(years.data?.financialYears, estate, financialYear);
   const total = list.data?.meta?.total ?? 0;
   const totalPages = Math.max(list.data?.meta?.totalPages ?? 1, 1);
   const from = rows.length > 0 ? (page - 1) * PER_PAGE + 1 : 0;
@@ -147,11 +153,11 @@ const AnnualBudgetList = () => {
           </div>
           <Select value={estate} onChange={change(setEstate)} className={filterBox}>
             <option value=''>All Estates</option>
-            {optionList(estates.data)}
+            {optionList(estateChoices)}
           </Select>
           <Select value={financialYear} onChange={change(setFinancialYear)} className={filterBox}>
             <option value=''>All Financial Years</option>
-            {optionList(years.data?.financialYears)}
+            {optionList(yearChoices)}
           </Select>
           <Select value={category} onChange={change(setCategory)} className={filterBox}>
             <option value=''>All Categories</option>

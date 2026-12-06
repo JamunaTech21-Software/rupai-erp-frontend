@@ -25,6 +25,7 @@ import Select from "../../components/common/Select";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import ApprovalWorkflowCard from "../../components/budget/ApprovalWorkflowCard";
+import { HeadForm } from "../MasterData/BudgetHead";
 import { api, isNoChanges, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
@@ -106,6 +107,9 @@ const AnnualBudgetPlanning = () => {
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   // RP1-300 one common head list (Master Data → Budget Head); Category narrows it below.
   const heads = useApi(() => api.get("/options/budget-heads"), []);
+  // The + next to Budget Head in the popup: a new head in Master Data → Budget Head without leaving the page.
+  const [newHeadOpen, setNewHeadOpen] = useState(false);
+  const headOptions = useApi(() => (newHeadOpen ? api.get("/budget-heads/filter-options") : Promise.resolve(null)), [newHeadOpen]);
   const headList = heads.data ?? [];
   const headsReady = Boolean(heads.data);
   // Tagged with their estate, so a list of the previous estate is never used.
@@ -702,12 +706,12 @@ const AnnualBudgetPlanning = () => {
           ROW 2: BUDGET DETAIL / MONTHLY ALLOCATION / WORKFLOW
       ====================================================== */}
 
-      {/* Three columns only on wide screens; below that the heads table takes a full row and Monthly Allocation and
-          the workflow share the next one, so the month table is never squeezed. */}
-      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[2.2fr_1fr_0.9fr]'>
+      {/* Large screens: Budget Detail and Monthly Allocation side by side at the same height; Approval Workflow,
+          Attachments and Remarks under them (the workflow full width, the other two half each). Smaller screens: one card per row. */}
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.8fr_1fr] xl:grid-cols-[2.2fr_1fr]'>
         <Card
           id='budget-detail'
-          className='lg:col-span-2 xl:col-span-1'
+          className='min-w-0'
           icon={BarChart3}
           title='Budget Detail (Budget Heads)'
           bodyClass='p-0'
@@ -831,7 +835,7 @@ const AnnualBudgetPlanning = () => {
           <FieldError message={errors.lines} />
         </Card>
 
-        <Card icon={CalendarDays} title='Monthly Allocation (Selected Head)' titleClass='text-sm' className='self-start' bodyClass='p-3'>
+        <Card icon={CalendarDays} title='Monthly Allocation (Selected Head)' titleClass='text-sm' className='min-w-0' bodyClass='p-3'>
           {!current ? (
             <p className='py-8 text-center text-sm text-slate-500'>Add a budget head to see its monthly allocation.</p>
           ) : (
@@ -906,8 +910,10 @@ const AnnualBudgetPlanning = () => {
           )}
         </Card>
 
-        <div className='space-y-4'>
-          <ApprovalWorkflowCard docType={DOC_TYPE} id={savedId} reloadKey={workflowKey} />
+        <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-span-2'>
+          <div className='md:col-span-2'>
+            <ApprovalWorkflowCard docType={DOC_TYPE} id={savedId} reloadKey={workflowKey} row />
+          </div>
 
           <Card icon={Paperclip} title='Attachments'>
             <div className='space-y-2'>
@@ -1005,7 +1011,21 @@ const AnnualBudgetPlanning = () => {
                     <div className={readOnlyBox}>{form.category ? categoryLabel(form.category) : "-"}</div>
                   </Field>
                 ) : (
-                <Field key={key} label={label} required error={lineErrors[key]}>
+                <Field
+                  key={key}
+                  label={
+                    key === "head" ? (
+                      // The label is a link: it opens the Master Data Budget Head form to add a new head.
+                      <button type='button' title='Add a new budget head' onClick={() => setNewHeadOpen(true)} className='cursor-pointer text-blue-600 underline underline-offset-2 hover:text-blue-800'>
+                        {label}
+                      </button>
+                    ) : (
+                      label
+                    )
+                  }
+                  required
+                  error={lineErrors[key]}
+                >
                   <Select
                     value={lineModal.values[key]}
                     onChange={(event) => {
@@ -1081,6 +1101,21 @@ const AnnualBudgetPlanning = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {newHeadOpen && headOptions.data && (
+        <HeadForm
+          editing={null}
+          options={headOptions.data}
+          initialCategory={form.category === "BOTH" ? "" : form.category}
+          onClose={() => setNewHeadOpen(false)}
+          onSaved={(_created, result) => {
+            setNewHeadOpen(false);
+            heads.reload();
+            // Saved now (not waiting for approval): pick it in the popup.
+            if (result?.code && !result.pending) setLineModal((currentModal) => (currentModal ? { ...currentModal, values: { ...currentModal.values, head: result.code } } : currentModal));
+          }}
+        />
       )}
 
       <ConfirmDialog
