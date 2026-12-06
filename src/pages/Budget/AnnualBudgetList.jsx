@@ -43,7 +43,8 @@ const AnnualBudgetList = () => {
   const searchText = useDebounced(search.trim());
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(estate, { year: financialYear, setYear: setFinancialYear, mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
   const params = { search: searchText, estate, financialYear, category, status };
   const list = useApi(() => api.get("/budgets", { ...params, page, perPage: PER_PAGE }), [searchText, estate, financialYear, category, status, page]);

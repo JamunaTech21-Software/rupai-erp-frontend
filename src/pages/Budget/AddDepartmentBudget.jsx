@@ -77,7 +77,8 @@ const AddDepartmentBudget = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })) });
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line.head]);
   // The Approved annual budget of the estate and year (one per estate and year) holds this department budget.
@@ -120,10 +121,9 @@ const AddDepartmentBudget = () => {
   useEffect(() => {
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
       estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [years.data, estates.data]);
+  }, [estates.data]);
 
   // The appropriation check follows the amount after typing stops.
   useEffect(() => {

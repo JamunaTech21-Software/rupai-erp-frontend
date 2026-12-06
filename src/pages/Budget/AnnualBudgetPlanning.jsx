@@ -95,7 +95,8 @@ const AnnualBudgetPlanning = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
@@ -119,10 +120,9 @@ const AnnualBudgetPlanning = () => {
     if (savedId) return;
     setForm((current) => ({
       ...current,
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
       estate: current.estate || estates.data?.[0]?.value || "",
     }));
-  }, [savedId, years.data, estates.data]);
+  }, [savedId, estates.data]);
 
   // A saved budget fills the form once.
   useEffect(() => {
@@ -701,7 +701,7 @@ const AnnualBudgetPlanning = () => {
           }
         >
           <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
-            <table className='w-full min-w-[720px] text-sm xl:min-w-0 xl:text-xs [&_td]:text-left! [&_th]:text-left! [&_.num]:text-right! [&_.mid]:text-center! [&_tfoot_td]:bg-emerald-50!'>
+            <table className='w-full min-w-max text-sm xl:text-xs [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap [&_td]:text-left! [&_th]:text-left! [&_.num]:text-right! [&_.mid]:text-center! [&_tfoot_td]:bg-emerald-50!'>
               <thead>
                 <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
                   <th className='px-3 py-2.5 xl:px-2 xl:py-2'>#</th>

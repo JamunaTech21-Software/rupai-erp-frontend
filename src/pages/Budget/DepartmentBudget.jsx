@@ -60,8 +60,9 @@ const DepartmentBudget = () => {
   // =========================================================
 
   const estates = useApi(() => api.get("/options/estates"), []);
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(draft.estate || estates.data?.[0]?.value, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })) });
   const settingsOptions = useApi(() => api.get("/budget-settings/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
   const departments = useApi(() => api.get("/options/budget-departments"), []);
   const overview = useApi(
     () => (applied ? api.get("/budget/department-overview", Object.fromEntries(Object.entries(applied).filter(([, value]) => value))) : Promise.resolve(null)),

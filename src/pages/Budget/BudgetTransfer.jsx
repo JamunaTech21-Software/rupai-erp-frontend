@@ -122,7 +122,8 @@ const BudgetTransfer = () => {
 
   // ---- lists ------------------------------------------------------------------------------------------------------
   const options = useApi(() => api.get("/budget-transfers/filter-options"), []);
-  const years = useFinancialYears(); // RP1-289 Master Data → Financial Year
+  // RP1-292 the estate's own years; the year follows the estate.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const heads = useApi(() => api.get("/options/budget-heads"), []);
   const fromSubs = useApi(() => (pair.fromHead ? api.get("/options/budget-sub-heads", { head: pair.fromHead }) : Promise.resolve([])), [pair.fromHead]);
@@ -144,9 +145,8 @@ const BudgetTransfer = () => {
     setForm((current) => ({
       ...current,
       estate: current.estate || estates.data?.[0]?.value || "",
-      financialYear: current.financialYear || years.data?.defaultFinancialYear || "",
     }));
-  }, [savedId, estates.data, years.data]);
+  }, [savedId, estates.data]);
 
   // ---- a saved transfer -------------------------------------------------------------------------------------------
   const saved = useApi(() => (savedId ? api.get(`/budget-transfers/${savedId}`) : Promise.resolve(null)), [savedId]);

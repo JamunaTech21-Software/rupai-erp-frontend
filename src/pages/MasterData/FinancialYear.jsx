@@ -13,7 +13,6 @@ import {
   Eye,
   FileSpreadsheet,
   Lock,
-  LockOpen,
   Pencil,
   Plus,
   Save,
@@ -37,11 +36,12 @@ import { waitingTitle } from "../../lib/waitingTitle";
 // RP1-288 Master Data → Financial Year (no design: the theme of the other Master Data pages, Association Setup).
 // Code (YYYY-YYYY) is what the budget records store; custom start / end dates; Open / Closed; one Current year.
 // Status and Current change only through Set Current / Close / Reopen. Code and dates lock once a budget uses the year.
+// RP1-292: every year belongs to an estate (own dates, Open / Closed, own Current year); the estate locks with the code.
 const PATH = "/financial-years";
 const PER_PAGE = 10;
-const EMPTY_FORM = { code: "", name: "", startDate: "", endDate: "", remarks: "" };
+const EMPTY_FORM = { estate: "", code: "", name: "", startDate: "", endDate: "", remarks: "" };
 const FORM_KEYS = Object.keys(EMPTY_FORM);
-const COLUMNS = ["SL", "Code", "Name", "Start Date", "End Date", "Duration (Months)", "Status", "Action"];
+const COLUMNS = ["SL", "Estate", "Code", "Name", "Start Date", "End Date", "Duration (Months)", "Status", "Action"];
 const CENTERED = ["Duration (Months)", "Status", "Action"];
 const USAGE = [
   ["budgets", "Annual Budgets"],
@@ -58,7 +58,7 @@ const ACTIONS = {
   reopen: { path: "reopen", label: "Reopen", done: "reopened", confirmClass: "bg-emerald-700 hover:bg-emerald-800" },
 };
 const ACTION_TEXT = {
-  setCurrent: (row) => `${row.code} becomes the current financial year (budget forms pre-select it, and Budget Settings follow it). With approval on, the change is sent for approval first.`,
+  setCurrent: (row) => `${row.code} becomes the current financial year of ${row.estateName ?? "its estate"} (its budget forms pre-select it). With approval on, the change is sent for approval first.`,
   close: (row) => `${row.code} is closed: budget forms stop offering it. With approval on, the change is sent for approval first.`,
   reopen: (row) => `${row.code} is open again for budget entries. With approval on, the change is sent for approval first.`,
 };
@@ -84,6 +84,7 @@ const FinancialYear = () => {
   const [viewing, setViewing] = useState(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [estate, setEstate] = useState("");
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState(null);
   const [acting, setActing] = useState(null); // { type: "setCurrent" | "close" | "reopen", row }
@@ -97,9 +98,10 @@ const FinancialYear = () => {
   // =========================================================
 
   const options = useApi(() => api.get(`${PATH}/filter-options`), []);
-  const summary = useApi(() => api.get(`${PATH}/summary`, { search: searchText, status }), [searchText, status]);
-  const params = { search: searchText, status };
-  const list = useApi(() => api.get(PATH, { ...params, page, perPage: PER_PAGE }), [searchText, status, page]);
+  const estates = useApi(() => api.get("/options/estates"), []);
+  const params = { search: searchText, status, estate };
+  const summary = useApi(() => api.get(`${PATH}/summary`, params), [searchText, status, estate]);
+  const list = useApi(() => api.get(PATH, { ...params, page, perPage: PER_PAGE }), [searchText, status, estate, page]);
   const rows = list.data?.data ?? [];
   const total = list.data?.meta?.total ?? 0;
   const totalPages = Math.max(list.data?.meta?.totalPages ?? 1, 1);
@@ -139,7 +141,7 @@ const FinancialYear = () => {
   const openEdit = (row) => {
     setViewing(null);
     setEditing(row);
-    reset({ code: row.code ?? "", name: row.name ?? "", startDate: String(row.startDate ?? "").slice(0, 10), endDate: String(row.endDate ?? "").slice(0, 10), remarks: row.remarks ?? "" });
+    reset({ estate: row.estate ?? "", code: row.code ?? "", name: row.name ?? "", startDate: String(row.startDate ?? "").slice(0, 10), endDate: String(row.endDate ?? "").slice(0, 10), remarks: row.remarks ?? "" });
     setFormOpen(true);
   };
 
@@ -151,7 +153,8 @@ const FinancialYear = () => {
 
   const onSubmit = async (values) => {
     const remarks = values.remarks.trim();
-    const body = { code: values.code.trim(), name: values.name.trim(), startDate: values.startDate, endDate: values.endDate, remarks: remarks === "" ? null : remarks };
+    // A locked estate is shown as text: the saved one goes back unchanged.
+    const body = { estate: locked ? editing.estate : values.estate, code: values.code.trim(), name: values.name.trim(), startDate: values.startDate, endDate: values.endDate, remarks: remarks === "" ? null : remarks };
     try {
       const result = editing ? await api.put(`${PATH}/${editing.id}`, body) : await api.post(PATH, body);
       notifySaved(result, editing ? "Financial year updated successfully!" : "Financial year saved successfully!");
@@ -295,6 +298,22 @@ const FinancialYear = () => {
           </div>
 
           <Select
+            value={estate}
+            onChange={(event) => {
+              setEstate(event.target.value);
+              setPage(1);
+            }}
+            className='h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm lg:w-56'
+          >
+            <option value=''>All Estates</option>
+            {(estates.data ?? []).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+
+          <Select
             value={status}
             onChange={(event) => {
               setStatus(event.target.value);
@@ -355,6 +374,7 @@ const FinancialYear = () => {
                   return (
                     <tr key={row.id} className='hover:bg-slate-50/60'>
                       <td className='px-3 py-3 text-left!'>{(page - 1) * PER_PAGE + index + 1}</td>
+                      <td className='whitespace-nowrap px-3 py-3 text-left! text-slate-700'>{row.estateName ?? "-"}</td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! font-semibold text-slate-700'>
                         {row.code}
                         {row.isCurrent && <span className='ml-2 rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700'>Current</span>}
@@ -384,15 +404,6 @@ const FinancialYear = () => {
                           >
                             <Star className='h-4 w-4' />
                           </button>
-                          {row.status === "CLOSED" ? (
-                            <button type='button' title={titleOf(row, "Reopen")} disabled={pending || !row.canReopen} onClick={() => setActing({ type: "reopen", row })} className={`${iconButton} border-emerald-200 text-emerald-700 hover:bg-emerald-50`}>
-                              <LockOpen className='h-4 w-4' />
-                            </button>
-                          ) : (
-                            <button type='button' title={titleOf(row, "Close", reason.close(row))} disabled={pending || !row.canClose} onClick={() => setActing({ type: "close", row })} className={`${iconButton} border-slate-300 text-slate-600 hover:bg-slate-50`}>
-                              <Lock className='h-4 w-4' />
-                            </button>
-                          )}
                           <button type='button' title={titleOf(row, "Delete", reason.delete(row))} disabled={pending || !row.canDelete} onClick={() => setDeleting(row)} className={`${iconButton} border-red-200 text-red-500 hover:bg-red-50`}>
                             <Trash2 className='h-4 w-4' />
                           </button>
@@ -456,11 +467,29 @@ const FinancialYear = () => {
               )}
               {locked && (
                 <p className='mb-4 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600'>
-                  {editing.code} is used by {editing.usage?.total ?? 0} budget record(s): its Code and dates cannot change. Name and Remarks can.
+                  {editing.code} is used by {editing.usage?.total ?? 0} budget record(s): its Estate, Code and dates cannot change. Name and Remarks can.
                 </p>
               )}
 
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                <div className='sm:col-span-2'>
+                  <label className={labelClass}>
+                    Estate <span className='text-red-500'>*</span>
+                  </label>
+                  {locked ? (
+                    <input type='text' readOnly value={editing.estateName ?? ""} className={boxClass(errors.estate, true)} />
+                  ) : (
+                    <Select {...register("estate", { required: "Estate is required" })} className={`${boxClass(errors.estate)} cursor-pointer`}>
+                      <option value=''>Select Estate</option>
+                      {(estates.data ?? []).map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                  {errors.estate && <p className='mt-1 text-xs text-red-500'>{errors.estate.message}</p>}
+                </div>
                 <div>
                   <label className={labelClass}>
                     Code <span className='text-red-500'>*</span>
@@ -508,7 +537,7 @@ const FinancialYear = () => {
                   {errors.remarks && <p className='mt-1 text-xs text-red-500'>{errors.remarks.message}</p>}
                 </div>
               </div>
-              {!editing && <p className='mt-3 text-xs text-slate-500'>A new year starts Open. Use Set Current and Close / Reopen in the list to change it.</p>}
+              {!editing && <p className='mt-3 text-xs text-slate-500'>A new year starts Open (the estate's first year becomes its current one). Use Set Current and Close / Reopen in the list to change it.</p>}
             </div>
 
             <div className='flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end'>
@@ -545,6 +574,7 @@ const FinancialYear = () => {
           <div className='mb-4 flex flex-wrap items-center gap-2'>
             <h3 className='text-base font-bold text-gray-900'>{viewRow.name}</h3>
             <span className='rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600'>{viewRow.code}</span>
+            <span className='rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700'>{viewRow.estateName}</span>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${viewRow.status === "OPEN" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{viewRow.statusLabel}</span>
             {viewRow.isCurrent && <span className='rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700'>Current</span>}
             {viewRow.pendingRequest && <span className='rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700'>Pending approval · {viewRow.pendingRequest.requestNo}</span>}
@@ -567,7 +597,7 @@ const FinancialYear = () => {
                 </Detail>
               ))}
             </div>
-            {viewRow.locked && <p className='mt-3 text-xs text-slate-500'>Used by budget records: the Code and dates are locked.</p>}
+            {viewRow.locked && <p className='mt-3 text-xs text-slate-500'>Used by budget records: the Estate, Code and dates are locked.</p>}
           </ViewSection>
 
           <ViewSection title='Remarks'>
