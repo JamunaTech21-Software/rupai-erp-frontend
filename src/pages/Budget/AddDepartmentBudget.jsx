@@ -364,16 +364,16 @@ const AddDepartmentBudget = () => {
               <Field label='Budget Code'>
                 <div className={readOnlyBox}>{code.data?.code ?? "-"}</div>
               </Field>
-              <Field label='Financial Year' required error={errors.financialYear}>
-                <Select value={form.financialYear} disabled={disabled} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
-                  <option value=''>Select Financial Year</option>
-                  {optionList(years.formYears(form.financialYear))}
-                </Select>
-              </Field>
               <Field label='Estate' required error={errors.estate}>
                 <Select value={form.estate} disabled={disabled} onChange={(event) => set("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
                   <option value=''>Select Estate</option>
                   {optionList(estates.data)}
+                </Select>
+              </Field>
+              <Field label='Financial Year' required error={errors.financialYear}>
+                <Select value={form.financialYear} disabled={disabled || !form.estate} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
+                  <option value=''>{form.estate ? "Select Financial Year" : "Select an estate first"}</option>
+                  {optionList(years.formYears(form.financialYear))}
                 </Select>
               </Field>
               <Field label='Department' required error={errors.department}>

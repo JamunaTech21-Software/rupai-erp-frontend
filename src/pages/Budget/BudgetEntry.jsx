@@ -470,8 +470,8 @@ const BudgetEntry = () => {
                 </Select>
               </Field>
               <Field label='Financial Year' required error={errors.financialYear}>
-                <Select value={form.financialYear} disabled={disabled || Boolean(record)} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
-                  <option value=''>Select Financial Year</option>
+                <Select value={form.financialYear} disabled={disabled || Boolean(record) || !form.estate} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
+                  <option value=''>{form.estate ? "Select Financial Year" : "Select an estate first"}</option>
                   {optionList(years.formYears(form.financialYear))}
                 </Select>
               </Field>

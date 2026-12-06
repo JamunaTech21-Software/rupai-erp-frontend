@@ -43,9 +43,9 @@ const STATUS_CLASS = {
   inactive: "bg-red-50 text-red-600",
 };
 const inputClass =
-  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[11px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
+  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
 const textareaClass =
-  "w-full resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
+  "w-full resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
 
 const dmy = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : DASH);
 const dmyStamp = (stamp) => (stamp ? new Date(stamp).toLocaleDateString("en-GB") : DASH);
@@ -68,7 +68,7 @@ function SeasonFields({ register, errors, options }) {
   const selectOptions = { seasonType: options?.seasonTypes ?? [], status: options?.statuses ?? [] };
   return seasonData.seasonDetails.fields.map((field) => (
     <div key={field.name} className='min-w-0'>
-      <label className='mb-1.5 block text-[11px] font-semibold text-slate-700'>
+      <label className='mb-1.5 block text-[13px] font-semibold text-slate-700'>
         {field.label}
         {field.required && <span className='ml-1 text-red-500'>*</span>}
       </label>
@@ -88,7 +88,7 @@ function SeasonFields({ register, errors, options }) {
         </Select>
       )}
 
-      {errors[field.name] && <p className='mt-1 text-[10px] text-red-500'>{errors[field.name].message}</p>}
+      {errors[field.name] && <p className='mt-1 text-xs text-red-500'>{errors[field.name].message}</p>}
     </div>
   ));
 }
@@ -98,7 +98,7 @@ function TextAreas({ register }) {
   const { description, remarks } = seasonData.seasonDetails;
   return [description, remarks].map((area) => (
     <div key={area.name} className='mt-4'>
-      <label className='mb-1.5 block text-[11px] font-semibold text-slate-700'>{area.label}</label>
+      <label className='mb-1.5 block text-[13px] font-semibold text-slate-700'>{area.label}</label>
       <textarea rows={3} maxLength={area.maxLength} placeholder={area.placeholder} {...register(area.name)} className={textareaClass} />
     </div>
   ));
@@ -283,7 +283,7 @@ const Season = () => {
                   setPage(1);
                 }}
                 placeholder={seasonData.seasonList.search.placeholder}
-                className='h-9 w-full rounded-md border border-slate-200 px-3 text-xs outline-none focus:border-emerald-500 sm:w-44'
+                className='h-9 w-full rounded-md border border-slate-200 px-3 text-sm outline-none focus:border-emerald-500 sm:w-44'
               />
 
               {/* Filter */}
@@ -291,7 +291,7 @@ const Season = () => {
                 type='button'
                 onClick={() => setShowFilters((open) => !open)}
                 aria-expanded={showFilters}
-                className={`h-9 cursor-pointer w-full rounded-md border border-emerald-200 px-4 text-xs font-medium text-emerald-700 hover:bg-emerald-50 sm:w-20 ${hasFilters || showFilters ? "bg-emerald-50" : ""}`}
+                className={`h-9 cursor-pointer w-full rounded-md border border-emerald-200 px-4 text-sm font-medium text-emerald-700 hover:bg-emerald-50 sm:w-20 ${hasFilters || showFilters ? "bg-emerald-50" : ""}`}
               >
                 {seasonData.seasonList.filter.label}
               </button>
@@ -300,7 +300,7 @@ const Season = () => {
               <button
                 type='button'
                 onClick={() => setIsSeasonModalOpen(true)}
-                className='h-9 cursor-pointer  rounded-md bg-emerald-700 px-2 text-xs font-medium text-white hover:bg-emerald-800 sm:w-32'
+                className='h-9 cursor-pointer  rounded-md bg-emerald-700 px-2 text-sm font-medium text-white hover:bg-emerald-800 sm:w-32'
               >
                 + {seasonData.seasonList.addButton.label}
               </button>
@@ -313,7 +313,7 @@ const Season = () => {
           {showFilters && (
             <div className='mb-4 grid grid-cols-1 items-end gap-3 rounded-md border border-slate-100 bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-4'>
               <div className='min-w-0'>
-                <label className='mb-1.5 block text-[11px] font-semibold text-slate-700'>Season Type</label>
+                <label className='mb-1.5 block text-[13px] font-semibold text-slate-700'>Season Type</label>
                 <Select value={filters.seasonType} onChange={setFilter("seasonType")} className={inputClass}>
                   <option value=''>All</option>
                   {(options.data?.seasonTypes ?? []).map((option) => (
@@ -322,7 +322,7 @@ const Season = () => {
                 </Select>
               </div>
               <div className='min-w-0'>
-                <label className='mb-1.5 block text-[11px] font-semibold text-slate-700'>Status</label>
+                <label className='mb-1.5 block text-[13px] font-semibold text-slate-700'>Status</label>
                 <Select value={filters.status} onChange={setFilter("status")} className={inputClass}>
                   <option value=''>All</option>
                   {(options.data?.statuses ?? []).map((option) => (
@@ -331,7 +331,7 @@ const Season = () => {
                 </Select>
               </div>
               <div className='min-w-0'>
-                <label className='mb-1.5 block text-[11px] font-semibold text-slate-700'>Year</label>
+                <label className='mb-1.5 block text-[13px] font-semibold text-slate-700'>Year</label>
                 <Select value={filters.year} onChange={setFilter("year")} className={inputClass}>
                   <option value=''>All</option>
                   {(options.data?.years ?? []).map((option) => (
@@ -346,7 +346,7 @@ const Season = () => {
                   setFilters(EMPTY_FILTERS);
                   setPage(1);
                 }}
-                className='h-9 cursor-pointer rounded-md border border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
+                className='h-9 cursor-pointer rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
               >
                 Clear Filters
               </button>
@@ -367,7 +367,7 @@ const Season = () => {
                   {seasonData.seasonList.tableHeaders.map((header) => (
                     <th
                       key={header.key}
-                      className='px-3 py-3 text-left text-[11px] font-semibold text-slate-600'
+                      className='px-3 py-3 text-left text-[13px] font-semibold text-slate-600'
                     >
                       {header.label}
                     </th>
@@ -396,18 +396,18 @@ const Season = () => {
                       className='border-b border-slate-100 hover:bg-slate-50'
                     >
                       {/* SL */}
-                      <td className='px-3 py-3 text-[11px] text-slate-700'>
+                      <td className='px-3 py-3 text-[13px] text-slate-700'>
                         {(page - 1) * PER_PAGE + index + 1}
                       </td>
 
                       {/* Season Name */}
-                      <td className='px-3 py-3 text-[11px] font-medium text-slate-700'>
+                      <td className='px-3 py-3 text-[13px] font-medium text-slate-700'>
                         <div className='flex items-center gap-2'>
                           <span>{season.seasonName}</span>
 
                           {/* Current Badge */}
                           {season.current && (
-                            <span className='rounded bg-green-50 px-2 py-0.5 text-[9px] font-semibold text-green-600'>
+                            <span className='rounded bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-600'>
                               Current
                             </span>
                           )}
@@ -415,22 +415,22 @@ const Season = () => {
                       </td>
 
                       {/* Season Code */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {season.seasonCode}
                       </td>
 
                       {/* Start Date */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {dmy(season.startDate)}
                       </td>
 
                       {/* End Date */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {dmy(season.endDate)}
                       </td>
 
                       {/* Type */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {season.seasonTypeLabel}
                       </td>
 
@@ -438,19 +438,19 @@ const Season = () => {
                       <td className='px-3 py-3'>
                         <PendingBadge row={season} />
                         <span
-                          className={`rounded px-2 py-1 text-[9px] font-semibold ${STATUS_CLASS[season.status] ?? STATUS_CLASS.inactive}`}
+                          className={`rounded px-2 py-1 text-[11px] font-semibold ${STATUS_CLASS[season.status] ?? STATUS_CLASS.inactive}`}
                         >
                           {season.statusLabel}
                         </span>
                       </td>
 
                       {/* Created By */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {season.createdByName ?? DASH}
                       </td>
 
                       {/* Created On */}
-                      <td className='px-3 py-3 text-[11px] text-slate-600'>
+                      <td className='px-3 py-3 text-[13px] text-slate-600'>
                         {dmyStamp(season.createdAt)}
                       </td>
 
@@ -463,7 +463,7 @@ const Season = () => {
                             title={waitingTitle(season, seasonData.seasonList.actions.edit.label)}
                             disabled={Boolean(season.pendingRequest)}
                             onClick={() => startEdit(season)}
-                            className='flex cursor-pointer h-7 w-7 items-center justify-center rounded border border-emerald-200 text-emerald-600 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40'
+                            className='flex cursor-pointer h-8 w-8 items-center justify-center rounded border text-base border-emerald-200 text-emerald-600 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40'
                           >
                             ✎
                           </button>
@@ -474,7 +474,7 @@ const Season = () => {
                             title={waitingTitle(season, seasonData.seasonList.actions.delete.label)}
                             disabled={Boolean(season.pendingRequest)}
                             onClick={() => setDeleting(season)}
-                            className='flex cursor-pointer h-7 w-7 items-center justify-center rounded border border-red-200 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40'
+                            className='flex cursor-pointer h-8 w-8 items-center justify-center rounded border text-base border-red-200 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40'
                           >
                             🗑
                           </button>
@@ -493,7 +493,7 @@ const Season = () => {
 
           <div className='mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             {/* Showing Info */}
-            <p className='text-xs text-slate-500'>
+            <p className='text-sm text-slate-500'>
               Showing {from} to {to} of {total} entries
             </p>
 
@@ -505,7 +505,7 @@ const Season = () => {
                 aria-label='Previous page'
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
-                className='flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-slate-200 text-xs text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
+                className='flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-slate-200 text-sm text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
               >
                 ‹
               </button>
@@ -513,7 +513,7 @@ const Season = () => {
               {/* Current Page */}
               <button
                 type='button'
-                className='flex h-8 w-8 items-center justify-center rounded bg-emerald-700 text-xs font-semibold text-white'
+                className='flex h-8 w-8 items-center justify-center rounded bg-emerald-700 text-sm font-semibold text-white'
               >
                 {page}
               </button>
@@ -524,7 +524,7 @@ const Season = () => {
                 aria-label='Next page'
                 disabled={page >= totalPages}
                 onClick={() => setPage((current) => current + 1)}
-                className='flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-slate-200 text-xs text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
+                className='flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-slate-200 text-sm text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
               >
                 ›
               </button>
@@ -532,7 +532,7 @@ const Season = () => {
               {/* Per Page */}
               <button
                 type='button'
-                className='flex h-8 items-center justify-center rounded border border-slate-200 px-3 text-xs text-slate-600'
+                className='flex h-8 items-center justify-center rounded border border-slate-200 px-3 text-sm text-slate-600'
               >
                 {PER_PAGE} / page
               </button>
@@ -563,14 +563,14 @@ const Season = () => {
               <button
                 type='button'
                 onClick={() => (selected ? reset(toForm(selected)) : reset(EMPTY_FORM))}
-                className='flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50'
+                className='flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50'
               >
                 {seasonData.seasonDetails.resetButton.label}
               </button>
             </div>
 
             {pendingNote && (
-              <p role='status' className='mb-4 rounded-md bg-amber-50 px-3 py-2 text-[11px] text-amber-700'>
+              <p role='status' className='mb-4 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-700'>
                 {pendingNote}. This season cannot be saved until the request is decided.
               </p>
             )}
@@ -592,7 +592,7 @@ const Season = () => {
                 ================================================= */}
             <div className='mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between'>
               {/* Created Information */}
-              <div className='text-[9px] leading-5 text-slate-500'>
+              <div className='text-[11px] leading-5 text-slate-500'>
                 Created On :{" "}
                 <span className='font-medium text-slate-700'>
                   {selected ? dmyStamp(selected.createdAt) : DASH}
@@ -610,7 +610,7 @@ const Season = () => {
                 <button
                   type='button'
                   onClick={clearForm}
-                  className='flex-1 cursor-pointer rounded-md border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 sm:flex-none'
+                  className='flex-1 cursor-pointer rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:flex-none'
                 >
                   {seasonData.seasonDetails.footer.cancelButton.label}
                 </button>
@@ -619,7 +619,7 @@ const Season = () => {
                 <button
                   type='submit'
                   disabled={isSubmitting || Boolean(selected?.pendingRequest)}
-                  className='flex-1 cursor-pointer rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none'
+                  className='flex-1 cursor-pointer rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none'
                 >
                   {isSubmitting ? "Saving..." : seasonData.seasonDetails.footer.submitButton.label}
                 </button>
@@ -643,7 +643,7 @@ const Season = () => {
                       Add Season
                     </h2>
 
-                    <p className='mt-1 text-[10px] text-slate-500'>
+                    <p className='mt-1 text-xs text-slate-500'>
                       Create a new season
                     </p>
                   </div>
@@ -681,7 +681,7 @@ const Season = () => {
                       resetSeason(EMPTY_FORM);
                       setIsSeasonModalOpen(false);
                     }}
-                    className='w-full cursor-pointer rounded-md border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 sm:w-auto'
+                    className='w-full cursor-pointer rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:w-auto'
                   >
                     Cancel
                   </button>
@@ -689,7 +689,7 @@ const Season = () => {
                   <button
                     type='submit'
                     disabled={seasonSubmitting}
-                    className='w-full cursor-pointer rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
+                    className='w-full cursor-pointer rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
                   >
                     {seasonSubmitting ? "Saving..." : "Save Season"}
                   </button>
@@ -728,15 +728,15 @@ const Season = () => {
                         {/* =================================================
                                 ICON
                             ================================================= */}
-                        <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50'>
-                          <Icon className='h-5 w-5 text-emerald-600' />
+                        <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50'>
+                          <Icon className='h-6 w-6 text-emerald-600' />
                         </div>
 
                         {/* =================================================
                                 CARD CONTENT
                             ================================================= */}
                         <div className='min-w-0 flex-1'>
-                          <p className='mb-2 text-[10px] font-medium text-slate-500'>
+                          <p className='mb-2 text-xs font-medium text-slate-500'>
                             {card.title}
                           </p>
 
@@ -746,13 +746,13 @@ const Season = () => {
                             </p>
 
                             {card.unit && (
-                              <span className='text-[9px] text-slate-500'>
+                              <span className='text-[11px] text-slate-500'>
                                 {card.unit}
                               </span>
                             )}
                           </div>
 
-                          <p className='mt-1 text-[9px] text-slate-500'>
+                          <p className='mt-1 text-[11px] text-slate-500'>
                             {card.subtitle}
                           </p>
                         </div>
@@ -769,12 +769,12 @@ const Season = () => {
             <div className='mt-4 rounded-lg bg-slate-50 p-3'>
               <div className='flex items-start gap-2'>
                 {/* Notice Icon */}
-                <div className='mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white'>
-                  <Info className='h-3 w-3 text-emerald-600' />
+                <div className='mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white'>
+                  <Info className='h-4 w-4 text-emerald-600' />
                 </div>
 
                 {/* Notice Message */}
-                <p className='text-[10px] leading-5 text-slate-600'>
+                <p className='text-xs leading-5 text-slate-600'>
                   {seasonData.seasonOverview.notice.message}
                 </p>
               </div>

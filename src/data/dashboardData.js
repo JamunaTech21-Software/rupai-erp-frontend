@@ -263,6 +263,11 @@ export const navSections = [
             label: "Financial Year",
             path: "/master-data-financial-year",
           },
+          {
+            id: "budget-head",
+            label: "Budget Head",
+            path: "/master-data-budget-head",
+          },
         ],
       },
     ],

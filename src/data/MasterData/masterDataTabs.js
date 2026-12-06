@@ -60,4 +60,9 @@ export const masterDataTabs = [
     label: "13. Financial Year",
     path: "/master-data-financial-year",
   },
+  {
+    id: "budget-head",
+    label: "14. Budget Head",
+    path: "/master-data-budget-head",
+  },
 ];

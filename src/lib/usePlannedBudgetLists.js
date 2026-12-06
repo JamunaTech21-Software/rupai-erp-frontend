@@ -8,6 +8,7 @@ const keyed = (key, request) => request.then((list) => ({ key, list }));
 const has = (list, value) => (list ?? []).some((item) => String(item.value) === String(value));
 
 /**
+ * RP1-300 heads: the common list for the department (only the planned ones once the annual budget is known).
  * RP1-284 Budget Entry lists: once the annual budget is known, the Department, Budget Category and Budget Head lists
  * show only what it planned. Without a budget the full lists are used (the `fallback*` lists).
  * The fields that stop fitting (Estate / Year / Department changed) are cleared through the `on*` callbacks.
@@ -16,6 +17,7 @@ export function usePlannedBudgetLists({ budget, department, category, head, excl
   const departmentKey = budget ? `${budget}|${exclude ?? ""}` : "";
   // Categories follow the annual budget alone until a department is picked, then that department.
   const categoryKey = budget ? `${budget}|${department ?? ""}` : "";
+  // RP1-300 one common head list (Master Data → Budget Head); with the annual budget, only what it planned.
   const headKey = `${budget ?? ""}|${department ?? ""}|${category ?? ""}`;
 
   const departments = useApi(
@@ -24,7 +26,7 @@ export function usePlannedBudgetLists({ budget, department, category, head, excl
   );
   const categories = useApi(() => (categoryKey ? keyed(categoryKey, api.get("/options/budget-categories", { budget, ...(department ? { department } : {}) })) : Promise.resolve(null)), [categoryKey]);
   const heads = useApi(
-    () => keyed(headKey, api.get("/options/budget-heads", { category, ...(budget ? { budget } : {}), ...(budget && department ? { department } : {}) })),
+    () => keyed(headKey, api.get("/options/budget-heads", { category, ...(budget ? { budget } : {}), ...(department ? { department } : {}) })),
     [headKey],
   );
 
