@@ -275,7 +275,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
                                             className={({ isActive }) =>
                                               `block rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
                                                 isActive
-                                                  ? "bg-primary-muted text-primary"
+                                                  ? "bg-primary/15 font-semibold text-primary"
                                                   : "text-slate-500 hover:bg-primary-muted hover:text-primary"
                                               }`
                                             }
@@ -294,7 +294,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
                                 className={({ isActive }) =>
                                   `block rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
                                     isActive
-                                      ? "bg-primary-muted text-primary"
+                                      ? "bg-primary/15 font-semibold text-primary"
                                       : "text-slate-500 hover:bg-primary-muted hover:text-primary"
                                   }`
                                 }
