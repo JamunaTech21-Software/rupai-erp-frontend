@@ -40,7 +40,8 @@ const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${error ? "border-red-500" : "border-slate-300"}`;
 const readOnlyBox = "flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600";
 const EMPTY = { budgetName: "", financialYear: "", estate: "", budgetType: "ANNUAL", category: "BOTH", preparationDate: today(), remarks: "" };
-const EMPTY_LINE = { head: "", department: "", costCenter: "ALL_DIVISIONS", annualAmount: "", allocationMethod: "" };
+// Add Budget Head starts empty: every dropdown on its "Select …" choice.
+const EMPTY_LINE = { head: "", department: "", costCenter: "", annualAmount: "", allocationMethod: "" };
 
 const FieldError = ({ message }) => (message ? <p className='mt-1 text-xs text-red-500'>{message}</p> : null);
 
@@ -80,6 +81,10 @@ const AnnualBudgetPlanning = () => {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(""); // "draft" | "submit" | "import"
   const [lineModal, setLineModal] = useState(null); // { index | null, values }
+  // RP1-297 changing Estate / Financial Year / Category once heads are added: confirm, then drop the lines that no
+  // longer fit. { key, value } waiting for the confirm; prune = check the lines once the new lists are in.
+  const [scopeChange, setScopeChange] = useState(null);
+  const [prune, setPrune] = useState(false);
   const [lineErrors, setLineErrors] = useState({});
   const [removing, setRemoving] = useState(null); // line index
   const [importing, setImporting] = useState(null); // the picked file, waiting for Add / Replace
@@ -95,12 +100,18 @@ const AnnualBudgetPlanning = () => {
   // =========================================================
 
   const options = useApi(() => api.get("/budgets/filter-options"), []);
-  // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
+  // No year is pre-selected: the user picks one of the estate's years; a year the new estate lacks is cleared.
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter", enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const departments = useApi(() => api.get("/options/budget-departments"), []);
+  // RP1-300 one common head list (Master Data → Budget Head); Category narrows it below.
   const heads = useApi(() => api.get("/options/budget-heads"), []);
-  const costCenters = useApi(() => (form.estate ? api.get("/options/budget-cost-centers", { estate: form.estate }) : Promise.resolve([])), [form.estate]);
+  const headList = heads.data ?? [];
+  const headsReady = Boolean(heads.data);
+  // Tagged with their estate, so a list of the previous estate is never used.
+  const costCenterAnswer = useApi(() => (form.estate ? api.get("/options/budget-cost-centers", { estate: form.estate }) : Promise.resolve([])).then((list) => ({ estate: form.estate, list })), [form.estate]);
+  const costCentersReady = !costCenterAnswer.loading && costCenterAnswer.data?.estate === form.estate;
+  const costCenters = { data: costCentersReady ? costCenterAnswer.data.list : [] };
   const me = useApi(() => api.get("/auth/me"), []);
   const saved = useApi(() => (savedId ? api.get(`/budgets/${savedId}`) : Promise.resolve(null)), [savedId]);
   const nextCode = useApi(() => (savedId || !form.financialYear ? Promise.resolve(null) : api.get("/budgets/next-code", { financialYear: form.financialYear })), [savedId, form.financialYear]);
@@ -113,16 +124,8 @@ const AnnualBudgetPlanning = () => {
   const canEditDetails = Boolean(record && !editable && record.detailsEditable && !pendingRequest);
   const detailsOpen = detailsMode && canEditDetails;
   const seasonal = opts.seasonalPercents;
-  const defaultMethod = opts.defaultAllocationMethod ?? "EQUAL";
 
-  // A new budget starts on the default financial year and the first estate.
-  useEffect(() => {
-    if (savedId) return;
-    setForm((current) => ({
-      ...current,
-      estate: current.estate || estates.data?.[0]?.value || "",
-    }));
-  }, [savedId, estates.data]);
+  // A new budget starts on "Select Estate"; the Financial Year then follows the estate picked.
 
   // A saved budget fills the form once.
   useEffect(() => {
@@ -157,9 +160,18 @@ const AnnualBudgetPlanning = () => {
   // =========================================================
 
   const labelOf = (list, value) => (list ?? []).find((item) => item.value === value)?.label;
-  const headInfo = (value) => (heads.data ?? []).find((item) => item.value === value);
+  const headInfo = (value) => headList.find((item) => item.value === value);
   const costCenterLabel = (value) => labelOf(costCenters.data, value) ?? record?.lines?.find((line) => line.costCenter === value)?.costCenterLabel ?? value;
-  const headChoices = (heads.data ?? []).filter((item) => form.category === "BOTH" || item.category === form.category);
+  const headChoices = headList.filter((item) => form.category === "BOTH" || item.category === form.category);
+  // Department: only the departments the chosen head allows.
+  const modalHead = lineModal ? headInfo(lineModal.values.head) : null;
+  const departmentChoices = modalHead?.departments ? (departments.data ?? []).filter((item) => modalHead.departments.includes(item.value)) : departments.data;
+  const lineFits = (line, category = form.category) => {
+    const info = headInfo(line.head);
+    if (!info || (category !== "BOTH" && info.category !== category)) return false;
+    if (info.departments && !info.departments.includes(line.department)) return false;
+    return !line.costCenter || (costCenters.data ?? []).some((item) => item.value === line.costCenter);
+  };
 
   const summary = useMemo(() => {
     const amount = (line) => Number(line.annualAmount) || 0;
@@ -172,7 +184,7 @@ const AnnualBudgetPlanning = () => {
       departments: new Set(lines.map((line) => line.department)).size,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lines, heads.data]);
+  }, [lines, headList]);
 
   const current = lines[selected];
   const currentPercents = current ? (current.allocationMethod === "MANUAL" && current.monthPercents?.length === 12 ? current.monthPercents : methodPercents(current.allocationMethod, seasonal)) : [];
@@ -188,12 +200,44 @@ const AnnualBudgetPlanning = () => {
     setErrors((currentErrors) => (currentErrors[key] ? { ...currentErrors, [key]: undefined } : currentErrors));
   };
 
+  // Estate / Category: once heads are added, ask first (the year does not touch the lines: heads are common).
+  const changeScope = (key, value) => {
+    if (value === form[key]) return;
+    if (lines.length > 0 && key !== "financialYear") return setScopeChange({ key, value });
+    set(key, value);
+  };
+  const confirmScope = () => {
+    const { key, value } = scopeChange;
+    setScopeChange(null);
+    if (key === "category") {
+      const kept = lines.filter((line) => lineFits(line, value));
+      if (kept.length < lines.length) toast.success(`${lines.length - kept.length} budget head(s) removed: they do not fit the new Budget Category.`);
+      setLines(kept);
+      setSelected(0);
+      set("category", value);
+      return;
+    }
+    // The year stays when the new estate has it, else it is cleared (the year list follows the estate).
+    setForm((currentForm) => ({ ...currentForm, [key]: value }));
+    setPrune(true);
+  };
+  // Once the new estate's cost centers are in, the lines whose Division / Cost Center it lacks go.
+  useEffect(() => {
+    if (!prune || !form.estate || !costCentersReady || !headsReady) return;
+    const kept = lines.filter((line) => lineFits(line));
+    if (kept.length < lines.length) toast.success(`${lines.length - kept.length} budget head(s) removed: their Division / Cost Center is not in the new Estate.`);
+    setLines(kept);
+    setSelected(0);
+    setPrune(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prune, form.estate, headsReady, costCentersReady]);
+
   const clearLineErrors = (index) =>
     setErrors((currentErrors) => Object.fromEntries(Object.entries(currentErrors).filter(([key]) => !key.startsWith(`lines.${index}.`))));
 
   const openLine = (index = null) => {
     setLineErrors({});
-    setLineModal({ index, values: index === null ? { ...EMPTY_LINE, allocationMethod: defaultMethod } : { ...lines[index] } });
+    setLineModal({ index, values: index === null ? { ...EMPTY_LINE } : { ...lines[index] } });
   };
 
   // Add / Edit Budget Head popup: Budget Category is read-only, the Budget Information's; the Budget Head list follows
@@ -577,26 +621,27 @@ const AnnualBudgetPlanning = () => {
       <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.55fr_1fr]'>
         <Card icon={Info} title='Budget Information'>
           <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-            <Field label='Budget Code'>
-              <div className={readOnlyBox}>{record?.budgetCode ?? nextCode.data?.budgetCode ?? "-"}</div>
+            {/* RP1-297 order: Estate → Budget Name → Financial Year (the estate's) → Budget Code → Budget Category. */}
+            <Field label='Estate' required error={errors.estate}>
+              <Select value={form.estate} disabled={disabled} onChange={(event) => changeScope("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
+                <option value=''>Select Estate</option>
+                {optionList(estates.data)}
+              </Select>
             </Field>
             <Field label='Budget Name' required error={errors.budgetName}>
               <input type='text' maxLength={150} value={form.budgetName} disabled={detailsOpen ? Boolean(busy) : disabled} onChange={(event) => set("budgetName", event.target.value)} placeholder='e.g. Annual Operating & Capital Budget' className={boxClass(errors.budgetName)} />
             </Field>
             <Field label='Financial Year' required error={errors.financialYear}>
-              <Select value={form.financialYear} disabled={disabled} onChange={(event) => set("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
-                <option value=''>Select Financial Year</option>
+              <Select value={form.financialYear} disabled={disabled || !form.estate} onChange={(event) => changeScope("financialYear", event.target.value)} className={`${boxClass(errors.financialYear)} cursor-pointer`}>
+                <option value=''>{form.estate ? "Select Financial Year" : "Select an estate first"}</option>
                 {optionList(years.formYears(form.financialYear))}
               </Select>
             </Field>
-            <Field label='Estate' required error={errors.estate}>
-              <Select value={form.estate} disabled={disabled} onChange={(event) => set("estate", event.target.value)} className={`${boxClass(errors.estate)} cursor-pointer`}>
-                <option value=''>Select Estate</option>
-                {optionList(estates.data)}
-              </Select>
+            <Field label='Budget Code'>
+              <div className={readOnlyBox}>{record?.budgetCode ?? nextCode.data?.budgetCode ?? "-"}</div>
             </Field>
             <Field label='Budget Category' required error={errors.category}>
-              <Select value={form.category} disabled={disabled} onChange={(event) => set("category", event.target.value)} className={`${boxClass(errors.category)} cursor-pointer`}>
+              <Select value={form.category} disabled={disabled} onChange={(event) => changeScope("category", event.target.value)} className={`${boxClass(errors.category)} cursor-pointer`}>
                 {optionList(opts.categories)}
               </Select>
             </Field>
@@ -672,7 +717,8 @@ const AnnualBudgetPlanning = () => {
               <button
                 type='button'
                 onClick={() => openLine()}
-                disabled={disabled}
+                disabled={disabled || !form.estate || !form.financialYear || !form.category}
+                title={!form.estate || !form.financialYear || !form.category ? "Select the Estate, Financial Year and Budget Category first" : "Add Budget Head"}
                 className='flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
               >
                 <Plus className='h-3.5 w-3.5' />
@@ -951,7 +997,7 @@ const AnnualBudgetPlanning = () => {
               {[
                 ["head", "Budget Head", headChoices],
                 ["category"],
-                ["department", "Department", departments.data],
+                ["department", "Department", departmentChoices],
                 ["costCenter", "Division / Cost Center", costCenters.data],
                 ["allocationMethod", "Allocation Method", opts.allocationMethods],
               ].map(([key, label, list]) =>
@@ -965,7 +1011,12 @@ const AnnualBudgetPlanning = () => {
                     value={lineModal.values[key]}
                     onChange={(event) => {
                       const value = event.target.value;
-                      setLineModal((currentModal) => ({ ...currentModal, values: { ...currentModal.values, [key]: value } }));
+                      // A new head keeps the department only when the head allows it.
+                      setLineModal((currentModal) => {
+                        const allowed = key === "head" ? headInfo(value)?.departments : null;
+                        const department = allowed && !allowed.includes(currentModal.values.department) ? "" : currentModal.values.department;
+                        return { ...currentModal, values: { ...currentModal.values, [key]: value, ...(key === "head" ? { department } : {}) } };
+                      });
                       setLineErrors((currentErrors) => ({ ...currentErrors, [key]: undefined }));
                     }}
                     className={`${boxClass(lineErrors[key])} cursor-pointer`}
@@ -1040,6 +1091,14 @@ const AnnualBudgetPlanning = () => {
         confirmLabel='Remove'
         onConfirm={removeLine}
         onCancel={() => setRemoving(null)}
+      />
+      <ConfirmDialog
+        open={scopeChange !== null}
+        title={`Change the ${scopeChange?.key === "estate" ? "Estate" : "Budget Category"}?`}
+        message='The budget heads that do not fit the new choice are removed from Budget Detail. The change is kept when you save.'
+        confirmLabel='Change'
+        onConfirm={confirmScope}
+        onCancel={() => setScopeChange(null)}
       />
     </div>
   );

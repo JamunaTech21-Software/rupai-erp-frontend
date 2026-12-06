@@ -383,13 +383,13 @@ const AddNewBroker = () => {
                     title='Close'
                     className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-700'
                   >
-                    <X className='h-4 w-4' />
+                    <X className='h-5 w-5' />
                   </button>
                 )}
               </div>
 
               {waiting && (
-                <p role='status' className='mb-3 rounded-md bg-amber-50 px-3 py-2 text-[11px] text-amber-700'>
+                <p role='status' className='mb-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-700'>
                   Waiting for approval ({waiting.requestNo}). This broker cannot be saved until the request is decided.
                 </p>
               )}
@@ -397,7 +397,7 @@ const AddNewBroker = () => {
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
                 {brokerInformation?.fields?.map((field) => (
                   <div key={field.id}>
-                    <label className='mb-1 block text-xs font-semibold text-slate-700'>
+                    <label className='mb-1 block text-sm font-semibold text-slate-700'>
                       {field.label}
 
                       {field.required && <span className='text-red-500'> *</span>}
@@ -406,7 +406,7 @@ const AddNewBroker = () => {
                     {field.type === "select" ? (
                       <Select
                         {...register(field.name, { required: field.required ? `${field.label} is required` : false })}
-                        className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500'
+                        className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500'
                       >
                         <option value=''>{field.placeholder}</option>
 
@@ -421,11 +421,11 @@ const AddNewBroker = () => {
                         type={field.type}
                         placeholder={field.placeholder}
                         {...register(field.name, { required: field.required ? `${field.label} is required` : false })}
-                        className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500'
+                        className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500'
                       />
                     )}
 
-                    {errors[field.name] && <p className='mt-1 text-[10px] text-red-500'>{errors[field.name].message}</p>}
+                    {errors[field.name] && <p className='mt-1 text-xs text-red-500'>{errors[field.name].message}</p>}
                   </div>
                 ))}
               </div>
@@ -442,9 +442,9 @@ const AddNewBroker = () => {
                 <button
                   type='button'
                   onClick={handleAddMobile}
-                  className='inline-flex w-full items-center justify-center gap-2 rounded-md border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 sm:w-auto'
+                  className='inline-flex w-full items-center justify-center gap-2 rounded-md border border-emerald-300 px-3 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 sm:w-auto'
                 >
-                  <Plus className='h-4 w-4' />
+                  <Plus className='h-5 w-5' />
 
                   {mobileNumbers?.addAction?.label}
                 </button>
@@ -457,7 +457,7 @@ const AddNewBroker = () => {
                       {mobileNumbers?.columns?.map((column) => (
                         <th
                           key={column.key}
-                          className={`px-3 py-3 text-xs font-semibold text-slate-600 ${column.align === "center" ? "text-center" : "text-left"}`}
+                          className={`px-3 py-3 text-sm font-semibold text-slate-600 ${column.align === "center" ? "text-center" : "text-left"}`}
                         >
                           {column.label}
                         </th>
@@ -468,7 +468,7 @@ const AddNewBroker = () => {
                   <tbody>
                     {mobileFields?.map((row, index) => (
                       <tr key={row.id} className='border-b border-slate-100 align-top'>
-                        <td className='px-3 py-3 text-xs text-slate-700'>{index + 1}</td>
+                        <td className='px-3 py-3 text-sm text-slate-700'>{index + 1}</td>
 
                         <td className='px-3 py-2'>
                           <input
@@ -477,11 +477,11 @@ const AddNewBroker = () => {
                             {...register(`mobileNumbers.${index}.mobileNumber`, {
                               required: mobileNumbers?.validation?.mobileNumber?.message ?? "Mobile number is required",
                             })}
-                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs outline-none transition focus:border-emerald-500'
+                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none transition focus:border-emerald-500'
                           />
 
                           {errors.mobileNumbers?.[index]?.mobileNumber && (
-                            <p className='mt-1 text-[10px] text-red-500'>{errors.mobileNumbers[index].mobileNumber.message}</p>
+                            <p className='mt-1 text-xs text-red-500'>{errors.mobileNumbers[index].mobileNumber.message}</p>
                           )}
                         </td>
 
@@ -490,18 +490,18 @@ const AddNewBroker = () => {
                             type='text'
                             placeholder={mobileNumbers?.fieldPlaceholders?.contactPersonName}
                             {...register(`mobileNumbers.${index}.contactPersonName`)}
-                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs outline-none transition focus:border-emerald-500'
+                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none transition focus:border-emerald-500'
                           />
 
                           {errors.mobileNumbers?.[index]?.contactPersonName && (
-                            <p className='mt-1 text-[10px] text-red-500'>{errors.mobileNumbers[index].contactPersonName.message}</p>
+                            <p className='mt-1 text-xs text-red-500'>{errors.mobileNumbers[index].contactPersonName.message}</p>
                           )}
                         </td>
 
                         <td className='px-3 py-2'>
                           <Select
                             {...register(`mobileNumbers.${index}.designationId`)}
-                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs outline-none transition focus:border-emerald-500'
+                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none transition focus:border-emerald-500'
                           >
                             <option value=''>{mobileNumbers?.fieldPlaceholders?.designation}</option>
 
@@ -513,14 +513,14 @@ const AddNewBroker = () => {
                           </Select>
 
                           {errors.mobileNumbers?.[index]?.designationId && (
-                            <p className='mt-1 text-[10px] text-red-500'>{errors.mobileNumbers[index].designationId.message}</p>
+                            <p className='mt-1 text-xs text-red-500'>{errors.mobileNumbers[index].designationId.message}</p>
                           )}
                         </td>
 
                         <td className='px-3 py-2'>
                           <Select
                             {...register(`mobileNumbers.${index}.typeCode`)}
-                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-xs outline-none transition focus:border-emerald-500'
+                            className='h-8 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none transition focus:border-emerald-500'
                           >
                             {mobileTypes.map((option) => (
                               <option key={option.value} value={option.value}>
@@ -548,7 +548,7 @@ const AddNewBroker = () => {
                             className='inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-200 text-red-500 transition hover:bg-red-50'
                             title={mobileNumbers?.actionLabels?.remove ?? "Remove"}
                           >
-                            <Trash2 className='h-4 w-4' />
+                            <Trash2 className='h-5 w-5' />
                           </button>
                         </td>
                       </tr>
@@ -557,7 +557,7 @@ const AddNewBroker = () => {
                 </table>
               </div>
 
-              {mobilesError && <p className='mt-2 text-[10px] text-red-500'>{mobilesError}</p>}
+              {mobilesError && <p className='mt-2 text-xs text-red-500'>{mobilesError}</p>}
             </div>
 
             {/* =====================================================
@@ -566,29 +566,29 @@ const AddNewBroker = () => {
 
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
-                <label className='mb-1 block text-xs font-semibold text-slate-700'>Email</label>
+                <label className='mb-1 block text-sm font-semibold text-slate-700'>Email</label>
 
                 <input
                   type='email'
                   {...register("email", {
                     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Please enter a valid email address" },
                   })}
-                  className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500'
+                  className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500'
                 />
 
-                {errors.email && <p className='mt-1 text-[10px] text-red-500'>{errors.email.message}</p>}
+                {errors.email && <p className='mt-1 text-xs text-red-500'>{errors.email.message}</p>}
               </div>
 
               <div>
-                <label className='mb-1 block text-xs font-semibold text-slate-700'>TIN No.</label>
+                <label className='mb-1 block text-sm font-semibold text-slate-700'>TIN No.</label>
 
                 <input
                   type='text'
                   {...register("tinNo")}
-                  className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-xs outline-none focus:border-emerald-500'
+                  className='h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-500'
                 />
 
-                {errors.tinNo && <p className='mt-1 text-[10px] text-red-500'>{errors.tinNo.message}</p>}
+                {errors.tinNo && <p className='mt-1 text-xs text-red-500'>{errors.tinNo.message}</p>}
               </div>
             </div>
 
@@ -598,7 +598,7 @@ const AddNewBroker = () => {
 
             <div className='grid grid-cols-1 gap-4 md:grid-cols-12'>
               <div className='md:col-span-12'>
-                <label className='mb-1 block text-xs font-semibold text-slate-700'>
+                <label className='mb-1 block text-sm font-semibold text-slate-700'>
                   Auction Center(s)
                   <span className='text-red-500'> *</span>
                 </label>
@@ -608,12 +608,12 @@ const AddNewBroker = () => {
                     centersError ? "border-red-400" : "border-slate-300"
                   }`}
                 >
-                  {centers.length === 0 && <span className='px-1 text-[10px] text-slate-400'>No auction centers saved yet</span>}
+                  {centers.length === 0 && <span className='px-1 text-xs text-slate-400'>No auction centers saved yet</span>}
 
                   {centers.map((center) => (
                     <label
                       key={center.value}
-                      className='inline-flex cursor-pointer items-center gap-1.5 rounded bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-700'
+                      className='inline-flex cursor-pointer items-center gap-1.5 rounded bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700'
                     >
                       <input
                         type='checkbox'
@@ -628,7 +628,7 @@ const AddNewBroker = () => {
                   ))}
                 </div>
 
-                {centersError && <p className='mt-1 text-[10px] text-red-500'>{centersError}</p>}
+                {centersError && <p className='mt-1 text-xs text-red-500'>{centersError}</p>}
               </div>
 
             </div>
@@ -639,7 +639,7 @@ const AddNewBroker = () => {
 
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
-                <label className='mb-1 block text-xs font-semibold text-slate-700'>
+                <label className='mb-1 block text-sm font-semibold text-slate-700'>
                   {brokerInformation?.commission?.label}
 
                   {brokerInformation?.commission?.required && <span className='text-red-500'> *</span>}
@@ -655,21 +655,21 @@ const AddNewBroker = () => {
                     {...register("commission", {
                       required: brokerInformation?.commission?.required ? `${brokerInformation?.commission?.label} is required` : false,
                     })}
-                    className={`h-9 w-full rounded-l-md border bg-white px-3 text-xs outline-none focus:border-emerald-500 ${
+                    className={`h-9 w-full rounded-l-md border bg-white px-3 text-sm outline-none focus:border-emerald-500 ${
                       errors.commission ? "border-red-400" : "border-slate-300"
                     }`}
                   />
 
-                  <span className='flex h-9 w-10 items-center justify-center rounded-r-md border border-l-0 border-slate-300 bg-slate-50 text-xs text-slate-600'>
+                  <span className='flex h-9 w-10 items-center justify-center rounded-r-md border border-l-0 border-slate-300 bg-slate-50 text-sm text-slate-600'>
                     %
                   </span>
                 </div>
 
-                {errors.commission && <p className='mt-1 text-[10px] text-red-500'>{errors.commission.message}</p>}
+                {errors.commission && <p className='mt-1 text-xs text-red-500'>{errors.commission.message}</p>}
               </div>
 
               <div>
-                <label className='mb-1 block text-xs font-semibold text-slate-700'>
+                <label className='mb-1 block text-sm font-semibold text-slate-700'>
                   {brokerInformation?.status?.label}
 
                   {brokerInformation?.status?.required && <span className='text-red-500'> *</span>}
@@ -679,7 +679,7 @@ const AddNewBroker = () => {
                   {...register("status", {
                     required: brokerInformation?.status?.required ? `${brokerInformation?.status?.label} is required` : false,
                   })}
-                  className={`h-9 w-full rounded-md border bg-white px-3 text-xs outline-none focus:border-emerald-500 ${
+                  className={`h-9 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-500 ${
                     errors.status ? "border-red-400" : "border-slate-300"
                   }`}
                 >
@@ -692,7 +692,7 @@ const AddNewBroker = () => {
                   ))}
                 </Select>
 
-                {errors.status && <p className='mt-1 text-[10px] text-red-500'>{errors.status.message}</p>}
+                {errors.status && <p className='mt-1 text-xs text-red-500'>{errors.status.message}</p>}
               </div>
             </div>
 
@@ -701,7 +701,7 @@ const AddNewBroker = () => {
             ================================================== */}
 
             <div>
-              <label className='mb-1 block text-xs font-semibold text-slate-700'>
+              <label className='mb-1 block text-sm font-semibold text-slate-700'>
                 {brokerInformation?.address?.label}
 
                 {brokerInformation?.address?.required && <span className='text-red-500'> *</span>}
@@ -713,12 +713,12 @@ const AddNewBroker = () => {
                 {...register("address", {
                   required: brokerInformation?.address?.required ? `${brokerInformation?.address?.label} is required` : false,
                 })}
-                className={`w-full resize-none rounded-md border bg-white px-3 py-2 text-xs outline-none transition ${
+                className={`w-full resize-none rounded-md border bg-white px-3 py-2 text-sm outline-none transition ${
                   errors.address ? "border-red-400" : "border-slate-300 focus:border-emerald-500"
                 }`}
               />
 
-              {errors.address && <p className='mt-1 text-[10px] text-red-500'>{errors.address.message}</p>}
+              {errors.address && <p className='mt-1 text-xs text-red-500'>{errors.address.message}</p>}
             </div>
 
             {/* =====================================================
@@ -727,7 +727,7 @@ const AddNewBroker = () => {
 
             <div className='rounded-lg border border-slate-200 bg-white p-4'>
               <div className='mb-2'>
-                <label className='block text-xs font-semibold text-slate-700'>
+                <label className='block text-sm font-semibold text-slate-700'>
                   {brokerInformation?.remarksField?.label}
 
                   <span className='font-normal text-slate-400'> (Optional)</span>
@@ -738,10 +738,10 @@ const AddNewBroker = () => {
                 rows={brokerInformation?.remarksField?.rows || 3}
                 placeholder={brokerInformation?.remarksField?.placeholder}
                 {...register(brokerInformation?.remarksField?.name)}
-                className='w-full resize-none rounded-md border border-slate-300 bg-white px-3 py-2 text-xs outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100'
+                className='w-full resize-none rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100'
               />
 
-              {errors.remarks && <p className='mt-1 text-[10px] text-red-500'>{errors.remarks.message}</p>}
+              {errors.remarks && <p className='mt-1 text-xs text-red-500'>{errors.remarks.message}</p>}
             </div>
 
             {/* =====================================================
@@ -749,15 +749,15 @@ const AddNewBroker = () => {
                 ====================================================== */}
 
             <div className='flex flex-col gap-3 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between'>
-              <p className='text-[10px] font-medium text-red-500'>* Fields are mandatory</p>
+              <p className='text-xs font-medium text-red-500'>* Fields are mandatory</p>
 
               <div className='flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row'>
                 <button
                   type='button'
                   onClick={closeForm}
-                  className='inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-6 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] sm:w-auto'
+                  className='inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] sm:w-auto'
                 >
-                  <X className='h-3.5 w-3.5' />
+                  <X className='h-4 w-4' />
 
                   <span>Cancel</span>
                 </button>
@@ -765,9 +765,9 @@ const AddNewBroker = () => {
                 <button
                   type='submit'
                   disabled={isSubmitting || Boolean(waiting)}
-                  className='inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-6 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
+                  className='inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto'
                 >
-                  <Save className='h-3.5 w-3.5' />
+                  <Save className='h-4 w-4' />
 
                   <span>{isSubmitting ? "Saving..." : selected ? "Update Broker" : "Save Broker"}</span>
                 </button>
@@ -789,21 +789,21 @@ const AddNewBroker = () => {
               </div>
 
               <div className='space-y-3'>
-                {centerIds.length === 0 && <p className='text-[11px] text-slate-400'>No auction center selected</p>}
+                {centerIds.length === 0 && <p className='text-[13px] text-slate-400'>No auction center selected</p>}
 
                 {centerIds.map((id) => (
                   <div key={id} className='flex items-center gap-3 rounded-md border border-slate-200 p-3'>
                     <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700'>
-                      <Building2 className='h-4 w-4' />
+                      <Building2 className='h-5 w-5' />
                     </div>
 
                     <div className='min-w-0 flex-1'>
-                      <p className='truncate text-xs font-semibold text-slate-700'>{centerLabel(id)}</p>
+                      <p className='truncate text-sm font-semibold text-slate-700'>{centerLabel(id)}</p>
                     </div>
 
                     {centerStatus.get(id) && (
                       <span
-                        className={`rounded px-2 py-1 text-[10px] font-semibold ${
+                        className={`rounded px-2 py-1 text-xs font-semibold ${
                           centerStatus.get(id) === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
                         }`}
                       >
@@ -815,9 +815,9 @@ const AddNewBroker = () => {
                       type='button'
                       title='Remove'
                       onClick={() => toggleCenter(id)}
-                      className='flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-red-500 transition hover:bg-red-50'
+                      className='flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-red-500 transition hover:bg-red-50'
                     >
-                      <Trash2 className='h-4 w-4' />
+                      <Trash2 className='h-5 w-5' />
                     </button>
                   </div>
                 ))}
@@ -831,7 +831,7 @@ const AddNewBroker = () => {
                 <h2 className='text-sm font-bold text-emerald-700'>{brokerSummary.title}</h2>
               </div>
 
-              {!selected && <p className='mb-3 text-[11px] text-slate-400'>Pick Edit on a broker in the list to see its summary.</p>}
+              {!selected && <p className='mb-3 text-[13px] text-slate-400'>Pick Edit on a broker in the list to see its summary.</p>}
 
               <div className='space-y-3'>
                 {brokerSummary.items.map((item) => {
@@ -840,24 +840,24 @@ const AddNewBroker = () => {
                   return (
                     <div key={item.key} className='grid grid-cols-12 items-center gap-2'>
                       <div className='col-span-4'>
-                        <p className='text-[11px] font-semibold text-slate-700'>{item.label}</p>
+                        <p className='text-[13px] font-semibold text-slate-700'>{item.label}</p>
                       </div>
 
                       <div className='col-span-1 text-center'>
-                        <span className='text-[11px] font-semibold text-slate-400'>:</span>
+                        <span className='text-[13px] font-semibold text-slate-400'>:</span>
                       </div>
 
                       <div className='col-span-7 min-w-0'>
                         {item.key === "status" && value ? (
                           <span
-                            className={`inline-flex rounded px-2 py-1 text-[10px] font-semibold ${
+                            className={`inline-flex rounded px-2 py-1 text-xs font-semibold ${
                               value === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
                             }`}
                           >
                             {value}
                           </span>
                         ) : (
-                          <p className='break-words text-[11px] font-medium text-slate-700'>{orDash(value)}</p>
+                          <p className='break-words text-[13px] font-medium text-slate-700'>{orDash(value)}</p>
                         )}
                       </div>
                     </div>
@@ -885,7 +885,7 @@ const AddNewBroker = () => {
               disabled={exporting}
               className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-green-700 bg-white px-4 text-sm font-medium text-green-700 transition hover:bg-green-50 disabled:opacity-60'
             >
-              <Download size={16} />
+              <Download size={20} />
               {exporting ? "Exporting..." : "Export"}
             </button>
             <button
@@ -893,7 +893,7 @@ const AddNewBroker = () => {
               onClick={openNew}
               className='flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-700 px-4 text-sm font-medium text-white transition hover:bg-green-800'
             >
-              <Plus size={16} />
+              <Plus size={20} />
               Add New Broker
             </button>
           </div>
@@ -901,7 +901,7 @@ const AddNewBroker = () => {
 
         <div className='grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]'>
           <div className='relative sm:col-span-2 lg:col-span-1'>
-            <Search size={16} className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400' />
+            <Search size={20} className='absolute left-3 top-1/2 -translate-y-1/2 text-gray-400' />
             <input
               type='text'
               value={search}
@@ -965,7 +965,7 @@ const AddNewBroker = () => {
             disabled={!hasFilters}
             className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50'
           >
-            <SlidersHorizontal size={18} className='text-gray-600' />
+            <SlidersHorizontal size={22} className='text-gray-600' />
           </button>
         </div>
 
@@ -974,7 +974,7 @@ const AddNewBroker = () => {
             <thead className='bg-gray-100'>
               <tr>
                 {LIST_HEADERS.map((header) => (
-                  <th key={header} className='whitespace-nowrap border border-gray-200 px-3 py-3 text-center text-xs font-semibold text-gray-700'>
+                  <th key={header} className='whitespace-nowrap border border-gray-200 px-3 py-3 text-center text-sm font-semibold text-gray-700'>
                     {header}
                   </th>
                 ))}
@@ -1003,7 +1003,7 @@ const AddNewBroker = () => {
                     <td className='px-3 py-3 text-right text-gray-700'>{row.commission === null || row.commission === undefined ? DASH : `${row.commission}%`}</td>
                     <td className='px-3 py-3 text-center'>
                       <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+                        className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${
                           row.status === "inactive" ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
                         }`}
                       >
@@ -1020,7 +1020,7 @@ const AddNewBroker = () => {
                           onClick={() => startEdit(row)}
                           className='cursor-pointer rounded-md p-2 text-blue-600 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40'
                         >
-                          <Pencil size={16} />
+                          <Pencil size={20} />
                         </button>
                         <button
                           type='button'
@@ -1029,7 +1029,7 @@ const AddNewBroker = () => {
                           onClick={() => setDeleting(row)}
                           className='cursor-pointer rounded-md p-2 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40'
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={20} />
                         </button>
                       </div>
                     </td>
@@ -1046,17 +1046,17 @@ const AddNewBroker = () => {
           </p>
           <div className='flex items-center gap-1'>
             <button type='button' className={pageButton} disabled={page <= 1} onClick={() => setPage(1)} aria-label='First page'>
-              <ChevronsLeft size={16} />
+              <ChevronsLeft size={20} />
             </button>
             <button type='button' className={pageButton} disabled={page <= 1} onClick={() => setPage((current) => current - 1)} aria-label='Previous page'>
-              <ChevronLeft size={16} />
+              <ChevronLeft size={20} />
             </button>
             <span className='flex h-8 min-w-8 items-center justify-center rounded-md bg-green-700 px-2 text-sm font-medium text-white'>{page}</span>
             <button type='button' className={pageButton} disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)} aria-label='Next page'>
-              <ChevronRight size={16} />
+              <ChevronRight size={20} />
             </button>
             <button type='button' className={pageButton} disabled={page >= totalPages} onClick={() => setPage(totalPages)} aria-label='Last page'>
-              <ChevronsRight size={16} />
+              <ChevronsRight size={20} />
             </button>
           </div>
         </div>

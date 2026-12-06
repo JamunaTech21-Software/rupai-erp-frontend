@@ -50,9 +50,9 @@ const EMPTY_FILTERS = { teaType: "", category: "", status: "" };
 const FORM_KEYS = Object.keys(EMPTY_FORM);
 const OPTIONAL_KEYS = ["remarks"];
 const filterClass =
-  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[12px] text-slate-700 outline-none focus:border-emerald-500";
+  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500";
 const inputClass =
-  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[12px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
+  "h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100";
 
 // A saved grade as form values (empty optional values come back as null).
 const toForm = (grade) => Object.fromEntries(FORM_KEYS.map((key) => [key, grade[key] ?? EMPTY_FORM[key]]));
@@ -269,16 +269,16 @@ const TeaGrade = () => {
           return (
             <div key={card.id} className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
               <div className='flex items-center gap-3'>
-                <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50'>
-                  {Icon && <Icon className='h-5 w-5 text-emerald-600' />}
+                <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50'>
+                  {Icon && <Icon className='h-6 w-6 text-emerald-600' />}
                 </div>
 
                 <div className='min-w-0'>
-                  <p className='text-[11px] font-medium text-slate-500'>{card.title}</p>
+                  <p className='text-[13px] font-medium text-slate-500'>{card.title}</p>
 
                   <p className='mt-1 text-lg font-bold text-slate-800'>{card.value}</p>
 
-                  <p className='text-[10px] text-slate-500'>{card.subtitle}</p>
+                  <p className='text-xs text-slate-500'>{card.subtitle}</p>
                 </div>
               </div>
             </div>
@@ -300,7 +300,7 @@ const TeaGrade = () => {
             {/* Search */}
 
             <div className='relative w-full sm:w-56'>
-              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400' />
+              <Search className='absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400' />
 
               <input
                 type='text'
@@ -310,7 +310,7 @@ const TeaGrade = () => {
                   setPage(1);
                 }}
                 placeholder='Search grade, type or category...'
-                className='h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-[12px] text-slate-700 outline-none placeholder:text-slate-400 focus:border-emerald-500'
+                className='h-9 w-full rounded-md border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-emerald-500'
               />
             </div>
 
@@ -320,11 +320,11 @@ const TeaGrade = () => {
               type='button'
               onClick={() => setShowFilters((open) => !open)}
               aria-expanded={showFilters}
-              className={`flex h-9 items-center justify-center gap-2 rounded-md border border-slate-200 px-4 text-xs font-medium text-slate-600 hover:bg-slate-50 ${
+              className={`flex h-9 items-center justify-center gap-2 rounded-md border border-slate-200 px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 ${
                 hasFilters || showFilters ? "bg-emerald-50" : ""
               }`}
             >
-              <Tag className='h-3.5 w-3.5 text-emerald-600' />
+              <Tag className='h-4 w-4 text-emerald-600' />
               Filters
             </button>
 
@@ -335,7 +335,7 @@ const TeaGrade = () => {
               onClick={handleAddNewGrade}
               className='flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-5 text-sm font-medium text-white hover:bg-emerald-800'
             >
-              <Plus className='h-4 w-4' />
+              <Plus className='h-5 w-5' />
               Add New Grade
             </button>
           </div>
@@ -348,7 +348,7 @@ const TeaGrade = () => {
         {showFilters && (
           <div className='mb-4 grid grid-cols-1 items-end gap-3 rounded-md border border-slate-100 bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-4'>
             <div className='min-w-0'>
-              <label className='mb-1.5 block text-[12px] font-semibold text-slate-700'>Tea Type</label>
+              <label className='mb-1.5 block text-sm font-semibold text-slate-700'>Tea Type</label>
               <Select value={filters.teaType} onChange={setFilter("teaType")} className={filterClass}>
                 <option value=''>All</option>
                 {teaTypeChoices.map((option) => (
@@ -359,7 +359,7 @@ const TeaGrade = () => {
               </Select>
             </div>
             <div className='min-w-0'>
-              <label className='mb-1.5 block text-[12px] font-semibold text-slate-700'>Category</label>
+              <label className='mb-1.5 block text-sm font-semibold text-slate-700'>Category</label>
               <Select value={filters.category} onChange={setFilter("category")} className={filterClass}>
                 <option value=''>All</option>
                 {categoryChoices.map((option) => (
@@ -370,7 +370,7 @@ const TeaGrade = () => {
               </Select>
             </div>
             <div className='min-w-0'>
-              <label className='mb-1.5 block text-[12px] font-semibold text-slate-700'>Status</label>
+              <label className='mb-1.5 block text-sm font-semibold text-slate-700'>Status</label>
               <Select value={filters.status} onChange={setFilter("status")} className={filterClass}>
                 <option value=''>All</option>
                 {(filterOptions.data?.statuses ?? []).map((option) => (
@@ -387,7 +387,7 @@ const TeaGrade = () => {
                 setFilters(EMPTY_FILTERS);
                 setPage(1);
               }}
-              className='h-9 rounded-md border border-slate-200 bg-white px-4 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
+              className='h-9 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
             >
               Clear Filters
             </button>
@@ -403,7 +403,7 @@ const TeaGrade = () => {
             <thead>
               <tr className='bg-slate-50'>
                 {teaGradeData.tableHeaders.map((header) => (
-                  <th key={header} className='whitespace-nowrap px-3 py-3 text-[11px] font-semibold text-slate-600'>
+                  <th key={header} className='whitespace-nowrap px-3 py-3 text-[13px] font-semibold text-slate-600'>
                     {header}
                   </th>
                 ))}
@@ -431,22 +431,22 @@ const TeaGrade = () => {
                       onClick={() => handleSelectGrade(grade)}
                       className={`cursor-pointer border-b border-slate-100 transition ${isSelected ? "bg-emerald-50/40" : "hover:bg-slate-50"}`}
                     >
-                      <td className='px-3 py-3 text-[12px] text-slate-600'>{(page - 1) * perPage + index + 1}</td>
+                      <td className='px-3 py-3 text-sm text-slate-600'>{(page - 1) * perPage + index + 1}</td>
 
-                      <td className='px-3 py-3 text-[12px] font-semibold text-slate-700'>{grade.gradeName}</td>
+                      <td className='px-3 py-3 text-sm font-semibold text-slate-700'>{grade.gradeName}</td>
 
-                      <td className='px-3 py-3 text-[12px] text-slate-600'>{grade.teaType ?? DASH}</td>
+                      <td className='px-3 py-3 text-sm text-slate-600'>{grade.teaType ?? DASH}</td>
 
-                      <td className='px-3 py-3 text-[12px] text-slate-600'>{grade.category}</td>
+                      <td className='px-3 py-3 text-sm text-slate-600'>{grade.category}</td>
 
                       <td className='px-3 py-3'>
                         <PendingBadge row={grade} />
-                        <span className={`rounded px-2 py-1 text-[12px] font-medium ${getStatusClass(grade.status)}`}>{grade.status}</span>
+                        <span className={`rounded px-2 py-1 text-sm font-medium ${getStatusClass(grade.status)}`}>{grade.status}</span>
                       </td>
 
-                      <td className='whitespace-nowrap px-3 py-3 text-[12px] text-slate-600'>{grade.createdByName ?? DASH}</td>
+                      <td className='whitespace-nowrap px-3 py-3 text-sm text-slate-600'>{grade.createdByName ?? DASH}</td>
 
-                      <td className='whitespace-nowrap px-3 py-3 text-[12px] text-slate-600'>{stamp(grade.createdAt)}</td>
+                      <td className='whitespace-nowrap px-3 py-3 text-sm text-slate-600'>{stamp(grade.createdAt)}</td>
 
                       <td className='px-3 py-3'>
                         <div className='flex items-center gap-2'>
@@ -458,9 +458,9 @@ const TeaGrade = () => {
                               e.stopPropagation();
                               handleSelectGrade(grade);
                             }}
-                            className='flex h-7 w-7 items-center justify-center rounded-md border border-emerald-200 text-emerald-600 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40'
+                            className='flex h-8 w-8 items-center justify-center rounded-md border border-emerald-200 text-emerald-600 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40'
                           >
-                            <Pencil className='h-3.5 w-3.5' />
+                            <Pencil className='h-4 w-4' />
                           </button>
 
                           <button
@@ -471,9 +471,9 @@ const TeaGrade = () => {
                               e.stopPropagation();
                               setDeleting(grade);
                             }}
-                            className='flex h-7 w-7 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40'
+                            className='flex h-8 w-8 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40'
                           >
-                            <Trash2 className='h-3.5 w-3.5' />
+                            <Trash2 className='h-4 w-4' />
                           </button>
                         </div>
                       </td>
@@ -490,7 +490,7 @@ const TeaGrade = () => {
         ===================================================== */}
 
         <div className='mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-          <p className='text-[11px] text-slate-500'>
+          <p className='text-[13px] text-slate-500'>
             Showing {from} to {to} of {total} entries
           </p>
 
@@ -502,10 +502,10 @@ const TeaGrade = () => {
               onClick={() => setPage((current) => current - 1)}
               className='flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
             >
-              <ChevronLeft className='h-3.5 w-3.5' />
+              <ChevronLeft className='h-4 w-4' />
             </button>
 
-            <button type='button' className='flex h-8 w-8 items-center justify-center rounded-md bg-emerald-700 text-xs font-medium text-white'>
+            <button type='button' className='flex h-8 w-8 items-center justify-center rounded-md bg-emerald-700 text-sm font-medium text-white'>
               {page}
             </button>
 
@@ -516,7 +516,7 @@ const TeaGrade = () => {
               onClick={() => setPage((current) => current + 1)}
               className='flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40'
             >
-              <ChevronRight className='h-3.5 w-3.5' />
+              <ChevronRight className='h-4 w-4' />
             </button>
 
             <Select
@@ -525,7 +525,7 @@ const TeaGrade = () => {
                 setPerPage(Number(e.target.value));
                 setPage(1);
               }}
-              className='h-8 rounded-md border border-slate-200 bg-white px-2 text-[11px] text-slate-600 outline-none'
+              className='h-8 rounded-md border border-slate-200 bg-white px-2 text-[13px] text-slate-600 outline-none'
             >
               <option value='10'>10 / page</option>
               <option value='20'>20 / page</option>
@@ -560,9 +560,9 @@ const TeaGrade = () => {
             <button
               type='button'
               onClick={handleReset}
-              className='flex items-center gap-2 rounded-md border border-slate-200 px-5 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50'
+              className='flex items-center gap-2 rounded-md border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50'
             >
-              <RotateCcw className='h-3.5 w-3.5' />
+              <RotateCcw className='h-4 w-4' />
 
               {teaGradeData.form.resetButton.label}
             </button>
@@ -575,13 +575,13 @@ const TeaGrade = () => {
                 title='Close'
                 className='ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-700'
               >
-                <X className='h-4 w-4' />
+                <X className='h-5 w-5' />
               </button>
             )}
           </div>
 
           {waiting && (
-            <p role='status' className='mb-3 rounded-md bg-amber-50 px-3 py-2 text-[12px] text-amber-700'>
+            <p role='status' className='mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700'>
               Waiting for approval ({waiting.requestNo}). This grade cannot be saved until the request is decided.
             </p>
           )}
@@ -605,7 +605,7 @@ const TeaGrade = () => {
 
               return (
                 <div key={field.name} className={fieldClass}>
-                  <label className='mb-2 block text-xs font-medium text-slate-700'>
+                  <label className='mb-2 block text-sm font-medium text-slate-700'>
                     {field.label}
 
                     {field.required && <span className='ml-1 text-red-500'>*</span>}
@@ -627,7 +627,7 @@ const TeaGrade = () => {
                     </Select>
                   )}
 
-                  {errors[field.name] && <p className='mt-1 text-[11px] text-red-500'>{errors[field.name].message}</p>}
+                  {errors[field.name] && <p className='mt-1 text-[13px] text-red-500'>{errors[field.name].message}</p>}
                 </div>
               );
             })}
@@ -637,16 +637,16 @@ const TeaGrade = () => {
                     REMARKS
                 ========================================================= */}
           <div className='mt-4'>
-            <label className='mb-2 block text-xs font-medium text-slate-700'>{teaGradeData.form.remarks.label}</label>
+            <label className='mb-2 block text-sm font-medium text-slate-700'>{teaGradeData.form.remarks.label}</label>
 
             <textarea
               rows={3}
               maxLength={teaGradeData.form.remarks.maxLength}
               placeholder={teaGradeData.form.remarks.placeholder}
               {...register(teaGradeData.form.remarks.name)}
-              className='w-full resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-[12px] text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100'
+              className='w-full resize-none rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-100'
             />
-            {errors.remarks && <p className='mt-1 text-[11px] text-red-500'>{errors.remarks.message}</p>}
+            {errors.remarks && <p className='mt-1 text-[13px] text-red-500'>{errors.remarks.message}</p>}
           </div>
 
           {/* =========================================================
@@ -654,7 +654,7 @@ const TeaGrade = () => {
                 ========================================================= */}
           <div className='mt-2 flex flex-col gap-3 border-t border-slate-100 pt-2 sm:flex-row sm:items-center sm:justify-between'>
             {/* Created Information */}
-            <div className='text-[11px] text-slate-500'>
+            <div className='text-[13px] text-slate-500'>
               {selected ? (
                 <>
                   Created On : <span className='font-medium text-slate-700'>{stamp(selected.createdAt)}</span>
@@ -671,9 +671,9 @@ const TeaGrade = () => {
               <button
                 type='button'
                 onClick={closeForm}
-                className='flex items-center justify-center gap-2 rounded-md border border-slate-200 px-6 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50'
+                className='flex items-center justify-center gap-2 rounded-md border border-slate-200 px-6 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50'
               >
-                <X className='h-3.5 w-3.5' />
+                <X className='h-4 w-4' />
 
                 {teaGradeData.form.footer.cancelButton.label}
               </button>
@@ -681,9 +681,9 @@ const TeaGrade = () => {
               <button
                 type='submit'
                 disabled={isSubmitting || Boolean(waiting)}
-                className='flex items-center justify-center gap-2 rounded-md bg-emerald-700 px-6 py-2.5 text-xs font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60'
+                className='flex items-center justify-center gap-2 rounded-md bg-emerald-700 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60'
               >
-                <Save className='h-3.5 w-3.5' />
+                <Save className='h-4 w-4' />
 
                 {isSubmitting ? "Saving..." : selected ? teaGradeData.form.footer.submitButton.label : "Save Grade"}
               </button>
@@ -710,12 +710,12 @@ const TeaGrade = () => {
                 return (
                   <div key={item.id} className='flex items-center justify-between border-b border-slate-100 pb-2 last:border-0'>
                     <div className='flex min-w-0 items-center gap-2'>
-                      {Icon && <Icon className='h-4 w-4 shrink-0 text-emerald-600' />}
+                      {Icon && <Icon className='h-5 w-5 shrink-0 text-emerald-600' />}
 
-                      <span className='truncate text-[12px] font-medium text-slate-500'>{item.label}</span>
+                      <span className='truncate text-sm font-medium text-slate-500'>{item.label}</span>
                     </div>
 
-                    <span className='ml-3 shrink-0 text-[12px] font-semibold text-slate-700'>{item.value}</span>
+                    <span className='ml-3 shrink-0 text-sm font-semibold text-slate-700'>{item.value}</span>
                   </div>
                 );
               })}
@@ -723,10 +723,10 @@ const TeaGrade = () => {
 
             {/* RIGHT - TEA TYPE DISTRIBUTION */}
             <div className='rounded-lg bg-slate-50 p-3'>
-              <h3 className='mb-3 text-[12px] font-semibold text-slate-700'>Tea Type Distribution</h3>
+              <h3 className='mb-3 text-sm font-semibold text-slate-700'>Tea Type Distribution</h3>
 
               {distribution.length === 0 ? (
-                <p className='py-8 text-center text-[12px] text-slate-400'>No grades yet</p>
+                <p className='py-8 text-center text-sm text-slate-400'>No grades yet</p>
               ) : (
                 <>
                   <div className='relative h-[150px] w-full'>
@@ -744,7 +744,7 @@ const TeaGrade = () => {
 
                     <div className='pointer-events-none absolute inset-0 flex items-center justify-center'>
                       <div className='flex flex-col items-center justify-center'>
-                        <span className='text-[12px] font-medium text-slate-500'>Total</span>
+                        <span className='text-sm font-medium text-slate-500'>Total</span>
 
                         <span className='text-lg font-bold text-slate-800'>{stats?.totalGrades ?? 0}</span>
                       </div>
@@ -760,10 +760,10 @@ const TeaGrade = () => {
                           <div className='flex min-w-0 items-center gap-2'>
                             <span className='h-2 w-2 shrink-0 rounded-full' style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }} />
 
-                            <span className='truncate text-[10px] text-slate-600'>{item.name}</span>
+                            <span className='truncate text-xs text-slate-600'>{item.name}</span>
                           </div>
 
-                          <span className='ml-2 shrink-0 text-[12px] font-medium text-slate-700'>
+                          <span className='ml-2 shrink-0 text-sm font-medium text-slate-700'>
                             {item.value} ({percentage}%)
                           </span>
                         </div>

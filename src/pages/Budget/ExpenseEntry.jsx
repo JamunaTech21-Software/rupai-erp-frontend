@@ -48,7 +48,12 @@ const today = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
-const EMPTY = { expenseDate: "", estate: "", department: "", costCenter: "ALL_DIVISIONS", head: "", subHead: "", type: "ACTUAL", referenceNo: "", amount: "", description: "" };
+// RP1-297 category narrows the head list only (the server takes the category from the head).
+const CATEGORIES = [
+  { value: "OPEX", label: "OPEX (Operational)" },
+  { value: "CAPEX", label: "CAPEX (Capital)" },
+];
+const EMPTY = { expenseDate: "", estate: "", department: "", costCenter: "ALL_DIVISIONS", category: "", head: "", subHead: "", type: "ACTUAL", referenceNo: "", amount: "", description: "" };
 
 const useDebounced = (value, delay = 300) => {
   const [debounced, setDebounced] = useState(value);
@@ -117,6 +122,7 @@ const ExpenseEntry = () => {
   // RP1-292 the estate's own years; the year follows the estate.
   const years = useFinancialYears(estate, { year: financialYear, setYear: setFinancialYear, mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
+  // List filter: the common head list.
   const heads = useApi(() => api.get("/options/budget-heads"), []);
 
   const params = { search: searchText, estate, financialYear, department, head, type, month };
@@ -199,15 +205,47 @@ const ExpenseEntry = () => {
   const [loadingRecord, setLoadingRecord] = useState(false);
   const fileInput = useRef(null);
 
-  const subHeads = useApi(() => (formOpen && form.head ? api.get("/options/budget-sub-heads", { head: form.head }) : Promise.resolve([])), [formOpen, form.head]);
   const costCenters = useApi(() => (formOpen && form.estate ? api.get("/options/budget-cost-centers", { estate: form.estate }) : Promise.resolve([])), [formOpen, form.estate]);
   // RP1-289 the financial year holding the Expense Date (Master Data → Financial Year), with a message when the
   // date is in no year or in a Closed one.
   // RP1-292 the estate's own year: it needs the estate as well.
   const dateYear = useApi(
-    () => (formOpen && form.estate && /^d{4}-d{2}-d{2}$/.test(form.expenseDate) ? api.get("/financial-years/of-date", { estate: form.estate, date: form.expenseDate }) : Promise.resolve(null)),
+    () => (formOpen && form.estate && /^\d{4}-\d{2}-\d{2}$/.test(form.expenseDate) ? api.get("/financial-years/of-date", { estate: form.estate, date: form.expenseDate }) : Promise.resolve(null)),
     [formOpen, form.estate, form.expenseDate],
   );
+  // RP1-297 / RP1-300 Budget Head: the common heads for the department and category; the estate + the date's year
+  // put the ones its approved budget planned first.
+  const formYear = dateYear.data?.financialYear?.code ?? "";
+  const headsKey = formOpen && form.estate && formYear && form.department && form.category ? [form.estate, formYear, form.department, form.category].join("|") : "";
+  const formHeads = useApi(
+    () =>
+      headsKey
+        ? api.get("/options/budget-heads", { estate: form.estate, financialYear: formYear, department: form.department, category: form.category }).then((list) => ({ key: headsKey, list }))
+        : Promise.resolve({ key: "", list: [] }),
+    [headsKey],
+  );
+  const headChoices = formHeads.data?.key === headsKey ? formHeads.data.list : [];
+  const headsReady = Boolean(headsKey) && !formHeads.loading && formHeads.data?.key === headsKey;
+  const subHeads = useApi(
+    () => (formOpen && form.head ? api.get("/options/budget-sub-heads", { head: form.head }) : Promise.resolve([])),
+    [formOpen, form.head],
+  );
+  // A head that does not fit the Estate / Date / Department / Category any more is cleared.
+  useEffect(() => {
+    if (!headsReady || !form.head) return;
+    if (!headChoices.some((item) => item.value === form.head)) setForm((current) => ({ ...current, head: "", subHead: "" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [headsReady, formHeads.data]);
+  // Editing: the category starts on the saved head's.
+  const editHeads = useApi(
+    () => (formOpen && editing && !form.category ? api.get("/options/budget-heads") : Promise.resolve(null)),
+    [formOpen, editing?.id, form.category],
+  );
+  useEffect(() => {
+    const category = editHeads.data?.find((item) => item.value === form.head)?.category;
+    if (category && !form.category) setForm((current) => ({ ...current, category }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editHeads.data]);
   const nextCode = useApi(() => (formOpen && !editing && form.expenseDate ? api.get("/budget-expenses/next-code", { date: form.expenseDate }) : Promise.resolve(null)), [formOpen, editing, form.expenseDate]);
 
   // Budget Check: asked again (debounced) whenever estate, date, department, head, amount or type change.
@@ -221,13 +259,13 @@ const ExpenseEntry = () => {
   const checkData = checkInput ? check.data : null;
 
   const set = (key, value) => {
-    setForm((current) => ({ ...current, [key]: value, ...(key === "head" ? { subHead: "" } : {}), ...(key === "estate" ? { costCenter: "ALL_DIVISIONS" } : {}) }));
+    setForm((current) => ({ ...current, [key]: value, ...(key === "head" ? { subHead: "" } : {}), ...(key === "estate" ? { costCenter: "ALL_DIVISIONS" } : {}), ...(key === "category" || key === "department" || key === "estate" ? { head: "", subHead: "" } : {}) }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ ...EMPTY, expenseDate: today(), estate: estate || estates.data?.[0]?.value || "", department, head });
+    setForm({ ...EMPTY, expenseDate: today(), estate: estate || estates.data?.[0]?.value || "", department });
     setErrors({});
     setAttachments([]);
     setNewFiles([]);
@@ -243,6 +281,7 @@ const ExpenseEntry = () => {
         expenseDate: record.expenseDate ?? "",
         estate: record.estate ?? "",
         department: record.department ?? "",
+        category: "", // filled from the saved head once the heads are in
         costCenter: record.costCenter ?? "ALL_DIVISIONS",
         head: record.head ?? "",
         subHead: record.subHead ?? "",
@@ -296,6 +335,11 @@ const ExpenseEntry = () => {
   const save = async (event) => {
     event.preventDefault();
     if (saving) return;
+    // RP1-297 the category only narrows the head list; it is still asked for.
+    if (!form.category) {
+      setErrors((current) => ({ ...current, category: "Category is required" }));
+      return toast.error("Please correct the highlighted fields.");
+    }
     setSaving(true);
     try {
       const uploaded = [];
@@ -366,7 +410,7 @@ const ExpenseEntry = () => {
   const stats = summary.data ?? {};
   const level = expenseEntryData.level[checkData?.level] ?? expenseEntryData.level.NO_BUDGET;
   const blocked = Boolean(checkData && !checkData.allowed);
-  const selectedHead = heads.data?.find((item) => item.value === form.head);
+  const needs = !form.estate ? "Select an estate first" : !formYear ? "Needs a financial year for the date" : !form.department ? "Select a department first" : !form.category ? "Select a category first" : "";
 
   return (
     <div className='w-full space-y-4'>
@@ -583,6 +627,13 @@ const ExpenseEntry = () => {
                   <Field label='Expense Code'>
                     <input type='text' readOnly value={editing?.code ?? nextCode.data?.code ?? ""} placeholder='Auto' title='Given automatically when saved' className={`${box()} bg-slate-100! text-slate-500`} />
                   </Field>
+                  {/* RP1-297 order: each field loads from the ones before it. */}
+                  <Field label='Estate' required error={errors.estate}>
+                    <Select value={form.estate} onChange={(event) => set("estate", event.target.value)} className={box(errors.estate)}>
+                      <option value=''>Select Estate</option>
+                      {optionList(estates.data)}
+                    </Select>
+                  </Field>
                   <Field label='Expense Date' required error={errors.expenseDate}>
                     <input type='date' value={form.expenseDate} max={today()} onChange={(event) => set("expenseDate", event.target.value)} className={box(errors.expenseDate)} />
                   </Field>
@@ -597,12 +648,6 @@ const ExpenseEntry = () => {
                     />
                     {dateYear.data?.message && <p className='mt-1 rounded bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700'>{dateYear.data.message}</p>}
                   </Field>
-                  <Field label='Estate' required error={errors.estate}>
-                    <Select value={form.estate} onChange={(event) => set("estate", event.target.value)} className={box(errors.estate)}>
-                      <option value=''>Select Estate</option>
-                      {optionList(estates.data)}
-                    </Select>
-                  </Field>
                   <Field label='Department' required error={errors.department}>
                     <Select value={form.department} onChange={(event) => set("department", event.target.value)} className={box(errors.department)}>
                       <option value=''>Select Department</option>
@@ -615,15 +660,20 @@ const ExpenseEntry = () => {
                       {!costCenters.data?.some((item) => item.value === form.costCenter) && <option value={form.costCenter}>{editing?.costCenterLabel ?? "All Divisions"}</option>}
                     </Select>
                   </Field>
-                  <Field label='Expense Type' required error={errors.type}>
-                    <Select value={form.type} onChange={(event) => set("type", event.target.value)} disabled={Boolean(editing?.paidDate)} className={box(errors.type)}>
-                      {optionList(options.data?.types)}
+                  <Field label='Category' required error={errors.category}>
+                    <Select value={form.category} onChange={(event) => set("category", event.target.value)} className={box(errors.category)}>
+                      <option value=''>Select Category</option>
+                      {optionList(CATEGORIES)}
                     </Select>
                   </Field>
                   <Field label='Budget Head' required error={errors.head}>
-                    <Select value={form.head} onChange={(event) => set("head", event.target.value)} className={box(errors.head)}>
-                      <option value=''>Select Budget Head</option>
-                      {optionList(heads.data)}
+                    <Select value={form.head} onChange={(event) => set("head", event.target.value)} disabled={Boolean(needs)} title={needs || undefined} className={box(errors.head)}>
+                      <option value=''>{needs || (formHeads.loading ? "Loading..." : headChoices.length ? "Select Budget Head" : "No budget heads")}</option>
+                      {headChoices.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          {item.planned ? `${item.label} (planned)` : item.label}
+                        </option>
+                      ))}
                     </Select>
                   </Field>
                   <Field label='Sub Head' optional error={errors.subHead}>
@@ -632,8 +682,10 @@ const ExpenseEntry = () => {
                       {optionList(subHeads.data)}
                     </Select>
                   </Field>
-                  <Field label='Category'>
-                    <input type='text' readOnly value={selectedHead?.categoryLabel ?? ""} placeholder='From the budget head' className={`${box()} bg-slate-100! text-slate-500`} />
+                  <Field label='Expense Type' required error={errors.type}>
+                    <Select value={form.type} onChange={(event) => set("type", event.target.value)} disabled={Boolean(editing?.paidDate)} className={box(errors.type)}>
+                      {optionList(options.data?.types)}
+                    </Select>
                   </Field>
                   <Field label={form.type === "COMMITMENT" ? "PO / PR No." : "Reference No. (Invoice / Voucher)"} optional error={errors.referenceNo}>
                     <input type='text' value={form.referenceNo} maxLength={60} onChange={(event) => set("referenceNo", event.target.value)} placeholder='e.g. INV-2026-118' className={box(errors.referenceNo)} />
