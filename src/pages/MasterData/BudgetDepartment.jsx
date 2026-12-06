@@ -12,13 +12,14 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import ViewModal, { ViewSection, ViewStats } from "../../components/common/ViewModal";
 import { waitingTitle } from "../../lib/waitingTitle";
-import { saveListOrder, useRowDrag } from "../../lib/useRowDrag";
+import { saveListOrder, usePendingOrder, useRowDrag } from "../../lib/useRowDrag";
 
 // RP1-306 Master Data → Department (no design: the theme of the Budget Head page). The budget departments used by
 // budget heads, budgets, expenses, revisions, transfers and the reports (not the HR departments of Employees).
 // A used department keeps its code and cannot be deleted (make it Inactive). The order is set by dragging the rows.
 const PATH = "/budget-departments";
 const PER_PAGE = 10;
+const ALL_ROWS = 100; // the most the server sends in one page
 const EMPTY_FORM = { code: "", name: "", status: "ACTIVE", description: "" };
 const COLUMNS = ["SL", "Code", "Department Name", "Budget Heads", "Budget Records", "Status", "Action"];
 const CENTERED = ["Budget Heads", "Budget Records", "Status", "Action"];
@@ -211,23 +212,28 @@ const BudgetDepartment = () => {
   const params = { search: searchText, status };
   const deps = [searchText, status];
   const summary = useApi(() => api.get(`${PATH}/summary`, params), deps);
-  const list = useApi(() => api.get(PATH, { ...params, page, perPage: PER_PAGE }), [...deps, page]);
+  // No search and no filter: the whole list on one page (up to 100), so a row can be dragged anywhere.
+  const plainList = !search.trim() && !searchText && !status;
+  const perPage = plainList ? ALL_ROWS : PER_PAGE;
+  const atPage = plainList ? 1 : page;
+  const list = useApi(() => api.get(PATH, { ...params, page: atPage, perPage }), [...deps, atPage, perPage]);
   const rows = list.data?.data ?? [];
   const total = list.data?.meta?.total ?? 0;
   const totalPages = Math.max(list.data?.meta?.totalPages ?? 1, 1);
-  const from = rows.length > 0 ? (page - 1) * PER_PAGE + 1 : 0;
-  const to = (page - 1) * PER_PAGE + rows.length;
+  const from = rows.length > 0 ? (atPage - 1) * perPage + 1 : 0;
+  const to = (atPage - 1) * perPage + rows.length;
   const opts = options.data ?? {};
 
   // Drag and drop order: only on the whole list in its saved order (no search, no filter).
-  const plainList = !search.trim() && !searchText && !status;
+  const order = usePendingOrder("budgetDepartment", "Department", [list.data]);
   const drag = useRowDrag(rows, {
-    enabled: plainList && rows.length > 1 && !list.loading,
+    enabled: plainList && rows.length > 1 && !list.loading && !order.pending,
     onDrop: async (ids) => {
       try {
-        const result = await saveListOrder(api, PATH, ids, (page - 1) * PER_PAGE);
+        const result = await saveListOrder(api, PATH, ids, (atPage - 1) * perPage);
         notifySaved(result, "Department order saved.");
         list.reload();
+        order.reload();
       } catch (error) {
         toast.error(error.message);
         list.reload();
@@ -235,7 +241,7 @@ const BudgetDepartment = () => {
       }
     },
   });
-  const dragHint = plainList ? "Drag to change the order" : "Clear the search and filter to change the order";
+  const dragHint = order.pending ? `Waiting for approval (${order.pending.requestNo})` : plainList ? "Drag to change the order" : "Clear the search and filter to change the order";
 
   // The cards follow the list: a change approved elsewhere shows in both.
   useEffect(() => {
@@ -245,8 +251,8 @@ const BudgetDepartment = () => {
 
   // A page that no longer exists (after a delete or a filter) steps back.
   useEffect(() => {
-    if (!list.loading && list.data && rows.length === 0 && page > 1) setPage(page - 1);
-  }, [list.loading, list.data, rows.length, page]);
+    if (!list.loading && list.data && rows.length === 0 && atPage > 1) setPage(atPage - 1);
+  }, [list.loading, list.data, rows.length, atPage]);
 
   const filter = (setter) => (event) => {
     setter(event.target.value);
@@ -378,9 +384,13 @@ const BudgetDepartment = () => {
           </div>
         </div>
 
-        <p className='mt-3 flex items-center gap-1.5 text-xs text-slate-500'>
+        <p className={`mt-3 flex items-center gap-1.5 text-xs ${order.pending ? "rounded-md bg-amber-50 px-3 py-2 font-semibold text-amber-700" : "text-slate-500"}`}>
           <GripVertical className='h-3.5 w-3.5' />
-          {plainList ? "Drag a row by its handle to change the order of the departments (within a page)." : "Clear the search and filter to change the order."}
+          {order.pending
+            ? `A new order is waiting for approval (${order.pending.requestNo}). Dragging is off until it is approved or rejected in Approvals.`
+            : plainList
+              ? "Drag a row by its handle to move it anywhere in the list."
+              : "Clear the search and filter to change the order."}
         </p>
 
         <div className='mt-2 overflow-x-auto'>
@@ -410,7 +420,7 @@ const BudgetDepartment = () => {
                 drag.rows.map((row, index) => {
                   const pending = Boolean(row.pendingRequest);
                   return (
-                    <tr key={row.id} {...drag.rowProps(row)} className={drag.dragId === row.id ? "relative z-10 bg-emerald-50 shadow-md" : "hover:bg-slate-50/60"}>
+                    <tr key={row.id} {...drag.rowProps(row)} className={drag.rowClass(row, "hover:bg-slate-50/60")}>
                       <td className='whitespace-nowrap px-3 py-3 text-left!'>
                         <div className='flex items-center gap-1.5'>
                           <button
@@ -422,7 +432,7 @@ const BudgetDepartment = () => {
                           >
                             <GripVertical className='h-4 w-4' />
                           </button>
-                          {(page - 1) * PER_PAGE + index + 1}
+                          {(atPage - 1) * perPage + index + 1}
                         </div>
                       </td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! font-semibold text-slate-700'>{row.code}</td>
@@ -468,17 +478,17 @@ const BudgetDepartment = () => {
           </p>
 
           <div className='flex items-center gap-1'>
-            <button type='button' aria-label='First page' disabled={page <= 1} onClick={() => setPage(1)} className={pageButton}>
+            <button type='button' aria-label='First page' disabled={atPage <= 1} onClick={() => setPage(1)} className={pageButton}>
               <ChevronsLeft className='h-4 w-4' />
             </button>
-            <button type='button' aria-label='Previous page' disabled={page <= 1} onClick={() => setPage((current) => current - 1)} className={pageButton}>
+            <button type='button' aria-label='Previous page' disabled={atPage <= 1} onClick={() => setPage((current) => current - 1)} className={pageButton}>
               <ChevronLeft className='h-4 w-4' />
             </button>
-            <span className='flex h-9 min-w-9 items-center justify-center rounded-md bg-emerald-800 px-3 text-sm font-semibold text-white'>{page}</span>
-            <button type='button' aria-label='Next page' disabled={page >= totalPages} onClick={() => setPage((current) => current + 1)} className={pageButton}>
+            <span className='flex h-9 min-w-9 items-center justify-center rounded-md bg-emerald-800 px-3 text-sm font-semibold text-white'>{atPage}</span>
+            <button type='button' aria-label='Next page' disabled={atPage >= totalPages} onClick={() => setPage((current) => current + 1)} className={pageButton}>
               <ChevronRight className='h-4 w-4' />
             </button>
-            <button type='button' aria-label='Last page' disabled={page >= totalPages} onClick={() => setPage(totalPages)} className={pageButton}>
+            <button type='button' aria-label='Last page' disabled={atPage >= totalPages} onClick={() => setPage(totalPages)} className={pageButton}>
               <ChevronsRight className='h-4 w-4' />
             </button>
           </div>

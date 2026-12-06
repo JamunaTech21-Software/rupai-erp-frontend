@@ -22,11 +22,12 @@ const DOT = {
 };
 const STATE_TEXT = { done: "text-emerald-700", current: "text-blue-700", rejected: "text-red-600", pending: "text-slate-500" };
 
-const Step = ({ dot, label, title, lines, last }) => (
-  <li className='relative flex gap-3 pb-4 last:pb-0'>
-    {!last && <span className='absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-slate-200' />}
+// `row`: from tablet width the steps sit side by side (a flex row joined by a line); on a phone they stay a column.
+const Step = ({ dot, label, title, lines, last, row }) => (
+  <li className={`relative flex gap-3 pb-4 last:pb-0 ${row ? "md:min-w-0 md:flex-1 md:flex-col md:items-center md:pb-0 md:text-center" : ""}`}>
+    {!last && <span className={`absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-px bg-slate-200 ${row ? "md:left-[calc(50%+1.25rem)] md:top-[13px] md:h-px md:w-[calc(100%-2.5rem)]" : ""}`} />}
     <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold ${DOT[dot]}`}>{label}</span>
-    <div className='min-w-0 pt-0.5'>
+    <div className={`min-w-0 pt-0.5 ${row ? "md:px-2" : ""}`}>
       <p className='text-sm font-semibold text-slate-900'>{title}</p>
       {lines.filter(Boolean).map((line, index) => (
         <p key={index} className={`text-xs ${typeof line === "object" ? line.className : "text-slate-500"}`}>
@@ -37,7 +38,7 @@ const Step = ({ dot, label, title, lines, last }) => (
   </li>
 );
 
-export default function ApprovalWorkflowCard({ docType, id, reloadKey = 0, className = "" }) {
+export default function ApprovalWorkflowCard({ docType, id, reloadKey = 0, className = "", row = false }) {
   const live = useApi(() => (id ? api.get(`/budget-workflow/${docType}/${id}`) : Promise.resolve(null)), [docType, id, reloadKey]);
   const settings = useApi(() => (id ? Promise.resolve(null) : api.get("/budget-settings")), [id]);
 
@@ -65,8 +66,9 @@ export default function ApprovalWorkflowCard({ docType, id, reloadKey = 0, class
         ) : loading ? (
           <p className='text-sm text-slate-500'>Loading...</p>
         ) : (
-          <ol>
+          <ol className={row ? "md:flex md:items-start" : ""}>
             <Step
+              row={row}
               dot={view && view.status !== "DRAFT" ? "done" : "current"}
               label={view && view.status !== "DRAFT" ? <Check className='h-4 w-4' /> : "1"}
               title='Budget Preparation'
@@ -75,6 +77,7 @@ export default function ApprovalWorkflowCard({ docType, id, reloadKey = 0, class
             />
             {steps.map((step, index) => (
               <Step
+                row={row}
                 key={step.key}
                 dot={step.state}
                 label={step.state === "done" ? <Check className='h-4 w-4' /> : step.state === "rejected" ? <X className='h-4 w-4' /> : index + 2}
