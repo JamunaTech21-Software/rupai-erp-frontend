@@ -39,7 +39,7 @@ const today = () => new Date().toLocaleDateString("en-CA");
 const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${error ? "border-red-500" : "border-slate-300"}`;
 const readOnlyBox = "flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600";
-const EMPTY = { budgetName: "", financialYear: "", estate: "", budgetType: "ANNUAL", category: "BOTH", preparationDate: today(), remarks: "" };
+const EMPTY = { budgetName: "", financialYear: "", estate: "", category: "BOTH", preparationDate: today(), remarks: "" };
 // Add Budget Head starts empty: every dropdown on its "Select …" choice.
 const EMPTY_LINE = { head: "", department: "", costCenter: "", annualAmount: "", allocationMethod: "" };
 
@@ -135,7 +135,6 @@ const AnnualBudgetPlanning = () => {
       budgetName: record.budgetName ?? "",
       financialYear: record.financialYear ?? "",
       estate: record.estate ?? "",
-      budgetType: record.budgetType ?? "ANNUAL",
       category: record.category ?? "BOTH",
       preparationDate: String(record.preparationDate ?? "").slice(0, 10),
       remarks: record.remarks ?? "",

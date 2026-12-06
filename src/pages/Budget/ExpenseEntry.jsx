@@ -31,6 +31,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
 import { api, isNoChanges, notifySaved } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useBudgetDepartments } from "../../lib/useBudgetDepartments";
 import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaShort } from "../../lib/money";
 import expenseEntryData from "../../data/Budget/expenseEntryData";
@@ -198,6 +199,7 @@ const ExpenseEntry = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null); // the saved expense being edited
   const [form, setForm] = useState(EMPTY);
+  const formDepartments = useBudgetDepartments(form.department, options.data?.departments);
   const [errors, setErrors] = useState({});
   const [attachments, setAttachments] = useState([]);
   const [newFiles, setNewFiles] = useState([]);
@@ -651,7 +653,7 @@ const ExpenseEntry = () => {
                   <Field label='Department' required error={errors.department}>
                     <Select value={form.department} onChange={(event) => set("department", event.target.value)} className={box(errors.department)}>
                       <option value=''>Select Department</option>
-                      {optionList(options.data?.departments)}
+                      {optionList(formDepartments)}
                     </Select>
                   </Field>
                   <Field label='Division / Cost Center' error={errors.costCenter}>
@@ -670,8 +672,8 @@ const ExpenseEntry = () => {
                     <Select value={form.head} onChange={(event) => set("head", event.target.value)} disabled={Boolean(needs)} title={needs || undefined} className={box(errors.head)}>
                       <option value=''>{needs || (formHeads.loading ? "Loading..." : headChoices.length ? "Select Budget Head" : "No budget heads")}</option>
                       {headChoices.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          {item.planned ? `${item.label} (planned)` : item.label}
+                        <option key={item.value} value={item.value} data-badge={item.planned ? "Planned" : undefined}>
+                          {item.label}
                         </option>
                       ))}
                     </Select>

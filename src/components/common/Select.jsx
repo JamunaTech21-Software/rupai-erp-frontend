@@ -16,6 +16,8 @@ function readOptions(select) {
     value: option.value,
     text: option.text,
     disabled: option.disabled,
+    // <option data-badge="Planned">: a red highlighted pill next to the text (e.g. planned budget heads).
+    badge: option.dataset.badge || "",
   }));
 }
 
@@ -65,13 +67,14 @@ const Select = forwardRef(function Select({ className = "", children, disabled, 
     if (!element) return;
     const chosen = element.selectedIndex >= 0 ? element.options[element.selectedIndex] : null;
     const next = {
-      signature: Array.from(element.options).map((o) => `${o.value}${o.text}${o.disabled}`).join(""),
+      signature: Array.from(element.options).map((o) => `${o.value}${o.text}${o.disabled}${o.dataset.badge ?? ""}`).join(""),
       label: chosen ? chosen.text : "",
+      badge: chosen?.dataset.badge || "",
       placeholder: !chosen || chosen.value === "",
     };
-    setSnap((current) => (current.signature === next.signature && current.label === next.label && current.placeholder === next.placeholder ? current : next));
+    setSnap((current) => (current.signature === next.signature && current.label === next.label && current.badge === next.badge && current.placeholder === next.placeholder ? current : next));
   });
-  const { label, placeholder: isPlaceholder, signature } = snap;
+  const { label, badge, placeholder: isPlaceholder, signature } = snap;
 
   const options = useMemo(() => readOptions(selectRef.current), [signature]); // eslint-disable-line react-hooks/exhaustive-deps
   const needle = query.trim().toLowerCase();
@@ -205,7 +208,10 @@ const Select = forwardRef(function Select({ className = "", children, disabled, 
         className={`absolute inset-0 flex w-full items-center text-left ${innerClass} ${isPlaceholder ? "text-gray-500" : ""}`}
         style={gap}
       >
-        <span className='block min-w-0 flex-1 truncate'>{label}</span>
+        <span className='block min-w-0 flex-1 truncate'>
+          {label}
+          {badge && <span className='ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-600'>{badge}</span>}
+        </span>
         <ChevronDown size={16} className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -247,10 +253,13 @@ const Select = forwardRef(function Select({ className = "", children, disabled, 
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => choose(option)}
                     className={`flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 ${
-                      option.disabled ? "cursor-not-allowed text-gray-300" : index === active ? "bg-green-50 text-green-800" : "text-gray-700"
+                      option.disabled ? "cursor-not-allowed text-gray-300" : index === active ? "bg-green-50 text-green-800" : option.badge ? "bg-red-50 text-gray-700" : "text-gray-700"
                     } ${isSelected ? "font-semibold" : ""} ${option.value === "" ? "text-gray-500" : ""}`}
                   >
-                    <span className='truncate'>{option.text}</span>
+                    <span className='flex min-w-0 items-center gap-2'>
+                      <span className='truncate'>{option.text}</span>
+                      {option.badge && <span className='shrink-0 rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-600'>{option.badge}</span>}
+                    </span>
                     {isSelected && <Check size={14} className='shrink-0 text-green-700' />}
                   </li>
                 );
