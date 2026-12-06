@@ -30,6 +30,7 @@ import ErrorState from "../../components/common/ErrorState";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useBudgetDepartments } from "../../lib/useBudgetDepartments";
 import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import budgetRevisionData from "../../data/Budget/budgetRevisionData";
@@ -113,6 +114,7 @@ const BudgetRevision = () => {
 
   // ---- lists ------------------------------------------------------------------------------------------------------
   const options = useApi(() => api.get("/budget-revisions/filter-options"), []);
+  const formDepartments = useBudgetDepartments(form.department, options.data?.departments);
   // RP1-292 the estate's own years; the year follows the estate.
   const years = useFinancialYears(form.estate, { year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value, budget: "" })), mode: "filter", enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
@@ -487,7 +489,7 @@ const BudgetRevision = () => {
             <Field label='Department' required error={errors.department}>
               <Select value={form.department} onChange={(event) => set("department", event.target.value)} disabled={disabled} className={boxClass(errors.department)}>
                 <option value=''>Select Department</option>
-                {optionList(options.data?.departments)}
+                {optionList(formDepartments)}
               </Select>
             </Field>
             <Field label='Budget Category' required error={errors.category}>

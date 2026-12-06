@@ -78,7 +78,7 @@ const AddDepartmentBudget = () => {
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
   // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })) });
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter" });
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line.head]);
   // The Approved annual budget of the estate and year (one per estate and year) holds this department budget.
@@ -117,13 +117,7 @@ const AddDepartmentBudget = () => {
   });
   const heads = { data: planned.heads };
 
-  // A new form starts on the default year and the first estate.
-  useEffect(() => {
-    setForm((current) => ({
-      ...current,
-      estate: current.estate || estates.data?.[0]?.value || "",
-    }));
-  }, [estates.data]);
+  // A new form starts on "Select Estate" and "Select Financial Year": both are picked by the user.
 
   // The appropriation check follows the amount after typing stops.
   useEffect(() => {
@@ -217,7 +211,6 @@ const AddDepartmentBudget = () => {
     const body = {
       budgetName: form.budgetName.trim(),
       budget: annualBudget?.value ?? "",
-      budgetType: "ANNUAL",
       department: form.department,
       category: form.category,
       reference: form.reference.trim(),

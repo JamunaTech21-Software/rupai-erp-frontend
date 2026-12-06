@@ -30,6 +30,7 @@ import ErrorState from "../../components/common/ErrorState";
 import WorkflowSteps from "../../components/budget/WorkflowSteps";
 import { api, isNoChanges } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
+import { useBudgetDepartments } from "../../lib/useBudgetDepartments";
 import { useFinancialYears } from "../../lib/useFinancialYears";
 import { taka, takaDigits } from "../../lib/money";
 import budgetTransferData from "../../data/Budget/budgetTransferData";
@@ -122,8 +123,9 @@ const BudgetTransfer = () => {
 
   // ---- lists ------------------------------------------------------------------------------------------------------
   const options = useApi(() => api.get("/budget-transfers/filter-options"), []);
+  const formDepartments = useBudgetDepartments(form.department, options.data?.departments);
   // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter", enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   // RP1-300 the common head list (Master Data → Budget Head) and each head's sub heads.
   const heads = useApi(() => api.get("/options/budget-heads"), []);
@@ -140,14 +142,7 @@ const BudgetTransfer = () => {
   const fromPosition = useApi(() => (scope && pair.fromHead ? api.get("/budget-transfers/position", { ...scope, head: pair.fromHead }) : Promise.resolve(null)), [scopeKey, pair.fromHead]);
   const toPosition = useApi(() => (scope && pair.toHead ? api.get("/budget-transfers/position", { ...scope, head: pair.toHead }) : Promise.resolve(null)), [scopeKey, pair.toHead]);
 
-  // Defaults for a new transfer: the first estate and the default financial year.
-  useEffect(() => {
-    if (savedId) return;
-    setForm((current) => ({
-      ...current,
-      estate: current.estate || estates.data?.[0]?.value || "",
-    }));
-  }, [savedId, estates.data]);
+  // A new transfer starts on "Select Estate" and "Select Financial Year": both are picked by the user.
 
   // ---- a saved transfer -------------------------------------------------------------------------------------------
   const saved = useApi(() => (savedId ? api.get(`/budget-transfers/${savedId}`) : Promise.resolve(null)), [savedId]);
@@ -439,7 +434,7 @@ const BudgetTransfer = () => {
             <Field label='Department' required error={errors.department}>
               <Select value={form.department} onChange={(event) => set("department", event.target.value)} disabled={disabled} className={boxClass(errors.department)}>
                 <option value=''>Select Department</option>
-                {optionList(options.data?.departments)}
+                {optionList(formDepartments)}
               </Select>
             </Field>
             <Field label='Transfer Type' required error={errors.transferType}>

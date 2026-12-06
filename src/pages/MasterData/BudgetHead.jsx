@@ -8,6 +8,7 @@ import {
   ChevronsRight,
   Eye,
   FileSpreadsheet,
+  GripVertical,
   Layers,
   Pencil,
   Plus,
@@ -27,15 +28,16 @@ import EmptyRow from "../../components/common/EmptyRow";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import PendingBadge from "../../components/common/PendingBadge";
-import ViewModal, { Detail, ViewSection, ViewStats } from "../../components/common/ViewModal";
+import ViewModal, { ViewSection, ViewStats } from "../../components/common/ViewModal";
 import { waitingTitle } from "../../lib/waitingTitle";
+import { saveListOrder, useRowDrag } from "../../lib/useRowDrag";
 
 // RP1-296 / RP1-300 Master Data → Budget Head (no design: the theme of the Financial Year page). One common list of
 // heads for every estate and financial year (RP1-299), with their sub heads. A used head cannot be deleted (make it
-// Inactive) and its Code and Category lock.
+// Inactive) and its Code and Category lock. RP1-304: the order is set by dragging the rows, not typed.
 const PATH = "/budget-heads";
 const PER_PAGE = 10;
-const EMPTY_FORM = { code: "", name: "", category: "", departments: [], unit: "", sortOrder: "0", status: "ACTIVE", description: "", subHeads: [] };
+const EMPTY_FORM = { code: "", name: "", category: "", departments: [], unit: "", status: "ACTIVE", description: "", subHeads: [] };
 const EMPTY_SUB = { code: "", name: "", unit: "", status: "ACTIVE" };
 const COLUMNS = ["SL", "Code", "Head Name", "Category", "Departments", "Unit", "Sub Heads", "Status", "Action"];
 const CENTERED = ["Category", "Unit", "Sub Heads", "Status", "Action"];
@@ -88,6 +90,12 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
   const [saving, setSaving] = useState(false);
   const detail = useApi(() => (editing ? api.get(`${PATH}/${editing.id}`) : Promise.resolve(null)), [editing?.id]);
   const loaded = !editing || Boolean(detail.data);
+  // RP1-306: the Active departments of Master Data → Department; one the head already has stays shown even if Inactive now.
+  const activeDepartments = useApi(() => api.get("/options/budget-departments"), []);
+  const departmentChoices = [
+    ...(activeDepartments.data ?? []),
+    ...form.departments.filter((code) => !(activeDepartments.data ?? []).some((item) => item.value === code)).map((code) => ({ value: code, label: `${(options.departments ?? []).find((item) => item.value === code)?.label ?? code} (Inactive)` })),
+  ];
 
   // An edit starts from the saved head with its sub heads.
   useEffect(() => {
@@ -99,7 +107,6 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
       category: row.category ?? "",
       departments: row.departments ?? [],
       unit: row.unit ?? "",
-      sortOrder: String(row.sortOrder ?? 0),
       status: row.status ?? "ACTIVE",
       description: row.description ?? "",
       subHeads: (row.subHeads ?? []).map((sub) => ({ code: sub.code ?? "", name: sub.name ?? "", unit: sub.unit ?? "", status: sub.status ?? "ACTIVE" })),
@@ -125,7 +132,6 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
     if (!form.name.trim()) found.name = "Head Name is required";
     if (!form.category) found.category = "Category is required";
     if (form.departments.length === 0) found.departments = "Select at least one department.";
-    if (form.sortOrder === "" || Number(form.sortOrder) < 0 || !Number.isInteger(Number(form.sortOrder))) found.sortOrder = "Must be 0 or more.";
     const subProblem = form.subHeads.findIndex((sub) => !sub.code.trim() || !sub.name.trim() || !CODE.test(sub.code.trim()));
     if (subProblem >= 0) found.subHeads = `Sub head row ${subProblem + 1}: a Code (${CODE_MESSAGE.toLowerCase()}) and a Name are needed.`;
     setErrors(found);
@@ -142,7 +148,6 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
       category: form.category,
       departments: form.departments,
       unit: form.unit || null,
-      sortOrder: Number(form.sortOrder),
       status: form.status,
       description: description === "" ? null : description,
       subHeads: form.subHeads.map((sub) => ({ code: sub.code.trim(), name: sub.name.trim(), unit: sub.unit || null, status: sub.status })),
@@ -220,7 +225,8 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
                     Departments <span className='text-red-500'>*</span>
                   </label>
                   <div className={`grid grid-cols-1 gap-2 rounded-md border p-3 sm:grid-cols-2 lg:grid-cols-3 ${errors.departments ? "border-red-500" : "border-slate-300"}`}>
-                    {(options.departments ?? []).map((option) => (
+                    {activeDepartments.loading && !activeDepartments.data && <p className='text-sm text-slate-500'>Loading...</p>}
+                    {departmentChoices.map((option) => (
                       <label key={option.value} className='flex cursor-pointer items-center gap-2 text-sm text-slate-700'>
                         <input type='checkbox' checked={form.departments.includes(option.value)} onChange={() => toggleDepartment(option.value)} className='h-4 w-4 cursor-pointer accent-emerald-700' />
                         <span className='truncate'>{option.label}</span>
@@ -238,13 +244,6 @@ const HeadForm = ({ editing, options, onClose, onSaved }) => {
                   <FieldError message={errors.unit} />
                 </div>
                 <div>
-                  <label className={labelClass}>
-                    Sort Order <span className='text-red-500'>*</span>
-                  </label>
-                  <input type='number' min={0} step={1} value={form.sortOrder} onChange={(event) => set("sortOrder", event.target.value)} className={boxClass(errors.sortOrder)} />
-                  <FieldError message={errors.sortOrder} />
-                </div>
-                <div className='sm:col-span-2'>
                   <label className={labelClass}>
                     Status <span className='text-red-500'>*</span>
                   </label>
@@ -394,6 +393,24 @@ const BudgetHead = () => {
   const from = rows.length > 0 ? (page - 1) * PER_PAGE + 1 : 0;
   const to = (page - 1) * PER_PAGE + rows.length;
   const opts = options.data ?? {};
+
+  // RP1-304 drag and drop order: only on the whole list in its saved order (no search, no filter).
+  const plainList = !search.trim() && !searchText && !category && !department && !status;
+  const drag = useRowDrag(rows, {
+    enabled: plainList && rows.length > 1 && !list.loading,
+    onDrop: async (ids) => {
+      try {
+        const result = await saveListOrder(api, PATH, ids, (page - 1) * PER_PAGE);
+        notifySaved(result, "Budget head order saved.");
+        list.reload();
+      } catch (error) {
+        toast.error(error.message);
+        list.reload();
+        throw error;
+      }
+    },
+  });
+  const dragHint = plainList ? "Drag to change the order" : "Clear the search and filters to change the order";
 
   // The cards follow the list: a change approved elsewhere shows in both.
   useEffect(() => {
@@ -550,7 +567,12 @@ const BudgetHead = () => {
           </Select>
         </div>
 
-        <div className='mt-4 overflow-x-auto'>
+        <p className='mt-3 flex items-center gap-1.5 text-xs text-slate-500'>
+          <GripVertical className='h-3.5 w-3.5' />
+          {plainList ? "Drag a row by its handle to change the order of the budget heads (within a page)." : "Clear the search and filters to change the order."}
+        </p>
+
+        <div className='mt-2 overflow-x-auto'>
           <table className='w-full min-w-max text-left text-sm'>
             <thead>
               <tr className='bg-slate-50 text-slate-800'>
@@ -562,7 +584,7 @@ const BudgetHead = () => {
               </tr>
             </thead>
 
-            <tbody className='divide-y divide-slate-100'>
+            <tbody ref={drag.bodyRef} className={`divide-y divide-slate-100 ${drag.dragId ? "select-none" : ""}`}>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={COLUMNS.length} />
               ) : list.error ? (
@@ -574,12 +596,25 @@ const BudgetHead = () => {
               ) : rows.length === 0 ? (
                 <EmptyRow columns={COLUMNS.length} message='No budget heads found' />
               ) : (
-                rows.map((row, index) => {
+                drag.rows.map((row, index) => {
                   const pending = Boolean(row.pendingRequest);
                   const departments = row.departmentLabels ?? [];
                   return (
-                    <tr key={row.id} className='hover:bg-slate-50/60'>
-                      <td className='px-3 py-3 text-left!'>{(page - 1) * PER_PAGE + index + 1}</td>
+                    <tr key={row.id} {...drag.rowProps(row)} className={drag.dragId === row.id ? "relative z-10 bg-emerald-50 shadow-md" : "hover:bg-slate-50/60"}>
+                      <td className='whitespace-nowrap px-3 py-3 text-left!'>
+                        <div className='flex items-center gap-1.5'>
+                          <button
+                            type='button'
+                            title={dragHint}
+                            aria-label={dragHint}
+                            {...drag.handleProps(row)}
+                            className={`-ml-1 rounded p-1 text-slate-400 ${drag.dragId === row.id ? "cursor-grabbing text-emerald-700" : "cursor-grab hover:bg-slate-100 hover:text-slate-600"} disabled:cursor-not-allowed disabled:opacity-40`}
+                          >
+                            <GripVertical className='h-4 w-4' />
+                          </button>
+                          {(page - 1) * PER_PAGE + index + 1}
+                        </div>
+                      </td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! font-semibold text-slate-700'>{row.code}</td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! font-semibold text-slate-900'>{row.name}</td>
                       <td className='whitespace-nowrap px-3 py-3 text-center'>
@@ -738,7 +773,6 @@ const BudgetHead = () => {
             {viewRow.locked && <p className='mt-3 text-xs text-slate-500'>Used by budget records: the Code and Category are locked.</p>}
           </ViewSection>
 
-          <Detail label='Sort Order'>{viewRow.sortOrder ?? 0}</Detail>
 
           <p className='mt-5 text-xs text-gray-500'>
             Created by {viewRow.createdByName ?? "-"} on {dmyStamp(viewRow.createdAt)}

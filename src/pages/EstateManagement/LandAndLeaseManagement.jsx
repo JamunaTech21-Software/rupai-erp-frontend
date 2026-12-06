@@ -2138,7 +2138,7 @@ const LandAndLeaseManagement = () => {
                   </label>
 
                   <input
-                    {...registerPayment("banglaYear", { pattern: { value: /^d{4}$/, message: "Enter the Bangla year, e.g. 1433" } })}
+                    {...registerPayment("banglaYear", { pattern: { value: /^\d{4}$/, message: "Enter the Bangla year, e.g. 1433" } })}
                     type='text'
                     inputMode='numeric'
                     maxLength={4}

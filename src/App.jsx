@@ -57,6 +57,7 @@ const Association = lazyPage(() => import("./pages/MasterData/Association"));
 const RegulatoryAuthority = lazyPage(() => import("./pages/MasterData/RegulatoryAuthority"));
 const FinancialYear = lazyPage(() => import("./pages/MasterData/FinancialYear"));
 const BudgetHead = lazyPage(() => import("./pages/MasterData/BudgetHead"));
+const BudgetDepartment = lazyPage(() => import("./pages/MasterData/BudgetDepartment"));
 const DocumentCategory = lazyPage(() => import("./pages/Documents/DocumentCategory"));
 const DocumentType = lazyPage(() => import("./pages/Documents/DocumentType"));
 const ExpiryRenewal = lazyPage(() => import("./pages/Documents/ExpiryRenewal"));
@@ -654,6 +655,13 @@ const router = createBrowserRouter([
         element: <Page><BudgetHead /></Page>,
         handle: {
           title: "Budget Head",
+        },
+      },
+      {
+        path: "master-data-department",
+        element: <Page><BudgetDepartment /></Page>,
+        handle: {
+          title: "Department",
         },
       },
       // User Administration

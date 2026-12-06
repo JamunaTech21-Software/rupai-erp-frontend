@@ -65,4 +65,9 @@ export const masterDataTabs = [
     label: "14. Budget Head",
     path: "/master-data-budget-head",
   },
+  {
+    id: "budget-department",
+    label: "15. Department",
+    path: "/master-data-department",
+  },
 ];

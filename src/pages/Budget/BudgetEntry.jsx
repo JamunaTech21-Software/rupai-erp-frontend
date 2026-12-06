@@ -21,7 +21,7 @@ const boxClass = (error) =>
   `h-10 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${error ? "border-red-500" : "border-slate-300"}`;
 const readOnlyBox = "flex h-10 w-full items-center rounded-md border border-slate-200 bg-slate-100 px-3 text-sm text-slate-600";
 
-const EMPTY = { budgetName: "", financialYear: "", estate: "", budgetType: "ANNUAL", department: "", costCenter: "ALL_DIVISIONS", category: "OPEX", justification: "", remarks: "" };
+const EMPTY = { budgetName: "", financialYear: "", estate: "", department: "", costCenter: "ALL_DIVISIONS", category: "OPEX", justification: "", remarks: "" };
 const emptyLine = (method, seasonal) => ({ head: "", subHead: "", unit: "", annualAmount: "", allocationMethod: method, monthPercents: methodPercents(method, seasonal) });
 
 const FieldError = ({ message }) => (message ? <p className='mt-1 text-xs text-red-500'>{message}</p> : null);
@@ -79,7 +79,7 @@ const BudgetEntry = () => {
 
   const options = useApi(() => api.get("/department-budgets/filter-options"), []);
   // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), enabled: !savedId });
+  const years = useFinancialYears(form.estate, { requireEstate: true, year: form.financialYear, setYear: (value) => setForm((current) => ({ ...current, financialYear: value })), mode: "filter", enabled: !savedId });
   const estates = useApi(() => api.get("/options/estates"), []);
   const subHeads = useApi(() => (line?.head ? api.get("/options/budget-sub-heads", { head: line.head }) : Promise.resolve([])), [line?.head]);
   const allSubHeads = useApi(() => api.get("/options/budget-sub-heads"), []);
@@ -132,7 +132,6 @@ const BudgetEntry = () => {
       budgetName: record.budgetName ?? "",
       financialYear: record.financialYear ?? "",
       estate: record.estate ?? "",
-      budgetType: record.budgetType ?? "ANNUAL",
       department: record.department ?? "",
       costCenter: record.costCenter ?? "ALL_DIVISIONS",
       category: record.category ?? "OPEX",
@@ -300,7 +299,6 @@ const BudgetEntry = () => {
     const body = {
       budgetName: form.budgetName.trim(),
       budget: annualBudget?.value ?? "",
-      budgetType: form.budgetType,
       department: form.department,
       costCenter: form.costCenter,
       category: form.category,
@@ -388,7 +386,6 @@ const BudgetEntry = () => {
     ));
   // A saved entry keeps showing its value even when the annual budget no longer plans it.
   // The read-only fields fill in once the estate and year find the annual budget (a saved entry shows its own).
-  const showType = Boolean(record || annualBudget);
   const showCategory = Boolean(record || lines.length > 0 || annualBudget);
   const withCurrent = (items, value, all) => (!value || (items ?? []).some((item) => String(item.value) === String(value)) ? items : [...(items ?? []), ...(all ?? []).filter((item) => String(item.value) === String(value))]);
   const donut = shownPercents.map((value, index) => ({ name: budgetEntryData.monthShort[index], value: Number(value) || 0 }));
@@ -477,9 +474,6 @@ const BudgetEntry = () => {
               </Field>
               <Field label='Budget Name' required error={errors.budgetName}>
                 <div title={form.budgetName || undefined} className={`${readOnlyBox} truncate ${errors.budgetName ? "border-red-500" : ""}`}>{form.budgetName || "-"}</div>
-              </Field>
-              <Field label='Budget Type' required error={errors.budgetType}>
-                <div className={`${readOnlyBox} ${errors.budgetType ? "border-red-500" : ""}`}>{showType ? (labelOf(opts.budgetTypes, form.budgetType) ?? (form.budgetType || "-")) : "-"}</div>
               </Field>
               {/* Read-only: the planned category of the department (fixed once a line is added). */}
               <Field label='Budget Category' required error={errors.category}>

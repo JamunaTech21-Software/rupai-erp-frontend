@@ -268,6 +268,11 @@ export const navSections = [
             label: "Budget Head",
             path: "/master-data-budget-head",
           },
+          {
+            id: "budget-department",
+            label: "Department",
+            path: "/master-data-department",
+          },
         ],
       },
     ],
