@@ -125,7 +125,7 @@ const AddNewEmployee = () => {
           {/* LEFT MAIN CONTENT - 9 COLUMNS */}
           {/* ========================================= */}
 
-          <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-9 space-y-2'>
+          <div className='col-span-12 flex flex-col gap-2 min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-9'>
             {/* ================= ROW 1 ================= */}
 
             <div className='grid grid-cols-12 gap-2'>
@@ -133,7 +133,7 @@ const AddNewEmployee = () => {
               {/* 1. BASIC INFORMATION */}
               {/* ================================= */}
 
-              <div className='col-span-12 lg:col-span-6 flex flex-col border border-gray-200 rounded-xl p-2 bg-white'>
+              <div className='col-span-12 flex flex-col border border-gray-200 rounded-xl p-2 bg-white'>
                 <h3 className='font-semibold text-green-700 mb-3'>
                   1. Basic Information
                 </h3>
@@ -149,7 +149,7 @@ const AddNewEmployee = () => {
                       return (
                         <div
                           key={field.name}
-                          className='col-span-12 md:col-span-4 flex flex-col'
+                          className='col-span-12 md:col-span-4 xl:col-span-3 flex flex-col'
                         >
                           {/* LABEL */}
 
@@ -214,7 +214,7 @@ const AddNewEmployee = () => {
               {/* 2. EMPLOYMENT INFORMATION */}
               {/* ================================= */}
 
-              <div className='col-span-12 lg:col-span-6 flex flex-col border border-gray-200 rounded-xl bg-white p-2'>
+              <div className='col-span-12 flex flex-col border border-gray-200 rounded-xl bg-white p-2'>
                 {/* HEADER */}
                 <h3 className='font-semibold text-green-700 mb-3'>
                   2. Employment Information
@@ -230,7 +230,7 @@ const AddNewEmployee = () => {
                       return (
                         <div
                           key={field.name}
-                          className='col-span-12 md:col-span-4 flex flex-col'
+                          className='col-span-12 md:col-span-4 xl:col-span-3 flex flex-col'
                         >
                           {/* LABEL */}
                           <label className='block text-xs font-medium text-gray-700 mb-1'>
@@ -290,14 +290,14 @@ const AddNewEmployee = () => {
               </div>
             </div>
 
-            {/* ================= ROW 2 ================= */}
+            {/* ================= ROW 2 (grows: Salary & Payroll fills the height left) ================= */}
 
-            <div className='grid grid-cols-12 gap-2'>
+            <div className='grid flex-1 grid-cols-12 grid-rows-[auto_1fr] gap-2'>
               {/* ================================= */}
               {/* 3. CONTACT & ADDRESS INFORMATION */}
               {/* ================================= */}
 
-              <div className='col-span-12 lg:col-span-6 border border-gray-200 rounded-xl p-2.5 bg-white'>
+              <div className='col-span-12 border border-gray-200 rounded-xl p-2.5 bg-white'>
                 {/* ================= HEADER ================= */}
                 <div className='flex items-center gap-2 mb-2.5'>
                   <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
@@ -320,10 +320,7 @@ const AddNewEmployee = () => {
                       /* -----------------------------------------
                             FIELD WIDTH
                         ----------------------------------------- */
-                      const fieldClass =
-                        field.type === "textarea"
-                          ? "col-span-12 md:col-span-6"
-                          : "col-span-12 md:col-span-4";
+                      const fieldClass = "col-span-12 md:col-span-6 xl:col-span-3";
 
                       return (
                         <div key={field.name} className={fieldClass}>
@@ -402,7 +399,7 @@ const AddNewEmployee = () => {
                   4. SALARY & PAYROLL INFORMATION
               ===================================================== */}
 
-              <div className='col-span-12 lg:col-span-6 border border-gray-200 rounded-xl p-2.5 bg-white'>
+              <div className='col-span-12 border border-gray-200 rounded-xl p-2.5 bg-white'>
                 {/* ================= HEADER ================= */}
                 <div className='flex items-center gap-2 mb-2.5'>
                   <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
@@ -425,8 +422,8 @@ const AddNewEmployee = () => {
                         key={field.name}
                         className={
                           field.type === "textarea"
-                            ? "col-span-12"
-                            : "col-span-12 md:col-span-4"
+                            ? "col-span-12 xl:col-span-9" // Remarks: the rest of Account No.'s line on wide screens
+                            : "col-span-12 md:col-span-4 xl:col-span-3"
                         }
                       >
                         {/* ================= LABEL ================= */}
@@ -496,126 +493,18 @@ const AddNewEmployee = () => {
                 </div>
               </div>
             </div>
-
-            {/* ================= ROW 3 ================= */}
-
-            <div className='grid grid-cols-12 gap-2'>
-              {/* =====================================================
-                  5. DOCUMENTS INFORMATION
-              ===================================================== */}
-
-              <div className='col-span-12 lg:col-span-8 border border-gray-200 rounded-xl p-2.5 bg-white'>
-                {/* ================= HEADER ================= */}
-                <div className='flex items-center gap-2 mb-2'>
-                  <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
-                    <Files size={13} />
-                  </div>
-
-                  <h3 className='font-semibold text-green-700 text-[12px]'>
-                    5. Documents Information
-                  </h3>
-                </div>
-
-                {/* ================= SUB TITLE ================= */}
-                <p className='text-[9px] font-medium text-gray-700 mb-2'>
-                  Upload Documents (JPG / PNG / PDF)
-                </p>
-
-                {/* ================= DOCUMENT CARDS ================= */}
-                <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2'>
-                  {employeeManagementData.documentFields.map((field) => (
-                    <div
-                      key={field.name}
-                      className='border border-gray-200 rounded-md h-[76px] flex flex-col items-center justify-center bg-white hover:border-green-300 transition-colors'
-                    >
-                      {/* DOCUMENT LABEL */}
-                      <p className='text-[8px] font-medium text-gray-700 text-center leading-tight px-1 min-h-[22px] flex items-center justify-center'>
-                        {field.label}
-                      </p>
-
-                      {/* FILE INPUT */}
-                      <label className='flex flex-col items-center justify-center cursor-pointer mt-1'>
-                        <input
-                          type='file'
-                          accept={field.accept}
-                          {...register(field.name)}
-                          className='hidden'
-                        />
-
-                        {/* UPLOAD ICON */}
-                        <div className='flex items-center justify-center w-6 h-6 text-gray-500 hover:text-green-600 transition-colors'>
-                          <CloudUpload size={17} strokeWidth={1.8} />
-                        </div>
-
-                        {/* UPLOAD TEXT */}
-                        <span className='text-[8px] text-gray-600'>Upload</span>
-                      </label>
-                    </div>
-                  ))}
-                </div>
-
-                {/* ================= NOTE ================= */}
-                <p className='text-[8px] text-gray-500 mt-2'>
-                  Note: Maximum file size 2MB for each file.
-                </p>
-              </div>
-
-              {/* =====================================================
-                  6. SYSTEM INFORMATION
-              ===================================================== */}
-
-              <div className='col-span-12 lg:col-span-4 border border-gray-200 rounded-xl p-2.5 bg-white'>
-                {/* ================= HEADER ================= */}
-                <div className='flex items-center gap-2 mb-2.5'>
-                  <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
-                    <Settings2 size={13} />
-                  </div>
-
-                  <h3 className='font-semibold text-green-700 text-[12px]'>
-                    6. System Information
-                  </h3>
-                </div>
-
-                {/* ================= FORM FIELDS ================= */}
-                <div className='grid grid-cols-12 gap-x-2.5 gap-y-2'>
-                  {employeeManagementData.systemInformationFields.map(
-                    (field) => (
-                      <div
-                        key={field.name}
-                        className='col-span-12 md:col-span-6'
-                      >
-                        {/* ================= LABEL ================= */}
-                        <label className='block text-[10px] font-medium text-gray-700 mb-1'>
-                          {field.label}
-                        </label>
-
-                        {/* ================= INPUT ================= */}
-                        <input
-                          type={field.type}
-                          defaultValue={field.defaultValue}
-                          placeholder={field.placeholder}
-                          disabled={field.disabled}
-                          {...register(field.name)}
-                          className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-600 bg-gray-100 outline-none disabled:bg-gray-100 disabled:text-gray-500'
-                        />
-                      </div>
-                    ),
-                  )}
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* ========================================= */}
           {/* RIGHT SIDEBAR - 3 COLUMNS */}
           {/* ========================================= */}
 
-          <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-3 space-y-2 min-[1280px]:max-[1365px]:grid min-[1280px]:max-[1365px]:grid-cols-12 min-[1280px]:max-[1365px]:gap-2 min-[1280px]:max-[1365px]:space-y-0'>
+          <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-3 space-y-2 min-[1366px]:flex min-[1366px]:flex-col min-[1366px]:gap-2 min-[1366px]:space-y-0 min-[1280px]:max-[1365px]:grid min-[1280px]:max-[1365px]:grid-cols-12 min-[1280px]:max-[1365px]:gap-2 min-[1280px]:max-[1365px]:space-y-0'>
             {/* =====================================================
                 7. PHOTO & BIOMETRICS
             ===================================================== */}
 
-            <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-6 border border-gray-200 rounded-xl p-2.5 bg-white'>
+            <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-6 min-[1366px]:flex min-[1366px]:flex-1 min-[1366px]:flex-col border border-gray-200 rounded-xl p-2.5 bg-white'>
               {/* ================= HEADER ================= */}
               <div className='flex items-center gap-2 mb-2.5'>
                 <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
@@ -628,13 +517,13 @@ const AddNewEmployee = () => {
               </div>
 
               {/* ================= PHOTO & BIOMETRIC AREA ================= */}
-              <div className='grid grid-cols-12 gap-2.5'>
+              <div className='grid grid-cols-12 gap-2.5 pt-2 pb-2 min-[1366px]:flex-1 min-[1366px]:grid-rows-1'>
                 {/* =================================================
                     EMPLOYEE PHOTO
                 ================================================= */}
-                <div className='col-span-12 md:col-span-5 flex flex-col items-center'>
+                <div className='col-span-12 md:col-span-5 flex flex-col items-center justify-center md:items-stretch'>
                   {/* PHOTO */}
-                  <div className='w-[104px] h-[118px] border border-gray-300 rounded-md overflow-hidden bg-gray-50 flex items-center justify-center'>
+                  <div className='w-[104px] h-[118px] md:w-full min-[1366px]:h-auto min-[1366px]:min-h-[118px] min-[1366px]:max-h-[152px] min-[1366px]:flex-1 border border-gray-300 rounded-md overflow-hidden bg-gray-50 flex items-center justify-center'>
                     {preview || saved?.employeePhotoUrl ? (
                       <img
                         src={preview ?? saved.employeePhotoUrl}
@@ -647,7 +536,7 @@ const AddNewEmployee = () => {
                   </div>
 
                   {/* CHANGE PHOTO */}
-                  <label className='mt-2 w-[104px] h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 cursor-pointer bg-white hover:border-green-500 hover:text-green-600 transition-colors'>
+                  <label className='mt-2 w-[104px] md:w-full h-[30px] shrink-0 border border-gray-300 rounded-md flex items-center justify-center gap-1.5 cursor-pointer bg-white hover:border-green-500 hover:text-green-600 transition-colors'>
                     <input
                       type='file'
                       accept='.jpg,.jpeg,.png'
@@ -666,7 +555,7 @@ const AddNewEmployee = () => {
               ================================================= */}
                 <div className='col-span-12 md:col-span-7 flex flex-col justify-between'>
                   {/* EMPLOYEE FACE */}
-                  <div>
+                  <div className='pt-4'>
                     <label className='block text-[9px] font-medium text-gray-700 mb-1'>
                       Employee Face (For Attendance)
                     </label>
@@ -717,7 +606,7 @@ const AddNewEmployee = () => {
                 8. EMERGENCY CONTACT
             ===================================================== */}
 
-            <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-6 border border-gray-200 rounded-xl p-2.5 bg-white'>
+            <div className='col-span-12 min-[1280px]:max-[1365px]:col-span-6 min-[1366px]:flex min-[1366px]:flex-1 min-[1366px]:flex-col border border-gray-200 rounded-xl p-2.5 bg-white'>
               {/* ================= HEADER ================= */}
               <div className='flex items-center gap-2 mb-2.5'>
                 <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
@@ -730,7 +619,7 @@ const AddNewEmployee = () => {
               </div>
 
               {/* ================= FORM FIELDS ================= */}
-              <div className='grid grid-cols-12 gap-x-2.5 gap-y-2'>
+              <div className='grid grid-cols-12 gap-x-2.5 gap-y-2 min-[1366px]:flex-1 min-[1366px]:content-around'>
                 {employeeManagementData.emergencyContactFields.map((field) => {
                   const options =
                     employeeManagementData[field.optionsKey] || [];
@@ -916,20 +805,128 @@ const AddNewEmployee = () => {
               </div>
             </div>
           </div>
+
+          {/* ================= ROW 3: full width, under both sides ================= */}
+
+          <div className='col-span-12 grid grid-cols-12 gap-2'>
+            {/* =====================================================
+                5. DOCUMENTS INFORMATION
+            ===================================================== */}
+
+            <div className='col-span-12 lg:col-span-8 border border-gray-200 rounded-xl p-2.5 bg-white'>
+              {/* ================= HEADER ================= */}
+              <div className='flex items-center gap-2 mb-2'>
+                <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
+                  <Files size={13} />
+                </div>
+
+                <h3 className='font-semibold text-green-700 text-[12px]'>
+                  5. Documents Information
+                </h3>
+              </div>
+
+              {/* ================= SUB TITLE ================= */}
+              <p className='text-[9px] font-medium text-gray-700 mb-2'>
+                Upload Documents (JPG / PNG / PDF)
+              </p>
+
+              {/* ================= DOCUMENT CARDS ================= */}
+              <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2'>
+                {employeeManagementData.documentFields.map((field) => (
+                  <div
+                    key={field.name}
+                    className='border border-gray-200 rounded-md h-[76px] flex flex-col items-center justify-center bg-white hover:border-green-300 transition-colors'
+                  >
+                    {/* DOCUMENT LABEL */}
+                    <p className='text-[8px] font-medium text-gray-700 text-center leading-tight px-1 min-h-[22px] flex items-center justify-center'>
+                      {field.label}
+                    </p>
+
+                    {/* FILE INPUT */}
+                    <label className='flex flex-col items-center justify-center cursor-pointer mt-1'>
+                      <input
+                        type='file'
+                        accept={field.accept}
+                        {...register(field.name)}
+                        className='hidden'
+                      />
+
+                      {/* UPLOAD ICON */}
+                      <div className='flex items-center justify-center w-6 h-6 text-gray-500 hover:text-green-600 transition-colors'>
+                        <CloudUpload size={17} strokeWidth={1.8} />
+                      </div>
+
+                      {/* UPLOAD TEXT */}
+                      <span className='text-[8px] text-gray-600'>Upload</span>
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              {/* ================= NOTE ================= */}
+              <p className='text-[8px] text-gray-500 mt-2'>
+                Note: Maximum file size 2MB for each file.
+              </p>
+            </div>
+
+            {/* =====================================================
+                6. SYSTEM INFORMATION
+            ===================================================== */}
+
+            <div className='col-span-12 lg:col-span-4 border border-gray-200 rounded-xl p-2.5 bg-white'>
+              {/* ================= HEADER ================= */}
+              <div className='flex items-center gap-2 mb-2.5'>
+                <div className='flex items-center justify-center w-5 h-5 rounded-md bg-green-50 text-green-700'>
+                  <Settings2 size={13} />
+                </div>
+
+                <h3 className='font-semibold text-green-700 text-[12px]'>
+                  6. System Information
+                </h3>
+              </div>
+
+              {/* ================= FORM FIELDS ================= */}
+              <div className='grid grid-cols-12 gap-x-2.5 gap-y-2'>
+                {employeeManagementData.systemInformationFields.map(
+                  (field) => (
+                    <div
+                      key={field.name}
+                      className='col-span-12 md:col-span-6'
+                    >
+                      {/* ================= LABEL ================= */}
+                      <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                        {field.label}
+                      </label>
+
+                      {/* ================= INPUT ================= */}
+                      <input
+                        type={field.type}
+                        defaultValue={field.defaultValue}
+                        placeholder={field.placeholder}
+                        disabled={field.disabled}
+                        {...register(field.name)}
+                        className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-600 bg-gray-100 outline-none disabled:bg-gray-100 disabled:text-gray-500'
+                      />
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* ========================================= */}
         {/* FORM ACTION BUTTONS */}
         {/* ========================================= */}
 
-        <div className='flex justify-end gap-2 mt-3'>
+        <div className='mt-2 flex flex-wrap justify-end gap-2 rounded-xl border border-gray-200 bg-white p-2.5'>
           {/* RESET */}
           <button
             type='button'
             onClick={resetForm}
-            className='flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-5 py-2 text-xs text-gray-700 hover:bg-gray-50 transition-colors'
+            className='flex items-center justify-center gap-1.5 border border-gray-300 min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors'
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={15} />
             <span>Reset</span>
           </button>
 
@@ -938,9 +935,9 @@ const AddNewEmployee = () => {
             type='button'
             disabled={isSubmitting}
             onClick={handleSubmit(onSubmit)}
-            className='flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-5 py-2 text-xs text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-60'
+            className='flex items-center justify-center gap-1.5 border border-gray-300 min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-60'
           >
-            <Save size={13} />
+            <Save size={15} />
             <span>Save as Draft</span>
           </button>
 
@@ -948,9 +945,9 @@ const AddNewEmployee = () => {
           <button
             type='submit'
             disabled={isSubmitting}
-            className='flex items-center justify-center gap-1.5 bg-green-700 text-white rounded-md px-5 py-2 text-xs hover:bg-green-800 transition-colors disabled:opacity-60'
+            className='flex items-center justify-center gap-1.5 bg-green-700 text-white min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium hover:bg-green-800 transition-colors disabled:opacity-60'
           >
-            <CheckCircle size={13} />
+            <CheckCircle size={15} />
             <span>Save & Submit</span>
           </button>
         </div>

@@ -324,19 +324,19 @@ const BrokerSalePositionSetup = () => {
 
         <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3'>
           <div className='mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <h2 className='text-sm font-bold text-emerald-700'>{teaBrokerData.list.title}</h2>
+            <h2 className='text-base font-bold text-emerald-700'>{teaBrokerData.list.title}</h2>
 
             <div className='flex  gap-2'>
               <button
                 type='button'
                 onClick={exportList}
                 disabled={exporting}
-                className='flex items-center gap-2 rounded-md border border-emerald-200 px-6 py-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60'
+                className='flex items-center gap-2 rounded-md border border-emerald-200 px-6 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60'
               >
                 ↓{exporting ? "Exporting..." : teaBrokerData.list.buttons.export}
               </button>
 
-              <button type='button' onClick={startNew} className='rounded-md bg-emerald-700 px-6 py-2.5 text-xs font-medium text-white'>
+              <button type='button' onClick={startNew} className='whitespace-nowrap rounded-md bg-emerald-700 px-6 py-2.5 text-sm font-medium text-white'>
                 Add New
               </button>
             </div>
@@ -344,15 +344,15 @@ const BrokerSalePositionSetup = () => {
 
           {/* FILTERS */}
 
-          <div className='mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5'>
+          <div className='mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5'>
             {teaBrokerData.list.filters.map((filter) => (
               <div key={filter.name}>
-                <label className='mb-2 block text-[10px] font-medium text-slate-600'>{filter.label}</label>
+                <label className='mb-2 block text-[13px] font-medium text-slate-600'>{filter.label}</label>
 
                 <Select
                   value={draft[filter.name]}
                   onChange={(event) => setDraft((current) => ({ ...current, [filter.name]: event.target.value }))}
-                  className='h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-[11px] text-slate-700 outline-none focus:border-emerald-500'
+                  className='h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500'
                 >
                   <option value='all'>All</option>
                   {filterChoices[filter.name].map((option) => (
@@ -368,7 +368,7 @@ const BrokerSalePositionSetup = () => {
               <button
                 type='button'
                 onClick={applyFilters}
-                className='flex h-9 w-full items-center justify-center gap-2 rounded-md bg-emerald-700 px-2 text-xs font-medium text-white hover:bg-emerald-800 lg:w-full'
+                className='flex h-9 w-full items-center justify-center gap-2 whitespace-nowrap rounded-md bg-emerald-700 px-2 text-sm font-medium text-white hover:bg-emerald-800'
               >
                 ⚱ {teaBrokerData.list.buttons.filter}
               </button>
@@ -382,7 +382,7 @@ const BrokerSalePositionSetup = () => {
               <thead>
                 <tr className='bg-slate-50'>
                   {teaBrokerData.list.tableHeaders.map((header) => (
-                    <th key={header} className='border-b border-slate-200 px-2 py-3 text-center text-[10px] font-semibold text-slate-600'>
+                    <th key={header} className='border-b border-slate-200 whitespace-nowrap px-3 py-3 text-center text-[13px] font-semibold text-slate-600'>
                       {header}
                     </th>
                   ))}
@@ -406,13 +406,13 @@ const BrokerSalePositionSetup = () => {
                       key={position.id}
                       className={`border-b border-slate-100 last:border-0 hover:bg-slate-50 ${editing?.id === position.id ? "bg-emerald-50/50" : ""}`}
                     >
-                      <td className='px-3 py-4 text-center text-[9px] text-slate-600'>{(page - 1) * PER_PAGE + index + 1}</td>
+                      <td className='whitespace-nowrap px-3 py-4 text-center text-[13px] text-slate-600'>{(page - 1) * PER_PAGE + index + 1}</td>
 
-                      <td className='px-3 py-4 text-center text-[10px] font-medium text-slate-700'>{position.seasonName ?? "-"}</td>
+                      <td className='whitespace-nowrap px-3 py-4 text-center text-[13px] font-medium text-slate-700'>{position.seasonName ?? "-"}</td>
 
-                      <td className='px-3 py-4 text-center text-[10px] font-medium text-slate-700'>{position.auctionCenterName}</td>
+                      <td className='whitespace-nowrap px-3 py-4 text-center text-[13px] font-medium text-slate-700'>{position.auctionCenterName}</td>
 
-                      <td className='px-3 py-4 text-center text-[10px] font-medium text-slate-700'>
+                      <td className='whitespace-nowrap px-3 py-4 text-center text-[13px] font-medium text-slate-700'>
                         <PendingBadge row={position} />
                         {position.saleNoLabel ?? "-"}
                       </td>
@@ -420,7 +420,7 @@ const BrokerSalePositionSetup = () => {
                       {BROKER_KEYS.map((key, brokerIndex) => (
                         <td
                           key={`${position.id}-${key}`}
-                          className='max-w-[100px] px-2 py-4 text-center text-[10px] font-medium leading-3 text-slate-700'
+                          className='whitespace-nowrap px-3 py-4 text-center text-[13px] font-medium text-slate-700'
                         >
                           {position.brokers?.[brokerIndex] ?? position[`${key}Name`] ?? "-"}
                         </td>
@@ -458,7 +458,7 @@ const BrokerSalePositionSetup = () => {
 
           {/* FOOTER / PAGINATION */}
 
-          <div className='mt-4 flex flex-col gap-3 text-[10px] text-slate-500 sm:flex-row sm:items-center sm:justify-between'>
+          <div className='mt-4 flex flex-col gap-3 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between'>
             <span>
               Showing {from} to {to} of {total} entries
             </span>

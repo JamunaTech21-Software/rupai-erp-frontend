@@ -203,14 +203,14 @@ const BushRegisterList = () => {
                   <tr key={row.id} className='border-b border-gray-200 transition hover:bg-green-50/40'>
                     <td className='px-3 py-3 text-center text-gray-700'>{(page - 1) * PER_PAGE + index + 1}</td>
                     <td className='whitespace-nowrap px-3 py-3 text-center font-medium text-gray-800'>{orDash(row.fieldBlockName)}</td>
-                    <td className='px-3 py-3 text-left text-gray-700'>{orDash(row.estateName)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{orDash(row.estateName)}</td>
                     <td className='px-3 py-3 text-center text-gray-700'>{orDash(row.plantingYear)}</td>
                     <td className='whitespace-nowrap px-3 py-3 text-center text-gray-700'>{dmy(row.surveyDate)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.rowCount)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.totalBush)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.productive)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.dead)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.missing)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.rowCount)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.totalBush)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.productive)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.dead)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.missing)}</td>
                     <td className='px-3 py-3'>
                       <PendingBadge row={row} />
                       <div className='flex items-center justify-center gap-1'>

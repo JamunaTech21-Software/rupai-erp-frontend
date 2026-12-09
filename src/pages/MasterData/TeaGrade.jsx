@@ -234,9 +234,10 @@ const TeaGrade = () => {
 
   const count = (value) => (stats ? value : DASH);
   const summaryCards = [
-    { ...teaGradeData.summaryCards[0], value: count(stats?.totalGrades) },
-    { ...teaGradeData.summaryCards[1], value: count(stats?.activeGrades) },
-    { ...teaGradeData.summaryCards[2], value: count(stats?.inactiveGrades) },
+    // Each card in its own colour: All Grades blue, Active green, Inactive red.
+    { ...teaGradeData.summaryCards[0], value: count(stats?.totalGrades), tone: { box: "bg-blue-50", icon: "text-blue-600", value: "text-blue-700" } },
+    { ...teaGradeData.summaryCards[1], value: count(stats?.activeGrades), tone: { box: "bg-emerald-50", icon: "text-emerald-600", value: "text-emerald-700" } },
+    { ...teaGradeData.summaryCards[2], value: count(stats?.inactiveGrades), tone: { box: "bg-red-50", icon: "text-red-500", value: "text-red-600" } },
   ];
   const infoItems = [
     ...summaryCards.map((card, index) => ({ ...teaGradeData.information.items[index], value: card.value })),
@@ -269,14 +270,14 @@ const TeaGrade = () => {
           return (
             <div key={card.id} className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
               <div className='flex items-center gap-3'>
-                <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50'>
-                  {Icon && <Icon className='h-6 w-6 text-emerald-600' />}
+                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${card.tone.box}`}>
+                  {Icon && <Icon className={`h-6 w-6 ${card.tone.icon}`} />}
                 </div>
 
                 <div className='min-w-0'>
                   <p className='text-[13px] font-medium text-slate-500'>{card.title}</p>
 
-                  <p className='mt-1 text-lg font-bold text-slate-800'>{card.value}</p>
+                  <p className={`mt-1 text-lg font-bold ${card.tone.value}`}>{card.value}</p>
 
                   <p className='text-xs text-slate-500'>{card.subtitle}</p>
                 </div>
@@ -552,7 +553,7 @@ const TeaGrade = () => {
           onSubmit={handleSubmit(onSubmit)}
           role={formOpen ? "dialog" : undefined}
           aria-modal={formOpen ? "true" : undefined}
-          className={formOpen ? "w-full max-w-4xl rounded-lg bg-white p-5 shadow-xl" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}
+          className={formOpen ? "w-full max-w-2xl rounded-lg bg-white p-5 shadow-xl" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}
         >
           <div className='mb-2 flex items-center'>
             <h2 className='mr-auto text-sm font-bold text-emerald-700'>{selected ? teaGradeData.form.title : "Add Grade"}</h2>
@@ -589,10 +590,10 @@ const TeaGrade = () => {
           {/* =========================================================
                     FORM FIELDS
                 ========================================================= */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
+          {/* The popup: two fields a line (Tea Type + Category, Grade Name + Status); one on phones. */}
+          <div className={`grid grid-cols-1 gap-4 ${formOpen ? "sm:grid-cols-2" : "md:grid-cols-4"}`}>
             {teaGradeData.form.fields.map((field) => {
-              // One row: Tea Type, Category, Grade Name, Status.
-              const fieldClass = "md:col-span-1";
+              const fieldClass = "min-w-0";
               const rule = { required: field.required ? `${field.label} is required` : false };
               const choices =
                 field.name === "teaType"

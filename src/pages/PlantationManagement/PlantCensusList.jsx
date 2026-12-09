@@ -223,14 +223,14 @@ const PlantCensusList = () => {
                   <tr key={row.id} className='border-b border-gray-200 transition hover:bg-green-50/40'>
                     <td className='px-3 py-3 text-center text-gray-700'>{(page - 1) * PER_PAGE + index + 1}</td>
                     <td className='whitespace-nowrap px-3 py-3 text-center font-medium text-gray-800'>{orDash(row.fieldBlockName)}</td>
-                    <td className='px-3 py-3 text-left text-gray-700'>{orDash(row.estateName)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{orDash(row.estateName)}</td>
                     <td className='whitespace-nowrap px-3 py-3 text-center text-gray-700'>{dmy(row.censusDate)}</td>
                     <td className='px-3 py-3 text-center text-gray-700'>{orDash(row.censusYear)}</td>
                     <td className='whitespace-nowrap px-3 py-3 text-center text-gray-700'>{surveyLabel(row.surveyType)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.rowCount)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.livePlants)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{count(row.deadPlants)}</td>
-                    <td className='px-3 py-3 text-right text-gray-700'>{percent(row.survivalRate)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.rowCount)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.livePlants)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{count(row.deadPlants)}</td>
+                    <td className='px-3 py-3 text-center text-gray-700'>{percent(row.survivalRate)}</td>
                     <td className='px-3 py-3 text-center'>
                       <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLE[row.dataEntryStatus] ?? "bg-gray-100 text-gray-600"}`}>
                         {orDash(row.dataEntryStatus)}

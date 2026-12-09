@@ -18,6 +18,8 @@ import {
   RotateCcw,
   Save,
   CheckCircle,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import Select from "../../components/common/Select";
 const S = addNewWorkerData.sections;
@@ -256,7 +258,7 @@ const AddNewWorker = () => {
                 LEFT SIDE - 6 COLUMNS
             ================================================= */}
 
-            <div className='xl:col-span-6 space-y-3'>
+            <div className='flex flex-col gap-3 xl:col-span-9'>
               {/* ===============================================
                   1. BASIC INFORMATION
               =============================================== */}
@@ -545,266 +547,266 @@ const AddNewWorker = () => {
             </div>
 
             {/* =================================================
-                RIGHT SIDE - 6 COLUMNS
+                RIGHT SIDE - 3 COLUMNS: PHOTO & BIOMETRIC
             ================================================= */}
 
-            <div className='xl:col-span-6 space-y-3'>
-              {/* ===============================================
-                  CONTACT + PHOTO
-              =============================================== */}
+            <div className='xl:col-span-3'>
+              {/* =================================================
+                  PHOTO & BIOMETRIC (right side)
+              ================================================= */}
 
-              <div className='grid grid-cols-1 lg:grid-cols-7 gap-2 items-stretch'>
-                {/* =============================================
-                    3. CONTACT & ADDRESS - 4 COLUMNS
-                ============================================= */}
+              <div className='h-full'>
+                <div className='flex h-full flex-col border border-gray-200 rounded-xl bg-white p-2 sm:p-4'>
+                  {/* Section Header */}
+                  <h3 className='text-sm font-semibold text-green-700 mb-4'>
+                    {addNewWorkerData.sections.photoBiometric.title}
+                  </h3>
 
-                <div className='lg:col-span-4'>
-                  <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4 h-full'>
-                    {/* Header */}
-                    <div className='flex items-center gap-2 mb-4'>
-                      <div className='flex items-center justify-center w-7 h-7 rounded-md bg-green-50 text-green-700'>
-                        <UserRound size={16} />
+                  {/* Photo + Biometric Layout */}
+                  <div className='grid flex-1 grid-cols-2 gap-2 py-2 xl:grid-cols-1 xl:grid-rows-[1fr_1fr] xl:gap-4'>
+                    {/* =============================================
+                      WORKER PHOTO
+                  ============================================= */}
+
+                    <div className='flex flex-col items-center justify-center'>
+                      <div className='w-full h-[152px] shrink-0 rounded-md border border-gray-200 overflow-hidden bg-gray-50'>
+                        {photoPreview || saved?.workerPhotoUrl ? (
+                          <img
+                            src={photoPreview ?? saved.workerPhotoUrl}
+                            alt='Worker'
+                            className='w-full h-full object-cover'
+                          />
+                        ) : (
+                          <div className='flex h-full w-full items-center justify-center text-xs text-gray-400'>
+                            No photo
+                          </div>
+                        )}
                       </div>
 
-                      <h3 className='text-sm font-semibold text-green-700'>
-                        {
-                          addNewWorkerData.sections.contactAddressInformation
-                            .title
-                        }
-                      </h3>
+                      <input
+                        ref={photoInput}
+                        type='file'
+                        accept='.jpg,.jpeg,.png'
+                        className='hidden'
+                        onChange={pickFile("workerPhoto")}
+                      />
+                      <button
+                        type='button'
+                        onClick={() => photoInput.current?.click()}
+                        className='w-full mt-2 bg-green-700 hover:bg-green-800 text-white rounded-md py-2.5 text-[12px] font-medium'
+                      >
+                        + Change Photo
+                      </button>
+                      {fileErrors.workerPhoto && <p className='mt-1 text-[11px] text-red-500'>{fileErrors.workerPhoto}</p>}
                     </div>
 
-                    {/* Dynamic Contact Fields */}
-                    <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-x-4 gap-y-4'>
-                      {addNewWorkerData.sections.contactAddressInformation.fields.map(
-                        (field) => {
-                          const options = field.optionsKey
-                            ? addNewWorkerData.dropdownOptions[
-                                field.optionsKey
-                              ] || []
-                            : field.options || [];
+                    {/* =============================================
+                            BIOMETRIC
+                        ============================================= */}
 
-                          return (
-                            <div
-                              key={field.name}
-                              className={
-                                field.type === "textarea"
-                                  ? "sm:col-span-1 lg:col-span-3"
-                                  : field.type === "checkbox"
-                                    ? "sm:col-span-2 lg:col-span-6"
-                                    : "sm:col-span-1 lg:col-span-2"
-                              }
+                    <div className='flex flex-col justify-between gap-4 pt-4'>
+                      {addNewWorkerData.sections.photoBiometric.biometric.map(
+                        (biometric) => (
+                          <div key={biometric.name}>
+                            {/* Label */}
+                            <label className='block text-[11px] font-medium text-gray-700 mb-2'>
+                              {biometric.label}
+                            </label>
+
+                            {/* Capture Button */}
+                            <button
+                              type='button'
+                              className='w-full h-9 border border-gray-300 rounded-md bg-white text-[11px] text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-1.5'
                             >
-                              {/* Checkbox */}
-                              {field.type === "checkbox" ? (
-                                <label
-                                  htmlFor={field.name}
-                                  className='flex items-center gap-2 cursor-pointer'
-                                >
-                                  <input
-                                    id={field.name}
-                                    type='checkbox'
-                                    {...register(field.name)}
-                                    className='w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500'
-                                  />
-
-                                  <span className='text-xs font-medium text-gray-700'>
-                                    {field.label}
-                                  </span>
-                                </label>
-                              ) : (
-                                <>
-                                  {/* Label */}
-                                  <label
-                                    htmlFor={field.name}
-                                    className='block text-xs font-medium text-gray-700 mb-1'
-                                  >
-                                    {field.label}
-
-                                    {field.required && (
-                                      <span className='text-red-500 ml-1'>
-                                        *
-                                      </span>
-                                    )}
-                                  </label>
-
-                                  {/* Text / Tel / Email / Number */}
-                                  {["text", "tel", "email", "number"].includes(
-                                    field.type,
-                                  ) && (
-                                    <input
-                                      id={field.name}
-                                      type={field.type}
-                                      placeholder={field.placeholder || ""}
-                                      disabled={field.disabled || false}
-                                      min={field.min}
-                                      step={field.step}
-                                      {...register(field.name, {
-                                        required: field.required
-                                          ? `${field.label} is required`
-                                          : false,
-                                      })}
-                                      className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
-                                        field.disabled
-                                          ? "bg-gray-50 text-gray-500 cursor-not-allowed"
-                                          : "bg-white text-gray-700"
-                                      } ${
-                                        errors[field.name]
-                                          ? "border-red-500 focus:border-red-500"
-                                          : "border-gray-300 focus:border-green-600"
-                                      } focus:ring-1 focus:ring-green-100`}
-                                    />
-                                  )}
-
-                                  {/* Textarea */}
-                                  {field.type === "textarea" && (
-                                    <textarea
-                                      id={field.name}
-                                      placeholder={field.placeholder || ""}
-                                      disabled={field.disabled || false}
-                                      {...register(field.name, {
-                                        required: field.required
-                                          ? `${field.label} is required`
-                                          : false,
-                                      })}
-                                      className={`w-full min-h-[82px] resize-none rounded-md border px-3 py-2 text-xs outline-none transition ${
-                                        field.disabled
-                                          ? "bg-gray-50 text-gray-500 cursor-not-allowed"
-                                          : "bg-white text-gray-700"
-                                      } ${
-                                        errors[field.name]
-                                          ? "border-red-500 focus:border-red-500"
-                                          : "border-gray-300 focus:border-green-600"
-                                      } focus:ring-1 focus:ring-green-100`}
-                                    />
-                                  )}
-
-                                  {/* Select */}
-                                  {field.type === "select" && (
-                                    <Select
-                                      id={field.name}
-                                      disabled={field.disabled || false}
-                                      {...register(field.name, {
-                                        required: field.required
-                                          ? `${field.label} is required`
-                                          : false,
-                                      })}
-                                      className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
-                                        field.disabled
-                                          ? "bg-gray-50 text-gray-500 cursor-not-allowed"
-                                          : "bg-white text-gray-700"
-                                      } ${
-                                        errors[field.name]
-                                          ? "border-red-500 focus:border-red-500"
-                                          : "border-gray-300 focus:border-green-600"
-                                      } focus:ring-1 focus:ring-green-100`}
-                                    >
-                                      <option value=''>
-                                        {field.placeholder || "Select"}
-                                      </option>
-
-                                      {options.map((option) => (
-                                        <option
-                                          key={option.value}
-                                          value={option.value}
-                                        >
-                                          {option.label}
-                                        </option>
-                                      ))}
-                                    </Select>
-                                  )}
-
-                                  {/* Error */}
-                                  {errors[field.name] && (
-                                    <p className='mt-1 text-[11px] text-red-500'>
-                                      {errors[field.name].message}
-                                    </p>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          );
-                        },
+                              <span className='text-gray-500'>◉</span>
+                              Capture
+                            </button>
+                          </div>
+                        ),
                       )}
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
 
-                {/* =================================================
-                    PHOTO & BIOMETRIC - 3 COLUMNS
-                ================================================= */}
+            {/* ===============================================
+                3 + 4: CONTACT & ADDRESS and DISTRIBUTED AGRI LAND, one full-width line under both sides
+            =============================================== */}
 
-                <div className='lg:col-span-3'>
-                  <div className='border border-gray-200 rounded-xl bg-white p-2 sm:p-4 h-full'>
-                    {/* Section Header */}
-                    <h3 className='text-sm font-semibold text-green-700 mb-4'>
-                      {addNewWorkerData.sections.photoBiometric.title}
-                    </h3>
+            <div className='grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2 xl:col-span-12'>
+              {/* =============================================
+                  3. CONTACT & ADDRESS
+              ============================================= */}
 
-                    {/* Photo + Biometric Layout */}
-                    <div className='grid grid-cols-2 gap-2'>
-                      {/* =============================================
-                        WORKER PHOTO
-                    ============================================= */}
-
-                      <div className='flex flex-col items-center'>
-                        <div className='w-full h-40 rounded-md border border-gray-200 overflow-hidden bg-gray-50'>
-                          {photoPreview || saved?.workerPhotoUrl ? (
-                            <img
-                              src={photoPreview ?? saved.workerPhotoUrl}
-                              alt='Worker'
-                              className='w-full h-full object-cover'
-                            />
-                          ) : (
-                            <div className='flex h-full w-full items-center justify-center text-xs text-gray-400'>
-                              No photo
-                            </div>
-                          )}
-                        </div>
-
-                        <input
-                          ref={photoInput}
-                          type='file'
-                          accept='.jpg,.jpeg,.png'
-                          className='hidden'
-                          onChange={pickFile("workerPhoto")}
-                        />
-                        <button
-                          type='button'
-                          onClick={() => photoInput.current?.click()}
-                          className='w-full mt-10 bg-green-700 hover:bg-green-800 text-white rounded-md py-4 text-[12px] font-medium'
-                        >
-                          + Change Photo
-                        </button>
-                        {fileErrors.workerPhoto && <p className='mt-1 text-[11px] text-red-500'>{fileErrors.workerPhoto}</p>}
-                      </div>
-
-                      {/* =============================================
-                              BIOMETRIC
-                          ============================================= */}
-
-                      <div className='space-y-6'>
-                        {addNewWorkerData.sections.photoBiometric.biometric.map(
-                          (biometric) => (
-                            <div key={biometric.name}>
-                              {/* Label */}
-                              <label className='block text-[11px] font-medium text-gray-700 mb-2'>
-                                {biometric.label}
-                              </label>
-
-                              {/* Capture Button */}
-                              <button
-                                type='button'
-                                className='w-full h-9 border border-gray-300 rounded-md bg-white text-[11px] text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-1.5'
-                              >
-                                <span className='text-gray-500'>◉</span>
-                                Capture
-                              </button>
-                            </div>
-                          ),
-                        )}
-                      </div>
+              <div>
+                <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4 h-full'>
+                  {/* Header */}
+                  <div className='flex items-center gap-2 mb-4'>
+                    <div className='flex items-center justify-center w-7 h-7 rounded-md bg-green-50 text-green-700'>
+                      <UserRound size={16} />
                     </div>
+
+                    <h3 className='text-sm font-semibold text-green-700'>
+                      {
+                        addNewWorkerData.sections.contactAddressInformation
+                          .title
+                      }
+                    </h3>
+                  </div>
+
+                  {/* Dynamic Contact Fields */}
+                  <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4'>
+                    {addNewWorkerData.sections.contactAddressInformation.fields.map(
+                      (field) => {
+                        const options = field.optionsKey
+                          ? addNewWorkerData.dropdownOptions[
+                              field.optionsKey
+                            ] || []
+                          : field.options || [];
+
+                        return (
+                          <div
+                            key={field.name}
+                            className={
+                              field.type === "textarea"
+                                ? "sm:col-span-1"
+                                : field.type === "checkbox"
+                                  ? "sm:col-span-2"
+                                  : "sm:col-span-1"
+                            }
+                          >
+                            {/* Checkbox */}
+                            {field.type === "checkbox" ? (
+                              <label
+                                htmlFor={field.name}
+                                className='flex items-center gap-2 cursor-pointer'
+                              >
+                                <input
+                                  id={field.name}
+                                  type='checkbox'
+                                  {...register(field.name)}
+                                  className='w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500'
+                                />
+
+                                <span className='text-xs font-medium text-gray-700'>
+                                  {field.label}
+                                </span>
+                              </label>
+                            ) : (
+                              <>
+                                {/* Label */}
+                                <label
+                                  htmlFor={field.name}
+                                  className='block text-xs font-medium text-gray-700 mb-1'
+                                >
+                                  {field.label}
+
+                                  {field.required && (
+                                    <span className='text-red-500 ml-1'>
+                                      *
+                                    </span>
+                                  )}
+                                </label>
+
+                                {/* Text / Tel / Email / Number */}
+                                {["text", "tel", "email", "number"].includes(
+                                  field.type,
+                                ) && (
+                                  <input
+                                    id={field.name}
+                                    type={field.type}
+                                    placeholder={field.placeholder || ""}
+                                    disabled={field.disabled || false}
+                                    min={field.min}
+                                    step={field.step}
+                                    {...register(field.name, {
+                                      required: field.required
+                                        ? `${field.label} is required`
+                                        : false,
+                                    })}
+                                    className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                                      field.disabled
+                                        ? "bg-gray-50 text-gray-500 cursor-not-allowed"
+                                        : "bg-white text-gray-700"
+                                    } ${
+                                      errors[field.name]
+                                        ? "border-red-500 focus:border-red-500"
+                                        : "border-gray-300 focus:border-green-600"
+                                    } focus:ring-1 focus:ring-green-100`}
+                                  />
+                                )}
+
+                                {/* Textarea */}
+                                {field.type === "textarea" && (
+                                  <textarea
+                                    id={field.name}
+                                    placeholder={field.placeholder || ""}
+                                    disabled={field.disabled || false}
+                                    {...register(field.name, {
+                                      required: field.required
+                                        ? `${field.label} is required`
+                                        : false,
+                                    })}
+                                    className={`w-full min-h-[82px] resize-none rounded-md border px-3 py-2 text-xs outline-none transition ${
+                                      field.disabled
+                                        ? "bg-gray-50 text-gray-500 cursor-not-allowed"
+                                        : "bg-white text-gray-700"
+                                    } ${
+                                      errors[field.name]
+                                        ? "border-red-500 focus:border-red-500"
+                                        : "border-gray-300 focus:border-green-600"
+                                    } focus:ring-1 focus:ring-green-100`}
+                                  />
+                                )}
+
+                                {/* Select */}
+                                {field.type === "select" && (
+                                  <Select
+                                    id={field.name}
+                                    disabled={field.disabled || false}
+                                    {...register(field.name, {
+                                      required: field.required
+                                        ? `${field.label} is required`
+                                        : false,
+                                    })}
+                                    className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                                      field.disabled
+                                        ? "bg-gray-50 text-gray-500 cursor-not-allowed"
+                                        : "bg-white text-gray-700"
+                                    } ${
+                                      errors[field.name]
+                                        ? "border-red-500 focus:border-red-500"
+                                        : "border-gray-300 focus:border-green-600"
+                                    } focus:ring-1 focus:ring-green-100`}
+                                  >
+                                    <option value=''>
+                                      {field.placeholder || "Select"}
+                                    </option>
+
+                                    {options.map((option) => (
+                                      <option
+                                        key={option.value}
+                                        value={option.value}
+                                      >
+                                        {option.label}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                )}
+
+                                {/* Error */}
+                                {errors[field.name] && (
+                                  <p className='mt-1 text-[11px] text-red-500'>
+                                    {errors[field.name].message}
+                                  </p>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        );
+                      },
+                    )}
                   </div>
                 </div>
               </div>
@@ -813,7 +815,7 @@ const AddNewWorker = () => {
                       4. DISTRIBUTED AGRI LAND
                   ================================================= */}
 
-              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4'>
+              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4 h-full'>
                 {/* Section Header */}
                 <div className='flex items-center gap-2 mb-4'>
                   <div className='flex items-center justify-center w-7 h-7 rounded-md bg-green-50 text-green-700'>
@@ -936,16 +938,16 @@ const AddNewWorker = () => {
                           LAND DETAILS TABLE
                       ================================================= */}
 
-                <div className='w-full overflow-x-auto'>
+                <div className='w-full overflow-x-auto rounded-md border border-gray-200'>
                   <table className='w-full min-w-[700px] text-xs border-collapse'>
                     {/* Table Header */}
                     <thead>
-                      <tr className='bg-gray-50 border-y border-gray-200'>
+                      <tr className='bg-gray-50 border-b border-gray-200'>
                         {addNewWorkerData.sections.distributedAgriLand.table.headers.map(
                           (header) => (
                             <th
                               key={header.key}
-                              className='px-3 py-2 text-left font-semibold text-gray-600 whitespace-nowrap'
+                              className={`px-3 py-2 font-semibold text-gray-600 whitespace-nowrap ${header.key === "action" ? "w-28 text-center" : "text-left"}`}
                             >
                               {header.label}
                             </th>
@@ -960,7 +962,7 @@ const AddNewWorker = () => {
                         (row, rowIndex) => (
                           <tr
                             key={row.id ?? rowIndex}
-                            className='border-b border-gray-100 hover:bg-gray-50'
+                            className='border-b border-gray-100 last:border-b-0 hover:bg-gray-50'
                           >
                             {/* SL */}
                             <td className='px-3 py-2 text-gray-700'>
@@ -988,8 +990,8 @@ const AddNewWorker = () => {
                             </td>
 
                             {/* Action */}
-                            <td className='px-3 py-2'>
-                              <div className='flex items-center gap-2'>
+                            <td className='px-3 py-2 text-center'>
+                              <div className='flex items-center justify-center gap-2'>
                                 {/* Edit */}
                                 <button
                                   type='button'
@@ -998,9 +1000,9 @@ const AddNewWorker = () => {
                                       .distributedAgriLand.actions.editLabel
                                   }
                                   onClick={() => setRowForm({ kind: "land", index: rowIndex, row })}
-                                  className='text-blue-500 hover:text-blue-700 text-xs'
+                                  className='flex h-8 w-8 items-center justify-center rounded-md border border-blue-200 text-blue-600 hover:bg-blue-50 transition'
                                 >
-                                  ✎
+                                  <Pencil size={15} />
                                 </button>
 
                                 {/* Delete */}
@@ -1011,9 +1013,9 @@ const AddNewWorker = () => {
                                       .distributedAgriLand.actions.deleteLabel
                                   }
                                   onClick={() => setLandRows((rows) => rows.filter((_, i) => i !== rowIndex))}
-                                  className='text-red-500 hover:text-red-700 text-xs'
+                                  className='flex h-8 w-8 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50 transition'
                                 >
-                                  🗑
+                                  <Trash2 size={15} />
                                 </button>
                               </div>
                             </td>
@@ -1032,7 +1034,7 @@ const AddNewWorker = () => {
                   <button
                     type='button'
                     onClick={() => setRowForm({ kind: "land", index: null, row: null })}
-                    className='border border-gray-300 rounded-md px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50'
+                    className='rounded-md bg-green-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-green-800 transition'
                   >
                     +{" "}
                     {
@@ -1048,7 +1050,7 @@ const AddNewWorker = () => {
                     5. DEPENDENT (FAMILY MEMBER)
                 ========================================================= */}
 
-            <div className='min-[1280px]:max-[1365px]:col-span-6 min-[1366px]:col-span-5'>
+            <div className='xl:col-span-12'>
               <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4'>
                 {/* Section Header */}
                 <div className='flex items-center gap-3 mb-4'>
@@ -1062,7 +1064,7 @@ const AddNewWorker = () => {
                 </div>
 
                 {/* Table */}
-                <div className='overflow-x-auto'>
+                <div className='overflow-x-auto rounded-md border border-gray-200'>
                   <table className='w-full min-w-155 text-xs'>
                     {/* Table Header */}
                     <thead>
@@ -1071,7 +1073,7 @@ const AddNewWorker = () => {
                           (header) => (
                             <th
                               key={header.key}
-                              className='px-2 py-3 text-left font-semibold text-gray-600 whitespace-nowrap'
+                              className={`px-2 py-3 font-semibold text-gray-600 whitespace-nowrap ${header.key === "action" ? "w-28 text-center" : "text-left"}`}
                             >
                               {header.label}
                             </th>
@@ -1092,28 +1094,28 @@ const AddNewWorker = () => {
                               (header) => (
                                 <td
                                   key={header.key}
-                                  className='px-2 py-3 text-gray-700 whitespace-nowrap'
+                                  className={`px-2 py-3 text-gray-700 whitespace-nowrap ${header.key === "action" ? "text-center" : ""}`}
                                 >
                                   {header.key === "action" ? (
-                                    <div className='flex items-center gap-2'>
+                                    <div className='flex items-center justify-center gap-2'>
                                       {/* Edit */}
                                       <button
                                         type='button'
                                         title='Edit'
-                                        className='text-blue-500 hover:text-blue-700 transition'
+                                        className='flex h-8 w-8 items-center justify-center rounded-md border border-blue-200 text-blue-600 hover:bg-blue-50 transition'
                                         onClick={() => setRowForm({ kind: "dependent", index: rowIndex, row })}
                                       >
-                                        ✎
+                                        <Pencil size={15} />
                                       </button>
 
                                       {/* Delete */}
                                       <button
                                         type='button'
                                         title='Delete'
-                                        className='text-red-500 hover:text-red-700 transition'
+                                        className='flex h-8 w-8 items-center justify-center rounded-md border border-red-200 text-red-500 hover:bg-red-50 transition'
                                         onClick={() => setDependentRows((rows) => rows.filter((_, i) => i !== rowIndex))}
                                       >
-                                        🗑
+                                        <Trash2 size={15} />
                                       </button>
                                     </div>
                                   ) : (
@@ -1136,7 +1138,7 @@ const AddNewWorker = () => {
                 {/* Add Dependent Button */}
                 <button
                   type='button'
-                  className='w-full mt-2 border border-gray-200 rounded-md py-2 text-xs font-medium text-green-700 hover:bg-green-50 transition'
+                  className='mx-auto mt-3 block rounded-md bg-green-700 px-6 py-2.5 text-sm font-medium text-white hover:bg-green-800 transition'
                   onClick={() => setRowForm({ kind: "dependent", index: null, row: null })}
                 >
                   +{" "}
@@ -1152,8 +1154,8 @@ const AddNewWorker = () => {
                     6. RATION CARD
                 ========================================================= */}
 
-            <div className='min-[1280px]:max-[1365px]:col-span-6 min-[1366px]:col-span-3'>
-              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4'>
+            <div className='xl:col-span-6'>
+              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4 h-full'>
                 {/* Section Header */}
                 <div className='flex items-center gap-2 mb-4'>
                   <div className='flex items-center justify-center w-7 h-7 rounded-md bg-green-50 text-green-700'>
@@ -1249,8 +1251,8 @@ const AddNewWorker = () => {
                     7. ADDITIONAL IMPORTANT INFORMATION
                 ========================================================= */}
 
-            <div className='min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-4'>
-              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4'>
+            <div className='xl:col-span-6'>
+              <div className='border border-gray-200 rounded-xl bg-white p-3 sm:p-4 h-full'>
                 {/* Section Header */}
                 <div className='flex items-center gap-2 mb-4'>
                   <div className='flex items-center justify-center w-7 h-7 rounded-md bg-green-50 text-green-700'>
@@ -1477,14 +1479,14 @@ const AddNewWorker = () => {
               BOTTOM ACTION BUTTONS
           ===================================================== */}
 
-          <div className='flex flex-wrap justify-end gap-2'>
+          <div className='flex flex-wrap justify-end gap-2 rounded-xl border border-gray-200 bg-white p-2.5'>
             {/* Reset */}
             <button
               type='button'
               onClick={handleReset}
-              className='flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-5 py-2 text-xs hover:bg-gray-50 transition'
+              className='flex items-center justify-center gap-1.5 border border-gray-300 min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium hover:bg-gray-50 transition'
             >
-              <RotateCcw size={14} />
+              <RotateCcw size={15} />
               <span>Reset</span>
             </button>
 
@@ -1493,9 +1495,9 @@ const AddNewWorker = () => {
               type='button'
               disabled={isSubmitting}
               onClick={handleSubmit(onSubmit)}
-              className='flex items-center justify-center gap-1.5 border border-gray-300 rounded-md px-5 py-2 text-xs hover:bg-gray-50 transition disabled:opacity-60'
+              className='flex items-center justify-center gap-1.5 border border-gray-300 min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium hover:bg-gray-50 transition disabled:opacity-60'
             >
-              <Save size={14} />
+              <Save size={15} />
               <span>Save as Draft</span>
             </button>
 
@@ -1503,9 +1505,9 @@ const AddNewWorker = () => {
             <button
               type='submit'
               disabled={isSubmitting}
-              className='flex items-center justify-center gap-1.5 bg-green-700 text-white rounded-md px-5 py-2 text-xs hover:bg-green-800 transition disabled:opacity-60'
+              className='flex items-center justify-center gap-1.5 bg-green-700 text-white min-w-[140px] rounded-md px-6 py-2.5 text-sm font-medium hover:bg-green-800 transition disabled:opacity-60'
             >
-              <CheckCircle size={14} />
+              <CheckCircle size={15} />
               <span>Save & Submit</span>
             </button>
           </div>

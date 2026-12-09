@@ -25,19 +25,19 @@ const gapOf = (row) => (Number(row.expectedPlants) ? ((Number(row.deadPlants || 
 const ROW_COLUMNS = [
   { label: "SL", render: (_, index) => index + 1 },
   { label: "Row No.", render: (row) => row.rowNo },
-  { label: "Row Length (Mtr.)", align: "right", render: (row) => num(row.rowLength) },
-  { label: "Plants / Meter (Avg.)", align: "right", render: (row) => num(row.plantsPerMeter) },
-  { label: "Total Plants (Expected)", align: "right", render: (row) => num(row.expectedPlants) },
-  { label: "Live Plants", align: "right", render: (row) => num(row.livePlants) },
-  { label: "Dead Plants", align: "right", render: (row) => num(row.deadPlants) },
-  { label: "Missing", align: "right", render: (row) => num(row.missingPlants) },
-  { label: "Gap %", align: "right", render: (row) => `${fixed(gapOf(row))}%` },
+  { label: "Row Length (Mtr.)", render: (row) => num(row.rowLength) },
+  { label: "Plants / Meter (Avg.)", render: (row) => num(row.plantsPerMeter) },
+  { label: "Total Plants (Expected)", render: (row) => num(row.expectedPlants) },
+  { label: "Live Plants", render: (row) => num(row.livePlants) },
+  { label: "Dead Plants", render: (row) => num(row.deadPlants) },
+  { label: "Missing", render: (row) => num(row.missingPlants) },
+  { label: "Gap %", render: (row) => `${fixed(gapOf(row))}%` },
 ];
 const HISTORY_COLUMNS = [
   { label: "Date", render: (row) => row.censusDate },
-  { label: "Action", align: "left", render: (row) => row.action },
-  { label: "User", align: "left", render: (row) => row.user },
-  { label: "Remarks", align: "left", render: (row) => row.remarks },
+  { label: "Action", render: (row) => row.action },
+  { label: "User", render: (row) => row.user },
+  { label: "Remarks", render: (row) => row.remarks },
 ];
 const grid = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
 

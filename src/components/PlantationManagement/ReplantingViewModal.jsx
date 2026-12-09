@@ -22,10 +22,8 @@ const ROW_KEYS = {
   progressMonitoring: ["date", "areaCompleted", "plantsPlanted", "survival", "remarks"],
   approvalCompletion: ["level", "name", "designation", "status", "date", "signature"],
 };
-const RIGHT = new Set(["gapSize", "plants", "requiredQty", "unitCost", "totalCost", "male", "female", "rate", "amount", "fromPlant", "toPlant", "areaCompleted", "plantsPlanted"]);
-const LEFT = new Set(["activity", "material", "labourType", "plantedBy", "remarks", "name"]);
-const columnsOf = (form, keys) =>
-  keys.map((key, index) => ({ label: form.columns[index], align: RIGHT.has(key) ? "right" : LEFT.has(key) ? "left" : undefined, render: (row) => row[key] }));
+// Every column is centred, like the headings.
+const columnsOf = (form, keys) => keys.map((key, index) => ({ label: form.columns[index], render: (row) => row[key] }));
 const grid = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 const Fields = ({ fields }) => (

@@ -7,6 +7,7 @@ import { api, notifySaved } from "../../lib/api";
 import PendingBadge from "../../components/common/PendingBadge";
 import { waitingTitle } from "../../lib/waitingTitle";
 import { useApi } from "../../lib/useApi";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { loadNewestCreated } from "../../lib/newestCreated";
 import TableSkeleton from "../../components/common/TableSkeleton";
 import EmptyRow from "../../components/common/EmptyRow";
@@ -192,6 +193,8 @@ const BushRegister = () => {
   const divisionId = watch("division");
   const sectionId = watch("section");
   const estateOptions = useApi(() => api.get("/options/estates"), []);
+  // Only estates with an approved budget (plus the saved one, so an old register still shows its estate).
+  const approvedBudgets = useBudgetPairs({ status: "APPROVED" });
   const divisionOptions = useApi(() => (estateId ? api.get("/options/divisions", { estate: estateId }) : Promise.resolve([])), [estateId]);
   const sectionOptions = useApi(() => (divisionId ? api.get("/options/sections", { division: divisionId }) : Promise.resolve([])), [divisionId]);
   const fieldOptions = useApi(() => (sectionId ? api.get("/options/fields", { section: sectionId }) : Promise.resolve([])), [sectionId]);
@@ -625,7 +628,7 @@ const BushRegister = () => {
                       className='w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none transition-all focus:border-green-600'
                     >
                       <option value=''>Select Estate</option>
-                      {(estateOptions.data ?? []).map((option) => (
+                      {approvedBudgets.estates(estateOptions.data, estateId).map((option) => (
                         <option key={option.id} value={option.value}>
                           {option.label}
                         </option>
