@@ -342,7 +342,7 @@ const WorkerManagement = () => {
 
                 {/* CONTENT */}
                 <div className='min-w-0'>
-                  <p className='truncate text-[11px] font-medium text-gray-500'>
+                  <p className='truncate text-[13px] font-medium text-gray-500'>
                     {card.title}
                   </p>
 
@@ -382,11 +382,11 @@ const WorkerManagement = () => {
                       GARDEN / UNIT
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Garden / Unit
                 </label>
 
-                <Select value={filters.gardenUnit} onChange={setFilter("gardenUnit")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-700 outline-none transition focus:border-green-600'>
+                <Select value={filters.gardenUnit} onChange={setFilter("gardenUnit")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none transition focus:border-green-600'>
                   <option value=''>All Gardens</option>
                   {optionList(options.data?.gardens)}
                 </Select>
@@ -396,11 +396,11 @@ const WorkerManagement = () => {
                       SECTION
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Section
                 </label>
 
-                <Select value={filters.section} onChange={setFilter("section")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-700 outline-none transition focus:border-green-600'>
+                <Select value={filters.section} onChange={setFilter("section")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none transition focus:border-green-600'>
                   <option value=''>All Sections</option>
                   {optionList(options.data?.sections)}
                 </Select>
@@ -410,11 +410,11 @@ const WorkerManagement = () => {
                       CATEGORY
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Category
                 </label>
 
-                <Select value={filters.jobTask} onChange={setFilter("jobTask")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-700 outline-none transition focus:border-green-600'>
+                <Select value={filters.jobTask} onChange={setFilter("jobTask")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none transition focus:border-green-600'>
                   <option value=''>All Categories</option>
                   {optionList(options.data?.categories)}
                 </Select>
@@ -424,11 +424,11 @@ const WorkerManagement = () => {
                       WORKER TYPE
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Worker Type
                 </label>
 
-                <Select value={filters.workerType} onChange={setFilter("workerType")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-700 outline-none transition focus:border-green-600'>
+                <Select value={filters.workerType} onChange={setFilter("workerType")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none transition focus:border-green-600'>
                   <option value=''>All Types</option>
                   {optionList(options.data?.workerTypes)}
                 </Select>
@@ -438,11 +438,11 @@ const WorkerManagement = () => {
                       STATUS
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Status
                 </label>
 
-                <Select value={filters.workerStatus} onChange={setFilter("workerStatus")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-700 outline-none transition focus:border-green-600'>
+                <Select value={filters.workerStatus} onChange={setFilter("workerStatus")} className='h-9 w-full rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-700 outline-none transition focus:border-green-600'>
                   <option value=''>All Status</option>
                   {optionList(options.data?.statuses)}
                 </Select>
@@ -452,7 +452,7 @@ const WorkerManagement = () => {
                       SEARCH
                   ================================================== */}
               <div>
-                <label className='mb-1 block text-[11px] font-medium text-gray-600'>
+                <label className='mb-1 block text-[13px] font-medium text-gray-600'>
                   Search Worker
                 </label>
 
@@ -469,7 +469,7 @@ const WorkerManagement = () => {
                     placeholder={
                       workerManagementData.filters.search.placeholder
                     }
-                    className='h-9 w-full rounded-lg border border-gray-300 pl-8 pr-2 text-xs text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-green-600'
+                    className='h-9 w-full rounded-lg border border-gray-300 pl-8 pr-2 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-green-600'
                   />
                 </div>
               </div>
@@ -503,7 +503,7 @@ const WorkerManagement = () => {
                     {workerManagementData.tableHeaders.map((header) => (
                       <th
                         key={header.id}
-                        className='whitespace-nowrap px-3 py-2.5 text-left text-[10px] font-semibold text-gray-600'
+                        className='whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold text-gray-600'
                       >
                         {header.label}
                       </th>
@@ -532,10 +532,10 @@ const WorkerManagement = () => {
                         onClick={() => setSelectedId(worker.id)}
                         className={`cursor-pointer border-b border-gray-100 transition hover:bg-gray-50 ${worker.id === shownId ? "bg-green-50/60" : ""}`}
                       >
-                        <td className='px-3 py-2.5 text-[10px] text-gray-600'>{(page - 1) * PER_PAGE + index + 1}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] font-medium text-gray-700'>{worker.workerId}</td>
+                        <td className='px-3 py-2.5 text-xs text-gray-600'>{(page - 1) * PER_PAGE + index + 1}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs font-medium text-gray-700'>{worker.workerId}</td>
                         <td className='px-3 py-2.5'>
-                          <div className='flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-100 text-[10px] font-semibold text-gray-500'>
+                          <div className='flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-500'>
                             {worker.workerPhotoUrl ? (
                               <img src={worker.workerPhotoUrl} alt={worker.workerName} className='h-full w-full object-cover' />
                             ) : (
@@ -543,15 +543,15 @@ const WorkerManagement = () => {
                             )}
                           </div>
                         </td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] font-medium text-gray-700'>{worker.workerName}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-600'>{orDash(worker.fathersName)}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-600'>{orDash(worker.jobTaskLabel)}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-600'>{orDash(worker.sectionLabel)}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-600'>{orDash(worker.mobileNo)}</td>
-                        <td className='whitespace-nowrap px-3 py-2.5 text-[10px] text-gray-600'>{orDash(worker.joinDate)}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs font-medium text-gray-700'>{worker.workerName}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs text-gray-600'>{orDash(worker.fathersName)}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs text-gray-600'>{orDash(worker.jobTaskLabel)}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs text-gray-600'>{orDash(worker.sectionLabel)}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs text-gray-600'>{orDash(worker.mobileNo)}</td>
+                        <td className='whitespace-nowrap px-3 py-2.5 text-xs text-gray-600'>{orDash(worker.joinDate)}</td>
                         <td className='px-3 py-2.5'>
                           <span
-                            className={`whitespace-nowrap rounded-md px-2 py-1 text-[9px] font-medium ${
+                            className={`whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium ${
                               statusStyleMap[worker.workerStatusLabel] || "bg-gray-100 text-gray-600"
                             }`}
                           >
@@ -601,7 +601,7 @@ const WorkerManagement = () => {
                 ================================================== */}
             <div className='mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
               {/* SHOWING INFO */}
-              <p className='text-[11px] text-gray-500'>
+              <p className='text-[13px] text-gray-500'>
                 Showing{" "}
                 <span className='font-medium text-gray-700'>{from}</span>{" "}
                 to <span className='font-medium text-gray-700'>{to}</span> of{" "}
@@ -619,7 +619,7 @@ const WorkerManagement = () => {
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <span className='flex h-7 min-w-7 items-center justify-center rounded-md bg-green-700 px-2 text-xs font-medium text-white'>
+                <span className='flex h-7 min-w-7 items-center justify-center rounded-md bg-green-700 px-2 text-sm font-medium text-white'>
                   {page} / {totalPages}
                 </span>
                 <button
@@ -645,13 +645,13 @@ const WorkerManagement = () => {
                     PROFILE HEADER
                 ================================================== */}
             <div className='flex items-center justify-between'>
-              <h2 className='text-sm font-semibold text-green-700'>
+              <h2 className='text-[15px] font-semibold text-green-700'>
                 Worker Profile
               </h2>
 
               {/* STATUS */}
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-medium ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
                   pf.status === "Active"
                     ? "bg-green-50 text-green-700"
                     : "bg-orange-50 text-orange-600"
@@ -686,7 +686,7 @@ const WorkerManagement = () => {
                 </h3>
 
                 {/* WORKER ID */}
-                <p className='mt-0.5 text-[10px] font-medium text-gray-500'>
+                <p className='mt-0.5 text-xs font-medium text-gray-500'>
                   {pf.workerId}
                 </p>
 
@@ -697,7 +697,7 @@ const WorkerManagement = () => {
                     className='shrink-0 text-green-700'
                   />
 
-                  <span className='truncate text-[10px] text-gray-600'>
+                  <span className='truncate text-xs text-gray-600'>
                     {pf.jobTaskLabel}
                   </span>
                 </div>
@@ -706,7 +706,7 @@ const WorkerManagement = () => {
                 <div className='mt-1.5 flex items-center gap-2'>
                   <MapPin size={13} className='shrink-0 text-green-700' />
 
-                  <span className='truncate text-[10px] text-gray-600'>
+                  <span className='truncate text-xs text-gray-600'>
                     {pf.sectionLabel}
                   </span>
                 </div>
@@ -715,7 +715,7 @@ const WorkerManagement = () => {
                 <div className='mt-1.5 flex items-center gap-2'>
                   <Phone size={13} className='shrink-0 text-green-700' />
 
-                  <span className='text-[10px] text-gray-600'>
+                  <span className='text-xs text-gray-600'>
                     {pf.mobileNo}
                   </span>
                 </div>
@@ -724,7 +724,7 @@ const WorkerManagement = () => {
                 <div className='mt-1.5 flex items-center gap-2'>
                   <Mail size={13} className='shrink-0 text-green-700' />
 
-                  <span className='truncate text-[10px] text-gray-600'>
+                  <span className='truncate text-xs text-gray-600'>
                     {pf.personalEmail}
                   </span>
                 </div>
@@ -733,11 +733,11 @@ const WorkerManagement = () => {
                 <div className='mt-1.5 flex items-center gap-2'>
                   <Calendar size={13} className='shrink-0 text-green-700' />
 
-                  <span className='text-[10px] text-gray-600'>
+                  <span className='text-xs text-gray-600'>
                     {pf.joinDate}
                   </span>
 
-                  <span className='text-[9px] text-gray-400'>Join Date</span>
+                  <span className='text-[11px] text-gray-400'>Join Date</span>
                 </div>
               </div>
             </div>
@@ -751,7 +751,7 @@ const WorkerManagement = () => {
                   <button
                     key={tab.id}
                     type='button'
-                    className={`whitespace-nowrap px-2.5 py-2 text-[9px] font-medium transition ${
+                    className={`whitespace-nowrap px-2.5 py-2 text-[11px] font-medium transition ${
                       index === 0
                         ? "border-b-2 border-green-700 text-green-700"
                         : "text-gray-500 hover:text-green-700"
@@ -769,7 +769,7 @@ const WorkerManagement = () => {
             <div className='mt-4'>
               <div className='space-y-2.5'>
                 {/* FATHER NAME */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Father's Name</span>
 
                   <span className='text-gray-400'>:</span>
@@ -780,7 +780,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* MOTHER NAME */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Mother's Name</span>
 
                   <span className='text-gray-400'>:</span>
@@ -791,7 +791,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* DATE OF BIRTH */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Date of Birth</span>
 
                   <span className='text-gray-400'>:</span>
@@ -804,7 +804,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* GENDER */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Gender</span>
 
                   <span className='text-gray-400'>:</span>
@@ -815,7 +815,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* BLOOD GROUP */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Blood Group</span>
 
                   <span className='text-gray-400'>:</span>
@@ -826,7 +826,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* MARITAL STATUS */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Marital Status</span>
 
                   <span className='text-gray-400'>:</span>
@@ -839,7 +839,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* NID */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>National ID No.</span>
 
                   <span className='text-gray-400'>:</span>
@@ -850,7 +850,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* MOBILE */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Mobile No.</span>
 
                   <span className='text-gray-400'>:</span>
@@ -861,7 +861,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* PRESENT ADDRESS */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Present Address</span>
 
                   <span className='text-gray-400'>:</span>
@@ -874,7 +874,7 @@ const WorkerManagement = () => {
                 </div>
 
                 {/* PERMANENT ADDRESS */}
-                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-[10px]'>
+                <div className='grid grid-cols-[105px_10px_1fr] gap-1 text-xs'>
                   <span className='text-gray-600'>Permanent Address</span>
 
                   <span className='text-gray-400'>:</span>
@@ -900,7 +900,7 @@ const WorkerManagement = () => {
             ====================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-2 shadow-sm min-[1280px]:max-[1365px]:col-span-4 min-[1366px]:col-span-3'>
           {/* HEADER */}
-          <h3 className='text-sm font-semibold text-green-700'>
+          <h3 className='text-[15px] font-semibold text-green-700'>
             Category Wise Workers
           </h3>
 
@@ -957,13 +957,13 @@ const WorkerManagement = () => {
                       }}
                     />
 
-                    <span className='truncate text-[10px] font-medium text-gray-600'>
+                    <span className='truncate text-xs font-medium text-gray-600'>
                       {item.name}
                     </span>
                   </div>
 
                   {/* VALUE */}
-                  <span className='whitespace-nowrap text-[10px] font-medium text-gray-700'>
+                  <span className='whitespace-nowrap text-xs font-medium text-gray-700'>
                     {Number(item.value).toLocaleString()}{" "}
                     <span className='text-gray-400'>({item.percentage}%)</span>
                   </span>
@@ -978,7 +978,7 @@ const WorkerManagement = () => {
             ====================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm min-[1280px]:max-[1365px]:col-span-4 min-[1366px]:col-span-3'>
           {/* HEADER */}
-          <h3 className='text-sm font-semibold text-green-700'>
+          <h3 className='text-[15px] font-semibold text-green-700'>
             Section Wise Distribution
           </h3>
 
@@ -988,7 +988,7 @@ const WorkerManagement = () => {
               <div key={item.id} className='flex items-center gap-3'>
                 {/* SECTION NAME */}
                 <div className='w-[82px] shrink-0'>
-                  <span className='text-[10px] font-medium text-gray-600'>
+                  <span className='text-xs font-medium text-gray-600'>
                     {item.name}
                   </span>
                 </div>
@@ -1007,7 +1007,7 @@ const WorkerManagement = () => {
 
                 {/* VALUE */}
                 <div className='w-9 shrink-0 text-right'>
-                  <span className='text-[10px] font-semibold text-gray-700'>
+                  <span className='text-xs font-semibold text-gray-700'>
                     {Number(item.value).toLocaleString()}
                   </span>
                 </div>
@@ -1021,7 +1021,7 @@ const WorkerManagement = () => {
             ====================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm min-[1280px]:max-[1365px]:col-span-4 min-[1366px]:col-span-2'>
           {/* HEADER */}
-          <h3 className='text-sm font-semibold text-green-700'>Worker Types</h3>
+          <h3 className='text-[15px] font-semibold text-green-700'>Worker Types</h3>
 
           {/* WORKER TYPE LIST */}
           <div className='mt-5 space-y-4'>
@@ -1041,18 +1041,18 @@ const WorkerManagement = () => {
                     </div>
 
                     {/* NAME */}
-                    <span className='truncate text-[10px] font-medium text-gray-600'>
+                    <span className='truncate text-xs font-medium text-gray-600'>
                       {item.name}
                     </span>
                   </div>
 
                   {/* RIGHT SIDE */}
                   <div className='whitespace-nowrap text-right'>
-                    <span className='text-[10px] font-semibold text-gray-700'>
+                    <span className='text-xs font-semibold text-gray-700'>
                       {Number(item.value).toLocaleString()}
                     </span>
 
-                    <span className='ml-1 text-[9px] text-gray-400'>
+                    <span className='ml-1 text-[11px] text-gray-400'>
                       ({item.percentage}%)
                     </span>
                   </div>
@@ -1067,7 +1067,7 @@ const WorkerManagement = () => {
             ====================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm min-[1280px]:max-[1365px]:col-span-12 min-[1366px]:col-span-4'>
           {/* HEADER */}
-          <h3 className='text-sm font-semibold text-green-700'>
+          <h3 className='text-[15px] font-semibold text-green-700'>
             Recent Joinees
           </h3>
 
@@ -1077,15 +1077,15 @@ const WorkerManagement = () => {
               {/* TABLE HEADER */}
               <thead className='bg-gray-50'>
                 <tr>
-                  <th className='border border-gray-300 px-3 py-2 text-left text-[9px] font-semibold text-gray-600'>
+                  <th className='border border-gray-300 px-3 py-2 text-left text-[11px] font-semibold text-gray-600'>
                     Worker ID
                   </th>
 
-                  <th className='border border-gray-300 px-3 py-2 text-left text-[9px] font-semibold text-gray-600'>
+                  <th className='border border-gray-300 px-3 py-2 text-left text-[11px] font-semibold text-gray-600'>
                     Worker Name
                   </th>
 
-                  <th className='border border-gray-300 px-3 py-2 text-right text-[9px] font-semibold text-gray-600'>
+                  <th className='border border-gray-300 px-3 py-2 text-right text-[11px] font-semibold text-gray-600'>
                     Join Date
                   </th>
                 </tr>
@@ -1096,17 +1096,17 @@ const WorkerManagement = () => {
                 {recentJoinees.map((worker) => (
                   <tr key={worker.id} className='transition hover:bg-gray-50'>
                     {/* WORKER ID */}
-                    <td className='border border-gray-300 px-3 py-1.5 text-[9px] text-gray-600'>
+                    <td className='border border-gray-300 px-3 py-1.5 text-[11px] text-gray-600'>
                       {worker.workerId}
                     </td>
 
                     {/* WORKER NAME */}
-                    <td className='border border-gray-300 px-3 py-1.5 text-[9px] font-medium text-gray-700'>
+                    <td className='border border-gray-300 px-3 py-1.5 text-[11px] font-medium text-gray-700'>
                       {worker.workerName}
                     </td>
 
                     {/* JOIN DATE */}
-                    <td className='border border-gray-300 px-3 py-1.5 text-right text-[9px] text-gray-600'>
+                    <td className='border border-gray-300 px-3 py-1.5 text-right text-[11px] text-gray-600'>
                       {worker.joinDate}
                     </td>
                   </tr>
@@ -1118,7 +1118,7 @@ const WorkerManagement = () => {
           {/* VIEW ALL */}
           <button
             type='button'
-            className='mt-2 cursor-pointer h-7 w-full rounded-md border border-gray-300 text-[9px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
+            className='mt-2 cursor-pointer h-7 w-full rounded-md border border-gray-300 text-[11px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
           >
             View All
           </button>
@@ -1134,7 +1134,7 @@ const WorkerManagement = () => {
                 DOCUMENTS
             ==================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm xl:col-span-4'>
-          <h3 className='text-sm font-semibold text-green-700'>Documents</h3>
+          <h3 className='text-[15px] font-semibold text-green-700'>Documents</h3>
 
           <div className='mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5'>
             {documents.map((document) => {
@@ -1146,7 +1146,7 @@ const WorkerManagement = () => {
                   className='flex min-w-0 flex-col items-center rounded-lg border border-gray-200 px-2 py-3 text-center'
                 >
                   {/* DOCUMENT NAME */}
-                  <span className='line-clamp-2 text-[8px] font-medium text-gray-600'>
+                  <span className='line-clamp-2 text-[10px] font-medium text-gray-600'>
                     {document.name}
                   </span>
 
@@ -1156,7 +1156,7 @@ const WorkerManagement = () => {
                   </div>
 
                   {/* STATUS */}
-                  <span className={`mt-1.5 text-[8px] ${document.status === "Uploaded" ? "text-green-700" : "text-gray-500"}`}>
+                  <span className={`mt-1.5 text-[10px] ${document.status === "Uploaded" ? "text-green-700" : "text-gray-500"}`}>
                     {document.status}
                   </span>
                 </div>
@@ -1165,7 +1165,7 @@ const WorkerManagement = () => {
           </div>
 
           {/* NOTE */}
-          <p className='mt-3 text-[9px] text-gray-400'>
+          <p className='mt-3 text-[11px] text-gray-400'>
             Note: Maximum file size 2MB for each file.
           </p>
         </div>
@@ -1174,7 +1174,7 @@ const WorkerManagement = () => {
                 ATTENDANCE OVERVIEW
             ==================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm xl:col-span-4'>
-          <h3 className='text-sm font-semibold text-green-700'>
+          <h3 className='text-[15px] font-semibold text-green-700'>
             {attendanceOverview.title}
           </h3>
 
@@ -1192,7 +1192,7 @@ const WorkerManagement = () => {
                 }}
               >
                 <div className='flex h-7 w-7 items-center justify-center rounded-full bg-white'>
-                  <span className='text-[8px] font-semibold text-gray-700'>
+                  <span className='text-[10px] font-semibold text-gray-700'>
                     {attendanceOverview.present.percentage}
                     %
                   </span>
@@ -1200,9 +1200,9 @@ const WorkerManagement = () => {
               </div>
 
               <div className='min-w-0'>
-                <p className='text-[8px] text-gray-500'>Present</p>
+                <p className='text-[10px] text-gray-500'>Present</p>
 
-                <p className='text-[9px] font-semibold text-gray-700'>
+                <p className='text-[11px] font-semibold text-gray-700'>
                   {Number(
                     attendanceOverview.present.value,
                   ).toLocaleString()}
@@ -1222,16 +1222,16 @@ const WorkerManagement = () => {
                 }}
               >
                 <div className='flex h-7 w-7 items-center justify-center rounded-full bg-white'>
-                  <span className='text-[8px] font-semibold text-gray-700'>
+                  <span className='text-[10px] font-semibold text-gray-700'>
                     {attendanceOverview.absent.percentage}%
                   </span>
                 </div>
               </div>
 
               <div className='min-w-0'>
-                <p className='text-[8px] text-gray-500'>Absent</p>
+                <p className='text-[10px] text-gray-500'>Absent</p>
 
-                <p className='text-[9px] font-semibold text-gray-700'>
+                <p className='text-[11px] font-semibold text-gray-700'>
                   {Number(
                     attendanceOverview.absent.value,
                   ).toLocaleString()}
@@ -1251,16 +1251,16 @@ const WorkerManagement = () => {
                 }}
               >
                 <div className='flex h-7 w-7 items-center justify-center rounded-full bg-white'>
-                  <span className='text-[8px] font-semibold text-gray-700'>
+                  <span className='text-[10px] font-semibold text-gray-700'>
                     {attendanceOverview.leave.percentage}%
                   </span>
                 </div>
               </div>
 
               <div className='min-w-0'>
-                <p className='text-[8px] text-gray-500'>Leave</p>
+                <p className='text-[10px] text-gray-500'>Leave</p>
 
-                <p className='text-[9px] font-semibold text-gray-700'>
+                <p className='text-[11px] font-semibold text-gray-700'>
                   {Number(
                     attendanceOverview.leave.value,
                   ).toLocaleString()}
@@ -1272,7 +1272,7 @@ const WorkerManagement = () => {
           {/* ATTENDANCE REPORT BUTTON */}
           <button
             type='button'
-            className='mx-auto cursor-pointer mt-4 block rounded-md border border-gray-300 px-4 py-1.5 text-[9px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
+            className='mx-auto cursor-pointer mt-4 block rounded-md border border-gray-300 px-4 py-1.5 text-[11px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
           >
             {attendanceOverview.buttonText}
           </button>
@@ -1282,7 +1282,7 @@ const WorkerManagement = () => {
                 ACTION SHORTCUTS
             ==================================================== */}
         <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm xl:col-span-4'>
-          <h3 className='text-sm font-semibold text-green-700'>
+          <h3 className='text-[15px] font-semibold text-green-700'>
             Action Shortcuts
           </h3>
 
@@ -1302,7 +1302,7 @@ const WorkerManagement = () => {
                   </div>
 
                   {/* LABEL */}
-                  <span className='text-center text-[8px] font-medium leading-3 text-gray-600 group-hover:text-green-700'>
+                  <span className='text-center text-[10px] font-medium leading-3 text-gray-600 group-hover:text-green-700'>
                     {action.name}
                   </span>
                 </button>

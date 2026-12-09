@@ -81,7 +81,7 @@ function ImagePicker({ field, register, files, savedUrl, error }) {
   const shown = preview || (files?.[0] && !error ? null : savedUrl);
   return (
     <div className='min-w-0'>
-      <label className='block text-xs font-medium text-gray-700 text-center mb-2'>
+      <label className='block text-sm font-medium text-gray-700 text-center mb-2'>
         {field.label}
         {field.required && <span className='text-red-500'> *</span>}
       </label>
@@ -95,7 +95,7 @@ function ImagePicker({ field, register, files, savedUrl, error }) {
             <Sprout size={48} strokeWidth={1.5} className='text-green-600' />
           )}
         </div>
-        <label className='mt-3 flex items-center justify-center gap-2 border border-gray-300 rounded-md px-3 py-2 text-xs font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition'>
+        <label className='mt-3 flex items-center justify-center gap-2 border border-gray-300 rounded-md px-3 py-2 text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-50 transition'>
           <Upload size={14} />
           {files?.[0] ? "Change" : field.buttonText}
           <input
@@ -105,8 +105,8 @@ function ImagePicker({ field, register, files, savedUrl, error }) {
             className='hidden'
           />
         </label>
-        {files?.[0] && !error && <p className='mt-2 truncate text-center text-[10px] text-green-700'>{files[0].name} (ready to save)</p>}
-        {error ? <p className='text-red-500 text-[10px] text-center mt-2'>{error.message}</p> : <p className='text-[10px] text-gray-500 text-center mt-2'>{field.note}</p>}
+        {files?.[0] && !error && <p className='mt-2 truncate text-center text-xs text-green-700'>{files[0].name} (ready to save)</p>}
+        {error ? <p className='text-red-500 text-xs text-center mt-2'>{error.message}</p> : <p className='text-xs text-gray-500 text-center mt-2'>{field.note}</p>}
       </div>
     </div>
   );
@@ -117,10 +117,10 @@ function DocumentBox({ field, register, files, savedUrl, error }) {
   const picked = files?.[0];
   return (
     <div className={`border rounded-md p-2 flex flex-col items-center justify-center text-center min-h-[72px] ${error ? "border-red-500" : "border-gray-200"}`}>
-      <p className='text-[9px] font-medium text-gray-700 mb-2 leading-tight'>{field.label}</p>
+      <p className='text-[11px] font-medium text-gray-700 mb-2 leading-tight'>{field.label}</p>
       <label htmlFor={field.name} className='cursor-pointer flex flex-col items-center justify-center'>
         {picked && !error ? <CheckCircle size={14} className='text-green-600 mb-1' /> : <Upload size={14} className='text-gray-500 mb-1' />}
-        <span className='text-[9px] text-gray-600'>{picked ? "Change" : savedUrl ? "Replace" : "Upload"}</span>
+        <span className='text-[11px] text-gray-600'>{picked ? "Change" : savedUrl ? "Replace" : "Upload"}</span>
       </label>
       <input
         id={field.name}
@@ -130,19 +130,19 @@ function DocumentBox({ field, register, files, savedUrl, error }) {
         {...register(field.name, { validate: checkFile(field.maxSize, isDocument, "Only PDF, JPG or PNG files are allowed.") })}
       />
       {picked && !error && (
-        <p className='mt-1 max-w-full truncate text-[8px] text-green-700' title={picked.name}>
+        <p className='mt-1 max-w-full truncate text-[10px] text-green-700' title={picked.name}>
           {picked.name}
         </p>
       )}
       {!picked && savedUrl && (
-        <p className='mt-1 text-[8px] text-green-700'>
+        <p className='mt-1 text-[10px] text-green-700'>
           Uploaded{" "}
           <a href={savedUrl} target='_blank' rel='noreferrer' className='underline'>
             View
           </a>
         </p>
       )}
-      {error && <p className='text-red-500 text-[8px] mt-1'>{error.message}</p>}
+      {error && <p className='text-red-500 text-[10px] mt-1'>{error.message}</p>}
     </div>
   );
 }
@@ -211,7 +211,7 @@ const AddNewContractor = () => {
 
       {/* FORM START */}
       {/* Nest Hub Max (1280 to 1365 px): the small text is one step larger */}
-      <form onSubmit={handleSubmit(onSubmit)} className='min-[1280px]:max-[1365px]:[&_.text-xs]:text-sm min-[1280px]:max-[1365px]:[&_.text-\[10px\]]:text-xs min-[1280px]:max-[1365px]:[&_.text-\[9px\]]:text-[11px] min-[1280px]:max-[1365px]:[&_.text-\[8px\]]:text-[10px]'>
+      <form onSubmit={handleSubmit(onSubmit)}>
         {/* ================= ROW 1 ================= */}
         <div className='grid grid-cols-12 gap-2'>
           {/* ===== LEFT SIDE (2 CARD SAME ROW) ===== */}
@@ -237,7 +237,7 @@ const AddNewContractor = () => {
                       }`}
                     >
                       {/* LABEL */}
-                      <label className='mb-1 flex min-h-8 items-end text-xs font-medium leading-4 text-gray-700'>
+                      <label className='mb-1 flex min-h-8 items-end text-sm font-medium leading-4 text-gray-700'>
                         <span>
                           {field.label}
                           {field.required && <span className='text-red-500'> *</span>}
@@ -254,7 +254,7 @@ const AddNewContractor = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                         />
                       )}
 
@@ -264,7 +264,7 @@ const AddNewContractor = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                         >
                           <option value=''>Select {field.label}</option>
 
@@ -284,13 +284,13 @@ const AddNewContractor = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                          className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                         />
                       )}
 
                       {/* ERROR */}
                       {errors?.[field.name] && (
-                        <p className='text-red-500 text-[10px] mt-1'>
+                        <p className='text-red-500 text-xs mt-1'>
                           {errors[field.name]?.message}
                         </p>
                       )}
@@ -320,7 +320,7 @@ const AddNewContractor = () => {
                   .map((field) => (
                     <div key={field.name} className='col-span-12 md:col-span-4'>
                       {/* LABEL */}
-                      <label className='block text-xs font-medium text-gray-700 mb-1'>
+                      <label className='block text-sm font-medium text-gray-700 mb-1'>
                         {field.label}
 
                         {field.required && (
@@ -335,12 +335,12 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
 
                       {/* ERROR */}
                       {errors?.[field.name] && (
-                        <p className='text-red-500 text-[10px] mt-1'>
+                        <p className='text-red-500 text-xs mt-1'>
                           {errors[field.name]?.message}
                         </p>
                       )}
@@ -350,14 +350,14 @@ const AddNewContractor = () => {
 
               {/* ================= PRESENT ADDRESS ================= */}
               <div className='mt-4'>
-                <h4 className='text-xs font-semibold text-gray-700 mb-2'>
+                <h4 className='text-sm font-semibold text-gray-700 mb-2'>
                   Present Address
                 </h4>
 
                 <div className='grid grid-cols-12 gap-3'>
                   {/* ADDRESS */}
                   <div className='col-span-12 md:col-span-6'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Address
                       <span className='text-red-500'> *</span>
                     </label>
@@ -368,11 +368,11 @@ const AddNewContractor = () => {
                       {...register("presentAddress", {
                         required: "Required",
                       })}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     />
 
                     {errors?.presentAddress && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors.presentAddress.message}
                       </p>
                     )}
@@ -380,7 +380,7 @@ const AddNewContractor = () => {
 
                   {/* DISTRICT */}
                   <div className='col-span-12 md:col-span-3'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       District
                       <span className='text-red-500'> *</span>
                     </label>
@@ -389,7 +389,7 @@ const AddNewContractor = () => {
                       {...register("presentDistrict", {
                         required: "Required",
                       })}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     >
                       <option value=''>Select District</option>
 
@@ -403,7 +403,7 @@ const AddNewContractor = () => {
                     </Select>
 
                     {errors?.presentDistrict && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors.presentDistrict.message}
                       </p>
                     )}
@@ -411,7 +411,7 @@ const AddNewContractor = () => {
 
                   {/* UPAZILA */}
                   <div className='col-span-12 md:col-span-3'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Upazila
                       <span className='text-red-500'> *</span>
                     </label>
@@ -420,7 +420,7 @@ const AddNewContractor = () => {
                       {...register("presentUpazila", {
                         required: "Required",
                       })}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     >
                       <option value=''>Select Upazila</option>
 
@@ -434,7 +434,7 @@ const AddNewContractor = () => {
                     </Select>
 
                     {errors?.presentUpazila && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors.presentUpazila.message}
                       </p>
                     )}
@@ -442,7 +442,7 @@ const AddNewContractor = () => {
 
                   {/* POSTAL CODE */}
                   <div className='col-span-12 md:col-span-4'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Postal Code
                     </label>
 
@@ -450,7 +450,7 @@ const AddNewContractor = () => {
                       type='text'
                       placeholder='Enter Postal Code'
                       {...register("presentPostalCode")}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     />
                   </div>
                 </div>
@@ -465,21 +465,21 @@ const AddNewContractor = () => {
                   className='w-3.5 h-3.5 accent-green-600'
                 />
 
-                <label htmlFor='sameAsPresent' className='text-xs text-gray-600'>
+                <label htmlFor='sameAsPresent' className='text-sm text-gray-600'>
                   Same as Present Address
                 </label>
               </div>
 
               {/* ================= PERMANENT ADDRESS ================= */}
               <div className='mt-4'>
-                <h4 className='text-xs font-semibold text-gray-700 mb-2'>
+                <h4 className='text-sm font-semibold text-gray-700 mb-2'>
                   Permanent Address
                 </h4>
 
                 <div className='grid grid-cols-12 gap-3'>
                   {/* ADDRESS */}
                   <div className='col-span-12 md:col-span-6'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Address
                     </label>
 
@@ -488,20 +488,20 @@ const AddNewContractor = () => {
                       placeholder='Enter Permanent Address'
                       readOnly={same}
                       {...register("permanentAddress")}
-                      className={`w-full border border-gray-300 rounded-md px-3 py-2 text-xs resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100${lockedClass}`}
+                      className={`w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100${lockedClass}`}
                     />
                   </div>
 
                   {/* DISTRICT */}
                   <div className='col-span-12 md:col-span-3'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       District
                     </label>
 
                     <div inert={same} className={same ? "opacity-60" : ""}>
                     <Select
                       {...register("permanentDistrict")}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     >
                       <option value=''>Select District</option>
 
@@ -518,14 +518,14 @@ const AddNewContractor = () => {
 
                   {/* UPAZILA */}
                   <div className='col-span-12 md:col-span-3'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Upazila
                     </label>
 
                     <div inert={same} className={same ? "opacity-60" : ""}>
                     <Select
                       {...register("permanentUpazila")}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     >
                       <option value=''>Select Upazila</option>
 
@@ -542,7 +542,7 @@ const AddNewContractor = () => {
 
                   {/* POSTAL CODE */}
                   <div className='col-span-12 md:col-span-4'>
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       Postal Code
                     </label>
 
@@ -551,7 +551,7 @@ const AddNewContractor = () => {
                       placeholder='Enter Postal Code'
                       readOnly={same}
                       {...register("permanentPostalCode")}
-                      className={`w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100${lockedClass}`}
+                      className={`w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100${lockedClass}`}
                     />
                   </div>
                 </div>
@@ -599,7 +599,7 @@ const AddNewContractor = () => {
                   (field) => (
                     <div key={field.name} className='col-span-12 md:col-span-6'>
                       {/* LABEL */}
-                      <label className='block text-xs font-medium text-gray-700 mb-1'>
+                      <label className='block text-sm font-medium text-gray-700 mb-1'>
                         {field.label}
 
                         {field.required && (
@@ -614,12 +614,12 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
 
                       {/* ERROR */}
                       {errors?.[field.name] && (
-                        <p className='text-red-500 text-[10px] mt-1'>
+                        <p className='text-red-500 text-xs mt-1'>
                           {errors[field.name]?.message}
                         </p>
                       )}
@@ -646,7 +646,7 @@ const AddNewContractor = () => {
                 (field) => (
                   <div key={field.name} className='col-span-12 md:col-span-4'>
                     {/* LABEL */}
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       {field.label}
 
                       {field.required && (
@@ -661,12 +661,12 @@ const AddNewContractor = () => {
                       {...register(field.name, {
                         required: field.required ? "Required" : false,
                       })}
-                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                      className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                     />
 
                     {/* ERROR */}
                     {errors?.[field.name] && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors[field.name]?.message}
                       </p>
                     )}
@@ -689,7 +689,7 @@ const AddNewContractor = () => {
                 (field) => (
                   <div key={field.name} className='col-span-12 md:col-span-4'>
                     {/* LABEL */}
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       {field.label}
 
                       {field.required && (
@@ -708,7 +708,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
                     )}
 
@@ -718,7 +718,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       >
                         <option value=''>Select {field.label}</option>
 
@@ -735,7 +735,7 @@ const AddNewContractor = () => {
 
                     {/* ERROR */}
                     {errors?.[field.name] && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors[field.name]?.message}
                       </p>
                     )}
@@ -758,7 +758,7 @@ const AddNewContractor = () => {
                 (field) => (
                   <div key={field.name} className='col-span-12 md:col-span-6'>
                     {/* LABEL */}
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       {field.label}
 
                       {field.required && (
@@ -775,7 +775,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
                     )}
 
@@ -785,7 +785,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       >
                         <option value=''>Select {field.label}</option>
 
@@ -801,7 +801,7 @@ const AddNewContractor = () => {
 
                     {/* ERROR */}
                     {errors?.[field.name] && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors[field.name]?.message}
                       </p>
                     )}
@@ -836,7 +836,7 @@ const AddNewContractor = () => {
             </div>
 
             {/* NOTE */}
-            <p className='text-[9px] text-gray-500 mt-3'>
+            <p className='text-[11px] text-gray-500 mt-3'>
               Note: {contractorManagementData.documentUploadNote}
             </p>
           </div>
@@ -871,7 +871,7 @@ const AddNewContractor = () => {
             }
           `}
                   >
-                    <label className='block text-xs font-medium text-gray-700 mb-1'>
+                    <label className='block text-sm font-medium text-gray-700 mb-1'>
                       {field.label}
 
                       {field.required && (
@@ -888,7 +888,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
                     )}
 
@@ -898,7 +898,7 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       >
                         <option value=''>Select {field.label}</option>
 
@@ -920,13 +920,13 @@ const AddNewContractor = () => {
                         {...register(field.name, {
                           required: field.required ? "Required" : false,
                         })}
-                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                        className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                       />
                     )}
 
                     {/* ERROR */}
                     {errors?.[field.name] && (
-                      <p className='text-red-500 text-[10px] mt-1'>
+                      <p className='text-red-500 text-xs mt-1'>
                         {errors[field.name]?.message}
                       </p>
                     )}
@@ -947,7 +947,7 @@ const AddNewContractor = () => {
             <div className='grid grid-cols-12 gap-2'>
               {/* Emergency Contact Name */}
               <div className='col-span-12 md:col-span-6'>
-                <label className='block text-xs font-medium text-gray-700 mb-1'>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>
                   Emergency Contact Name
                   <span className='text-red-500'> *</span>
                 </label>
@@ -958,11 +958,11 @@ const AddNewContractor = () => {
                   {...register("emergencyContactName", {
                     required: "Required",
                   })}
-                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                 />
 
                 {errors?.emergencyContactName && (
-                  <p className='text-red-500 text-[10px] mt-1'>
+                  <p className='text-red-500 text-xs mt-1'>
                     {errors.emergencyContactName.message}
                   </p>
                 )}
@@ -970,7 +970,7 @@ const AddNewContractor = () => {
 
               {/* Relation */}
               <div className='col-span-12 md:col-span-6'>
-                <label className='block text-xs font-medium text-gray-700 mb-1'>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>
                   Relation
                   <span className='text-red-500'> *</span>
                 </label>
@@ -979,7 +979,7 @@ const AddNewContractor = () => {
                   {...register("emergencyRelation", {
                     required: "Required",
                   })}
-                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                 >
                   <option value=''>Select Relation</option>
 
@@ -991,7 +991,7 @@ const AddNewContractor = () => {
                 </Select>
 
                 {errors?.emergencyRelation && (
-                  <p className='text-red-500 text-[10px] mt-1'>
+                  <p className='text-red-500 text-xs mt-1'>
                     {errors.emergencyRelation.message}
                   </p>
                 )}
@@ -999,7 +999,7 @@ const AddNewContractor = () => {
 
               {/* Mobile No. */}
               <div className='col-span-12 md:col-span-6'>
-                <label className='block text-xs font-medium text-gray-700 mb-1'>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>
                   Mobile No.
                   <span className='text-red-500'> *</span>
                 </label>
@@ -1010,11 +1010,11 @@ const AddNewContractor = () => {
                   {...register("emergencyMobile", {
                     required: "Required",
                   })}
-                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                 />
 
                 {errors?.emergencyMobile && (
-                  <p className='text-red-500 text-[10px] mt-1'>
+                  <p className='text-red-500 text-xs mt-1'>
                     {errors.emergencyMobile.message}
                   </p>
                 )}
@@ -1022,7 +1022,7 @@ const AddNewContractor = () => {
 
               {/* Alternate Mobile */}
               <div className='col-span-12 md:col-span-6'>
-                <label className='block text-xs font-medium text-gray-700 mb-1'>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>
                   Alternate Mobile
                 </label>
 
@@ -1030,13 +1030,13 @@ const AddNewContractor = () => {
                   type='text'
                   placeholder='01XXXXXXXXX'
                   {...register("emergencyAlternateMobile")}
-                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                 />
               </div>
 
               {/* Address */}
               <div className='col-span-12'>
-                <label className='block text-xs font-medium text-gray-700 mb-1'>
+                <label className='block text-sm font-medium text-gray-700 mb-1'>
                   Address
                 </label>
 
@@ -1044,7 +1044,7 @@ const AddNewContractor = () => {
                   rows='2'
                   placeholder='Enter Address'
                   {...register("emergencyAddress")}
-                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-xs resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                  className='w-full border border-gray-300 rounded-md px-3 py-2 text-sm resize-none outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                 />
               </div>
             </div>
@@ -1058,7 +1058,7 @@ const AddNewContractor = () => {
             <button
               type='button'
               onClick={() => reset(saved ? toForm(saved) : EMPTY_FORM)}
-              className='flex items-center cursor-pointer justify-center gap-1.5 border border-gray-300 bg-white text-gray-700 rounded-md px-4 py-2 text-xs font-medium hover:bg-gray-50 transition'
+              className='flex items-center cursor-pointer justify-center gap-1.5 border border-gray-300 bg-white text-gray-700 rounded-md px-4 py-2 text-sm font-medium hover:bg-gray-50 transition'
             >
               <RotateCcw size={14} />
               <span>Reset</span>
@@ -1069,7 +1069,7 @@ const AddNewContractor = () => {
               type='button'
               disabled={isSubmitting}
               onClick={handleSubmit(onSubmit)}
-              className='flex items-center cursor-pointer justify-center gap-1.5 border border-gray-300 bg-white text-gray-700 rounded-md px-4 py-2 text-xs font-medium hover:bg-gray-50 transition disabled:opacity-60'
+              className='flex items-center cursor-pointer justify-center gap-1.5 border border-gray-300 bg-white text-gray-700 rounded-md px-4 py-2 text-sm font-medium hover:bg-gray-50 transition disabled:opacity-60'
             >
               <FileText size={14} />
               <span>Save as Draft</span>
@@ -1079,7 +1079,7 @@ const AddNewContractor = () => {
             <button
               type='submit'
               disabled={isSubmitting}
-              className='flex cursor-pointer items-center justify-center gap-1.5 bg-green-700 hover:bg-green-800 text-white rounded-md px-4 py-2 text-xs font-medium transition disabled:opacity-60'
+              className='flex cursor-pointer items-center justify-center gap-1.5 bg-green-700 hover:bg-green-800 text-white rounded-md px-4 py-2 text-sm font-medium transition disabled:opacity-60'
             >
               <CheckCircle size={14} />
               <span>Save & Submit</span>

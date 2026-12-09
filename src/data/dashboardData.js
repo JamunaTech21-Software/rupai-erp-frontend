@@ -497,6 +497,11 @@ export const navSections = [
             path: "/user-activity-log",
           },
           {
+            id: "login-history",
+            label: "Login History",
+            path: "/login-history",
+          },
+          {
             id: "system-settings",
             label: "System Settings",
             path: "/system-settings",

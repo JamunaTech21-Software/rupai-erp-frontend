@@ -320,7 +320,7 @@ const BuyerSetup = () => {
           <div
             role={formOpen ? "dialog" : undefined}
             aria-modal={formOpen ? "true" : undefined}
-            className={formOpen ? "w-full max-w-3xl rounded-lg bg-white p-5 shadow-xl" : "rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}
+            className={formOpen ? "w-full max-w-3xl rounded-lg bg-white p-5 shadow-xl" : "h-full rounded-lg border border-slate-200 bg-white p-4 shadow-sm"}
           >
             {/* HEADER */}
 
@@ -677,7 +677,7 @@ const BuyerSetup = () => {
             RIGHT - BUYER LIST
         ================================================= */}
 
-        <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3'>
+        <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3 xl:flex xl:flex-col'>
           {/* HEADER */}
 
           <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
@@ -800,8 +800,11 @@ const BuyerSetup = () => {
               BUYER TABLE
           ================================================= */}
 
-          <div className='overflow-x-auto'>
-            <table className='w-full min-w-[1100px] text-xs'>
+          {/* On wide screens the 10 rows stretch to fill the card, level with the form. The box starts at the table's full
+              height (never shrinks), so the rows are never cut off or scrolled up and down. max-h-none opts out of the
+              global 70vh table-box cap in index.css. */}
+          <div className='max-h-none overflow-x-auto overflow-y-hidden xl:flex xl:flex-[1_0_auto] xl:flex-col'>
+            <table className='w-full min-w-[1100px] text-xs xl:flex-[1_0_auto]'>
               <thead className='bg-slate-50'>
                 <tr>
                   {buyerTableHeaders.map((header) => (

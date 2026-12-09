@@ -14,6 +14,7 @@ function lazyPage(load) {
 
 const Dashboard = lazyPage(() => import("./pages/Dashboard"));
 const UserManagement = lazyPage(() => import("./pages/UserAdministration/UserManagement"));
+const LoginHistory = lazyPage(() => import("./pages/UserAdministration/LoginHistory"));
 const EstateProfile = lazyPage(() => import("./pages/EstateManagement/EstateProfile"));
 const EstateProfileList = lazyPage(() => import("./pages/EstateManagement/EstateProfileList"));
 const ApprovalDashboard = lazyPage(() => import("./pages/Approval/ApprovalDashboard"));
@@ -670,6 +671,14 @@ const router = createBrowserRouter([
         element: <Page><UserManagement /></Page>,
         handle: {
           title: "User Management",
+        },
+      },
+      // RP1-309
+      {
+        path: "login-history",
+        element: <Page><LoginHistory /></Page>,
+        handle: {
+          title: "Login History",
         },
       },
     ],
