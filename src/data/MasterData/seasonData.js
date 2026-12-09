@@ -331,6 +331,14 @@ export const seasonData = {
       },
 
       {
+        name: "status",
+        label: "Status",
+        type: "select",
+        placeholder: "Select status",
+        required: true,
+      },
+
+      {
         name: "startDate",
         label: "Start Date",
         type: "date",
@@ -343,14 +351,6 @@ export const seasonData = {
         label: "End Date",
         type: "date",
         placeholder: "Select end date",
-        required: true,
-      },
-
-      {
-        name: "status",
-        label: "Status",
-        type: "select",
-        placeholder: "Select status",
         required: true,
       },
     ],

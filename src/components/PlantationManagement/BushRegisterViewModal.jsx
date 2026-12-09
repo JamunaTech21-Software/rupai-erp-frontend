@@ -19,23 +19,23 @@ const fixed = (value, digits = 2) => (value === null || value === undefined || v
 const dmy = (iso) => (iso ? iso.slice(0, 10).split("-").reverse().join("/") : "-");
 const ROW_COLUMNS = [
   { label: "Row No.", render: (row) => row.rowNo },
-  { label: "From", align: "right", render: (row) => num(row.from) },
-  { label: "To", align: "right", render: (row) => num(row.to) },
-  { label: "Total", align: "right", render: (row) => num(row.totalBush) },
-  { label: "Productive", align: "right", render: (row) => num(row.productive) },
-  { label: "Dead", align: "right", render: (row) => num(row.dead) },
-  { label: "Missing", align: "right", render: (row) => num(row.missing) },
-  { label: "Gap %", align: "right", render: (row) => `${fixed(row.gap)}%` },
-  { label: "Avg Height", align: "right", render: (row) => fixed(row.height) },
-  { label: "Avg Spread", align: "right", render: (row) => fixed(row.spread) },
+  { label: "From", render: (row) => num(row.from) },
+  { label: "To", render: (row) => num(row.to) },
+  { label: "Total", render: (row) => num(row.totalBush) },
+  { label: "Productive", render: (row) => num(row.productive) },
+  { label: "Dead", render: (row) => num(row.dead) },
+  { label: "Missing", render: (row) => num(row.missing) },
+  { label: "Gap %", render: (row) => `${fixed(row.gap)}%` },
+  { label: "Avg Height", render: (row) => fixed(row.height) },
+  { label: "Avg Spread", render: (row) => fixed(row.spread) },
   { label: "Health", render: (row) => row.health },
-  { label: "Remarks", align: "left", render: (row) => row.remarks },
+  { label: "Remarks", render: (row) => row.remarks },
 ];
 const GAP_COLUMNS = [
-  { label: "Gap Size", align: "left", render: (row) => row.size },
-  { label: "Count", align: "right", render: (row) => num(row.count) },
-  { label: "%", align: "right", render: (row) => `${fixed(row.percentage)}%` },
-  { label: "Replant", align: "right", render: (row) => num(row.replant) },
+  { label: "Gap Size", render: (row) => row.size },
+  { label: "Count", render: (row) => num(row.count) },
+  { label: "%", render: (row) => `${fixed(row.percentage)}%` },
+  { label: "Replant", render: (row) => num(row.replant) },
 ];
 const grid = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
 const pageButton = "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40";

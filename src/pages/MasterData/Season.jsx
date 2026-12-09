@@ -300,7 +300,7 @@ const Season = () => {
               <button
                 type='button'
                 onClick={() => setIsSeasonModalOpen(true)}
-                className='h-9 cursor-pointer  rounded-md bg-emerald-700 px-2 text-sm font-medium text-white hover:bg-emerald-800 sm:w-32'
+                className='h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-md bg-emerald-700 px-4 text-sm font-medium text-white hover:bg-emerald-800 sm:w-auto'
               >
                 + {seasonData.seasonList.addButton.label}
               </button>
