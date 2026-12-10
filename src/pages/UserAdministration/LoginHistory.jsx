@@ -10,6 +10,7 @@ import {
   LogIn,
   LogOut,
   MonitorSmartphone,
+  RefreshCw,
   RotateCcw,
   Search,
   ShieldAlert,
@@ -22,14 +23,17 @@ import TableSkeleton from "../../components/common/TableSkeleton";
 import EmptyRow from "../../components/common/EmptyRow";
 import ErrorState from "../../components/common/ErrorState";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
+import DeviceCell from "../../components/common/DeviceCell";
 import { RESULT_STYLE, STATUS_STYLE, dateTime, duration, or } from "../../lib/loginHistory";
 
 // RP1-309 Login History (no design: the Master Data theme). Every sign-in attempt with IP and device (RP1-308),
 // and the Active Sessions tab, where another user's session can be ended at once (Force Logout).
 // A browser cannot give a MAC address, serial number or device name, and there is no IP-to-location lookup.
 const PER_PAGE = 10;
+const MIN_SPIN_MS = 600; // a fast answer still shows that Refresh did something
+const AUTO_REFRESH_MS = 30_000; // Active Sessions, while that tab is open
 const EMPTY_FILTERS = { search: "", user: "", result: "", status: "", deviceType: "", ip: "", dateFrom: "", dateTo: "" };
-const HISTORY_COLUMNS = ["SL", "Date & Time", "User", "Result", "IP Address", "Browser", "OS", "Device", "Session", "Duration"];
+const HISTORY_COLUMNS = ["SL", "Date & Time", "User", "Result", "IP Address", "Browser", "OS", "Device", "Session", "Duration", "Action"];
 const ACTIVE_COLUMNS = ["SL", "User", "Login Time", "Last Activity", "IP Address", "Browser", "OS", "Device", "Signed In For", "Action"];
 
 const useDebounced = (value, delay = 300) => {
@@ -56,11 +60,40 @@ const UserCell = ({ row }) => (
   </div>
 );
 
+// Ends another user's active session; the own session is only marked, and an ended one has nothing to end.
+const SessionAction = ({ row, onEnd }) => {
+  if (row.current) return <span className='inline-block rounded bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700'>This session</span>;
+  if (!row.canForceLogout) return <span className='text-slate-400'>-</span>;
+  return (
+    <button type='button' onClick={() => onEnd(row)} className='inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50'>
+      <LogOut className='h-3.5 w-3.5' />
+      Force Logout
+    </button>
+  );
+};
+
+const RefreshButton = ({ busy, updatedAt, onClick }) => (
+  <div className='flex flex-wrap items-center gap-3'>
+    <span className='text-xs text-slate-500'>Last refreshed: {updatedAt.toLocaleTimeString("en-US", { timeZone: "Asia/Dhaka" })}</span>
+    <button
+      type='button'
+      onClick={onClick}
+      disabled={busy}
+      className='flex h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60'
+    >
+      <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+      {busy ? "Refreshing..." : "Refresh"}
+    </button>
+  </div>
+);
+
 export default function LoginHistory() {
   const [tab, setTab] = useState("history");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState(() => new Date());
   const [ending, setEnding] = useState(null);
   const [endBusy, setEndBusy] = useState(false);
   const search = useDebounced(filters.search.trim());
@@ -76,14 +109,35 @@ export default function LoginHistory() {
     dateFrom: filters.dateFrom,
     dateTo: filters.dateTo,
   };
+  // "Last refreshed" follows every successful read: the button, the 30-second look and coming back to the tab.
+  const stamp = (result) => {
+    setUpdatedAt(new Date());
+    return result;
+  };
   const options = useApi(() => api.get("/login-history/filter-options"), []);
   const summary = useApi(() => api.get("/login-history/summary"), []);
   const list = useApi(
-    () => api.get("/login-history", { ...params, page, perPage: PER_PAGE }),
+    () => api.get("/login-history", { ...params, page, perPage: PER_PAGE }).then(stamp),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [search, ip, filters.user, filters.result, filters.status, filters.deviceType, filters.dateFrom, filters.dateTo, page],
   );
-  const active = useApi(() => api.get("/login-history/active"), []);
+  const active = useApi(() => api.get("/login-history/active").then(stamp), []);
+
+  // Active Sessions looks again by itself (quietly: no loading state, no message) while its tab is open and the
+  // browser tab is in view. Signing out when idle follows mouse and keyboard use, so this does not hold it off.
+  const refreshActive = active.refresh;
+  const refreshSummary = summary.refresh;
+  useEffect(() => {
+    if (tab !== "active") return undefined;
+    const look = () => {
+      if (document.visibilityState === "hidden") return;
+      refreshActive();
+      refreshSummary();
+    };
+    look();
+    const timer = setInterval(look, AUTO_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [tab, refreshActive, refreshSummary]);
 
   const rows = list.data?.data ?? [];
   const total = list.data?.meta?.total ?? 0;
@@ -101,6 +155,15 @@ export default function LoginHistory() {
   const resetFilters = () => {
     setFilters(EMPTY_FILTERS);
     setPage(1);
+  };
+
+  // Reads everything on the page again. reload() answers the data, or nothing when the call failed.
+  const refreshAll = async () => {
+    setRefreshing(true);
+    const [results] = await Promise.all([Promise.all([active.reload(), summary.reload(), list.reload()]), new Promise((done) => setTimeout(done, MIN_SPIN_MS))]);
+    setRefreshing(false);
+    if (results.every(Boolean)) toast.success("Login history refreshed");
+    else toast.error("Could not refresh. Please try again.");
   };
 
   const exportList = async () => {
@@ -172,19 +235,19 @@ export default function LoginHistory() {
 
       <div className='rounded-lg bg-white p-4 shadow-sm'>
         {/* TABS */}
-        <div className='mb-4 flex flex-wrap gap-2 border-b border-slate-200'>
+        <div className='mb-4 flex border-b border-slate-200 sm:gap-2'>
           {tabs.map((item) => (
             <button
               key={item.id}
               type='button'
               onClick={() => setTab(item.id)}
-              className={`-mb-px flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+              className={`-mb-px flex flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1 py-2.5 text-xs font-semibold transition sm:flex-none sm:gap-2 sm:px-4 sm:text-sm ${
                 tab === item.id ? "border-emerald-700 text-emerald-800" : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
               {item.label}
               {item.count !== null && (
-                <span className={`rounded-full px-2 py-0.5 text-xs ${tab === item.id ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{item.count}</span>
+                <span className={`rounded-full px-1.5 py-0.5 text-[11px] sm:px-2 sm:text-xs ${tab === item.id ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{item.count}</span>
               )}
             </button>
           ))}
@@ -237,6 +300,7 @@ export default function LoginHistory() {
               </div>
             </div>
             <div className='mt-3 flex flex-wrap justify-end gap-2'>
+              <RefreshButton busy={refreshing} updatedAt={updatedAt} onClick={refreshAll} />
               <button
                 type='button'
                 onClick={resetFilters}
@@ -258,10 +322,10 @@ export default function LoginHistory() {
             </div>
 
             {/* HISTORY TABLE */}
-            <div className='mt-4 overflow-x-auto'>
+            <div className={`mt-4 overflow-x-auto transition-opacity ${refreshing ? "opacity-50" : ""}`}>
               <table className='w-full min-w-[1100px] text-sm'>
                 <thead>
-                  <tr className='bg-slate-50 text-slate-800'>
+                  <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                     {HISTORY_COLUMNS.map((column) => (
                       <th key={column} className='whitespace-nowrap px-3 py-3 font-bold'>
                         {column}
@@ -269,7 +333,7 @@ export default function LoginHistory() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className='divide-y divide-slate-100'>
+                <tbody>
                   {list.loading && !list.data ? (
                     <TableSkeleton rows={6} columns={HISTORY_COLUMNS.length} />
                   ) : list.error ? (
@@ -282,7 +346,7 @@ export default function LoginHistory() {
                     <EmptyRow columns={HISTORY_COLUMNS.length} message='No login attempts found' />
                   ) : (
                     rows.map((row, index) => (
-                      <tr key={row.id} className='hover:bg-slate-50/60'>
+                      <tr key={row.id} className='border-b border-slate-300 hover:bg-slate-50/60'>
                         <td className={cell}>{(page - 1) * PER_PAGE + index + 1}</td>
                         <td className={cell}>{dateTime(row.loginAt)}</td>
                         <td className={cell}>
@@ -297,12 +361,16 @@ export default function LoginHistory() {
                           {or(row.browser)}
                         </td>
                         <td className={cell}>{or(row.os)}</td>
-                        <td className={cell}>{or(row.deviceTypeLabel)}</td>
+                        <td className={cell}>
+                          <DeviceCell row={row} />
+                        </td>
                         <td className={cell}>
                           <StatusBadge row={row} />
-                          {row.current && <p className='mt-1 text-xs font-semibold text-emerald-700'>This session</p>}
                         </td>
                         <td className={cell}>{row.status === "ACTIVE" ? `${duration(row.durationMinutes)} (active)` : duration(row.durationMinutes)}</td>
+                        <td className={cell}>
+                          <SessionAction row={row} onEnd={setEnding} />
+                        </td>
                       </tr>
                     ))
                   )}
@@ -338,24 +406,14 @@ export default function LoginHistory() {
             <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
               <p className='flex items-center gap-2 text-sm text-slate-600'>
                 <MonitorSmartphone className='h-4 w-4 text-emerald-700' />
-                Everyone signed in right now. Force Logout ends a session at once; the user has to sign in again.
+                Everyone signed in right now, updated every 30 seconds. Force Logout ends a session at once; the user has to sign in again.
               </p>
-              <button
-                type='button'
-                onClick={() => {
-                  active.reload();
-                  summary.reload();
-                }}
-                className='flex h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-600 hover:bg-slate-50'
-              >
-                <RotateCcw className='h-4 w-4' />
-                Refresh
-              </button>
+              <RefreshButton busy={refreshing} updatedAt={updatedAt} onClick={refreshAll} />
             </div>
-            <div className='overflow-x-auto'>
+            <div className={`overflow-x-auto transition-opacity ${refreshing ? "opacity-50" : ""}`}>
               <table className='w-full min-w-[1100px] text-sm'>
                 <thead>
-                  <tr className='bg-slate-50 text-slate-800'>
+                  <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                     {ACTIVE_COLUMNS.map((column) => (
                       <th key={column} className='whitespace-nowrap px-3 py-3 font-bold'>
                         {column}
@@ -363,7 +421,7 @@ export default function LoginHistory() {
                     ))}
                   </tr>
                 </thead>
-                <tbody className='divide-y divide-slate-100'>
+                <tbody>
                   {active.loading && !active.data ? (
                     <TableSkeleton rows={4} columns={ACTIVE_COLUMNS.length} />
                   ) : active.error ? (
@@ -376,7 +434,7 @@ export default function LoginHistory() {
                     <EmptyRow columns={ACTIVE_COLUMNS.length} message='No active sessions' />
                   ) : (
                     sessions.map((row, index) => (
-                      <tr key={row.id} className={row.current ? "bg-emerald-50/50" : "hover:bg-slate-50/60"}>
+                      <tr key={row.id} className={`border-b border-slate-300 ${row.current ? "bg-emerald-50/50" : "hover:bg-slate-50/60"}`}>
                         <td className={cell}>{index + 1}</td>
                         <td className={cell}>
                           <UserCell row={row} />
@@ -388,22 +446,12 @@ export default function LoginHistory() {
                           {or(row.browser)}
                         </td>
                         <td className={cell}>{or(row.os)}</td>
-                        <td className={cell}>{or(row.deviceTypeLabel)}</td>
+                        <td className={cell}>
+                          <DeviceCell row={row} />
+                        </td>
                         <td className={cell}>{duration(row.durationMinutes)}</td>
                         <td className={cell}>
-                          {row.current ? (
-                            <span className='inline-block rounded bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700'>This session</span>
-                          ) : (
-                            <button
-                              type='button'
-                              disabled={!row.canForceLogout}
-                              onClick={() => setEnding(row)}
-                              className='inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40'
-                            >
-                              <LogOut className='h-3.5 w-3.5' />
-                              Force Logout
-                            </button>
-                          )}
+                          <SessionAction row={row} onEnd={setEnding} />
                         </td>
                       </tr>
                     ))

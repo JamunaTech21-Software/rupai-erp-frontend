@@ -7,6 +7,7 @@ import ErrorState from "../../components/common/ErrorState";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { takaShort } from "../../lib/money";
 import budgetDashboardData from "../../data/Budget/budgetDashboardData";
 
@@ -56,18 +57,25 @@ const BudgetVsActual = () => {
   const [exporting, setExporting] = useState(false);
 
   const estates = useApi(() => api.get("/options/estates"), []);
-  // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(draft.estate || estates.data?.[0]?.value, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })) });
+  // RP1-292 the estate's own years; a year the estate does not have is cleared.
+  const years = useFinancialYears(draft.estate, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value, period: "" })), mode: "filter" });
+  // Only the estates and years with an Approved annual budget (the report compares one).
+  const approved = useBudgetPairs({ status: "APPROVED" });
+  const estateList = approved.estates(estates.data);
+  const yearList = draft.estate ? approved.years(years.data?.financialYears, draft.estate) : [];
   const departments = useApi(() => api.get("/options/budget-departments"), []);
 
-  // First load: the first estate, the default financial year, Year to Date.
+  // The page starts on "Select Estate" and "Select Financial Year"; the report loads on Apply. A year the newly
+  // picked estate has no approved budget for is cleared.
   useEffect(() => {
-    if (applied || !estates.data?.length || !years.data) return;
-    const start = { ...draft, estate: draft.estate || estates.data[0].value, financialYear: draft.financialYear || years.data.defaultFinancialYear || "" };
-    setDraft(start);
-    setApplied(start);
+    if (!approved.data || !years.data || !draft.financialYear) return;
+    if (!yearList.some((item) => item.value === draft.financialYear)) setDraft((current) => ({ ...current, financialYear: "", period: "" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estates.data, years.data, applied]);
+  }, [approved.data, years.data, draft.estate, draft.financialYear]);
+  const listError = estates.error ?? approved.error ?? years.error;
+  const reloadLists = () => [estates, approved, years].forEach((item) => item.error && item.reload());
+  const estateHint = estates.loading || approved.loading ? "Loading..." : estateList.length ? "Select Estate" : "No approved budget";
+  const yearHint = !draft.estate || yearList.length ? "Select Financial Year" : years.loading || approved.loading ? "Loading..." : "No approved budget";
 
   const query = applied
     ? {
@@ -124,6 +132,7 @@ const BudgetVsActual = () => {
         { key: "remaining", label: "Remaining", amount: ytd.remaining?.amount, percent: ytd.remaining?.percent, color: COLORS.remaining },
       ]
     : [];
+  const donutSlices = donut.filter((item) => Number(item.amount) > 0);
   const rows = data?.table?.rows ?? [];
   const total = data?.table?.total;
   const nameHeader = view === "HEAD" ? "Budget Head" : "Department";
@@ -154,17 +163,17 @@ const BudgetVsActual = () => {
 
       <div className='grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[1fr_1fr_1fr_1fr_1.3fr_auto]'>
         {[
-          ["Estate", "estate", estates.data, null, true],
-          ["Financial Year", "financialYear", years.data?.financialYears, null, true],
+          ["Estate", "estate", estateList, estateHint, true],
+          ["Financial Year", "financialYear", yearList, yearHint, true],
           ["Department", "department", departments.data, "All Departments"],
           ["Budget Category", "category", budgetDashboardData.categories, null],
-        ].map(([label, key, items, allLabel, required]) => (
+        ].map(([label, key, items, emptyLabel, required]) => (
           <label key={key} className='block min-w-0'>
             <span className='mb-1 block text-xs font-semibold text-slate-700'>
               {label} {required && <span className='text-red-500'>*</span>}
             </span>
             <Select value={draft[key]} onChange={set(key)} className={`${filterBox} ${fields[key] ? "border-red-500" : ""}`}>
-              {allLabel && <option value=''>{allLabel}</option>}
+              {emptyLabel && <option value=''>{emptyLabel}</option>}
               {(items ?? []).map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
@@ -195,7 +204,14 @@ const BudgetVsActual = () => {
         </button>
       </div>
 
-      {report.error && !Object.keys(fields).length ? (
+      {listError && !applied ? (
+        <ErrorState message={listError.message} onRetry={reloadLists} />
+      ) : !applied ? (
+        <div className='rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm'>
+          <p className='text-base font-semibold text-slate-800'>Select an estate and a financial year, then press Apply.</p>
+          <p className='mt-1 text-sm text-slate-600'>Only estates and years with an approved budget are listed.</p>
+        </div>
+      ) : report.error && !Object.keys(fields).length ? (
         <ErrorState message={report.error.message} onRetry={report.reload} />
       ) : data && !data.budget ? (
         <div className='rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm'>
@@ -252,18 +268,16 @@ const BudgetVsActual = () => {
                 <div className='relative mx-auto h-44 w-44'>
                   <ResponsiveContainer width='100%' height='100%'>
                     <PieChart>
-                      <Pie data={donut.filter((item) => Number(item.amount) > 0)} dataKey='amount' nameKey='label' innerRadius='58%' outerRadius='95%' startAngle={90} endAngle={-270} isAnimationActive={false}>
-                        {donut
-                          .filter((item) => Number(item.amount) > 0)
-                          .map((item) => (
-                            <Cell key={item.key} fill={item.color} />
-                          ))}
+                      <Pie data={donutSlices} dataKey='amount' nameKey='label' innerRadius='74%' outerRadius='95%' startAngle={90} endAngle={-270} stroke={donutSlices.length > 1 ? "#fff" : "none"} isAnimationActive={false}>
+                        {donutSlices.map((item) => (
+                          <Cell key={item.key} fill={item.color} />
+                        ))}
                       </Pie>
                       <Tooltip formatter={(value) => takaShort(value)} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center'>
-                    <span className='text-base font-bold text-slate-900'>{takaShort(ytd?.utilized)}</span>
+                    <span className='whitespace-nowrap text-sm font-bold text-slate-900'>{takaShort(ytd?.utilized)}</span>
                     <span className='text-xs text-slate-600'>Utilized</span>
                     <span className='text-xs text-slate-600'>({pct(ytd?.utilizedPercent)})</span>
                   </div>

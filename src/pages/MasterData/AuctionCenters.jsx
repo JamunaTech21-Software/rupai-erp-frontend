@@ -453,7 +453,7 @@ const AuctionCenters = () => {
             <div className='overflow-x-auto'>
               <table className='w-full min-w-[650px]'>
                 <thead>
-                  <tr className='border-b border-slate-100 bg-slate-50'>
+                  <tr className='border-b border-slate-300 bg-slate-50'>
                     {auctionCentersData.otherCenters.tableHeaders.map((header) => (
                       <th key={header.key} className='whitespace-nowrap px-2 py-3 text-left text-xs font-semibold text-slate-600'>
                         {header.label}
@@ -477,7 +477,7 @@ const AuctionCenters = () => {
                     <EmptyRow columns={7} message='No other auction centers' />
                   ) : (
                     others.map((center) => (
-                      <tr key={center.id} className='border-b border-slate-100 last:border-0 hover:bg-slate-50'>
+                      <tr key={center.id} className='border-b border-slate-300 last:border-b-0 hover:bg-slate-50'>
                         <td className='whitespace-nowrap px-2 py-3 text-xs font-semibold text-slate-800'>{center.centerCode}</td>
                         <td className='px-2 py-3 text-xs text-slate-600'>{center.centerName}</td>
                         <td className='px-2 py-3 text-xs text-slate-600'>{orDash(center.cityDistrictLabel)}</td>

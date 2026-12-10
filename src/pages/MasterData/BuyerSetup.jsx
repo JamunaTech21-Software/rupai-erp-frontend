@@ -801,10 +801,10 @@ const BuyerSetup = () => {
           ================================================= */}
 
           {/* On wide screens the 10 rows stretch to fill the card, level with the form. The box starts at the table's full
-              height (never shrinks), so the rows are never cut off or scrolled up and down. max-h-none opts out of the
-              global 70vh table-box cap in index.css. */}
+              height (never shrinks), so the rows are never cut off or scrolled up and down. data-all-rows opts out of
+              the 5-row limit (useFiveRowTables), max-h-none of the 70vh limit in index.css. */}
           <div className='max-h-none overflow-x-auto overflow-y-hidden xl:flex xl:flex-[1_0_auto] xl:flex-col'>
-            <table className='w-full min-w-[1100px] text-xs xl:flex-[1_0_auto]'>
+            <table data-all-rows className='w-full min-w-[1100px] text-xs xl:flex-[1_0_auto]'>
               <thead className='bg-slate-50'>
                 <tr>
                   {buyerTableHeaders.map((header) => (

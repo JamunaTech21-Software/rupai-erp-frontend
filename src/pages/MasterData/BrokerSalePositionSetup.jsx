@@ -322,7 +322,7 @@ const BrokerSalePositionSetup = () => {
                 RIGHT : BROKERS SALE POSITION LIST
             ========================================================= */}
 
-        <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3'>
+        <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3 xl:flex xl:flex-col'>
           <div className='mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <h2 className='text-base font-bold text-emerald-700'>{teaBrokerData.list.title}</h2>
 
@@ -377,8 +377,10 @@ const BrokerSalePositionSetup = () => {
 
           {/* TABLE */}
 
-          <div className='overflow-x-auto rounded-md border border-slate-100'>
-            <table className='w-full min-w-[1100px] border-collapse'>
+          {/* All rows show and fill the card beside the form: data-all-rows opts out of the 5-row limit (useFiveRowTables),
+              max-h-none of the 70vh limit in index.css. */}
+          <div className='max-h-none overflow-x-auto overflow-y-hidden rounded-md border border-slate-100 xl:flex xl:flex-[1_0_auto] xl:flex-col'>
+            <table data-all-rows className='w-full min-w-[1100px] border-collapse xl:flex-[1_0_auto]'>
               <thead>
                 <tr className='bg-slate-50'>
                   {teaBrokerData.list.tableHeaders.map((header) => (

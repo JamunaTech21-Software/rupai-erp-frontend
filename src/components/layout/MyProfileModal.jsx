@@ -5,6 +5,7 @@ import { useApi } from "../../lib/useApi";
 import TableSkeleton from "../common/TableSkeleton";
 import EmptyRow from "../common/EmptyRow";
 import ErrorState from "../common/ErrorState";
+import DeviceCell from "../common/DeviceCell";
 import UserAvatar from "./UserAvatar";
 import { RESULT_STYLE, STATUS_STYLE, dateTime, duration, or } from "../../lib/loginHistory";
 
@@ -92,7 +93,9 @@ export default function MyProfileModal({ user, onClose }) {
                           {or(row.browser)}
                         </td>
                         <td className={cell}>{or(row.os)}</td>
-                        <td className={cell}>{or(row.deviceTypeLabel)}</td>
+                        <td className={cell}>
+                          <DeviceCell row={row} />
+                        </td>
                         <td className={cell}>
                           <span className={`inline-block rounded px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[row.status] ?? "bg-slate-100 text-slate-600"}`}>{row.statusLabel}</span>
                           {row.current && <p className='mt-1 text-xs font-semibold text-emerald-700'>This session</p>}

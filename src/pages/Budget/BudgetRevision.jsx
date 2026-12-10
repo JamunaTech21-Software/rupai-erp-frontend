@@ -572,7 +572,7 @@ const BudgetRevision = () => {
             <div className='overflow-x-auto'>
               <table className='w-full min-w-[860px] text-sm [&_td]:static! [&_tfoot_td]:bg-emerald-50!'>
                 <thead>
-                  <tr className='bg-slate-50 text-xs text-slate-800'>
+                  <tr className='border-b border-slate-300 bg-slate-50 text-xs text-slate-800'>
                     <th className='w-8 px-2 py-2.5 font-bold'>#</th>
                     <th className='px-2 py-2.5 text-left! font-bold'>Budget Head</th>
                     <th className='px-2 py-2.5 font-bold'>Category</th>
@@ -584,7 +584,7 @@ const BudgetRevision = () => {
                     <th className='px-2 py-2.5 font-bold'>Action</th>
                   </tr>
                 </thead>
-                <tbody className='divide-y divide-slate-100'>
+                <tbody>
                   {rows.length === 0 ? (
                     <tr>
                       <td colSpan={9} className='px-3 py-6 text-slate-500'>
@@ -597,7 +597,7 @@ const BudgetRevision = () => {
                       const category = row.category ?? headInfo?.category ?? form.category;
                       const problem = lineError(index);
                       return (
-                        <tr key={`${row.head}-${index}`} className={problem ? "bg-red-50/60" : ""}>
+                        <tr key={`${row.head}-${index}`} className={`border-b border-slate-300 ${problem ? "bg-red-50/60" : ""}`}>
                           <td className='px-2 py-2.5'>{index + 1}</td>
                           <td className='px-2 py-2.5 text-left!'>
                             <p className='font-medium text-slate-900'>{row.headLabel ?? headInfo?.label ?? row.head}</p>

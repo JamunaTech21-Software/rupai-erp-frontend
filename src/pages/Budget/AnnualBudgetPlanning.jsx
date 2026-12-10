@@ -752,7 +752,7 @@ const AnnualBudgetPlanning = () => {
           <div className='max-h-none overflow-x-auto overflow-y-hidden! [scrollbar-gutter:auto]!'>
             <table className='w-full min-w-max text-sm xl:text-xs [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap [&_td]:text-left! [&_th]:text-left! [&_.num]:text-right! [&_.mid]:text-center! [&_tfoot_td]:bg-emerald-50!'>
               <thead>
-                <tr className='bg-slate-50 text-xs font-bold text-slate-800'>
+                <tr className='border-b border-slate-300 bg-slate-50 text-xs font-bold text-slate-800'>
                   <th className='px-3 py-2.5 xl:px-2 xl:py-2'>#</th>
                   <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Budget Head</th>
                   <th className='px-3 py-2.5 xl:px-2 xl:py-2'>Category</th>
@@ -762,7 +762,7 @@ const AnnualBudgetPlanning = () => {
                   {editable && <th className='mid px-3 py-2.5 xl:px-2 xl:py-2'>Action</th>}
                 </tr>
               </thead>
-              <tbody className='divide-y divide-slate-100'>
+              <tbody>
                 {lines.length === 0 ? (
                   <tr>
                     <td colSpan={editable ? 7 : 6} className='mid px-3 py-10 text-sm text-slate-500'>
@@ -774,7 +774,7 @@ const AnnualBudgetPlanning = () => {
                     const info = headInfo(line.head);
                     const problem = lineError(index);
                     return (
-                      <tr key={index} onClick={() => setSelected(index)} className={`cursor-pointer ${selected === index ? "bg-emerald-100" : "hover:bg-slate-50"} ${problem ? "bg-red-50/60" : ""}`}>
+                      <tr key={index} onClick={() => setSelected(index)} className={`cursor-pointer border-b border-slate-300 ${selected === index ? "bg-emerald-100" : "hover:bg-slate-50"} ${problem ? "bg-red-50/60" : ""}`}>
                         <td className='px-3 py-2.5 xl:px-2 xl:py-2'>{index + 1}</td>
                         <td className='px-3 py-2.5 xl:px-2 xl:py-2 font-medium text-slate-900'>
                           {info?.label ?? line.head}

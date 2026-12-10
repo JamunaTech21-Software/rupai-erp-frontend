@@ -7,12 +7,13 @@ import ErrorState from "../../components/common/ErrorState";
 import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useFinancialYears } from "../../lib/useFinancialYears";
+import { useBudgetPairs } from "../../lib/useBudgetPairs";
 import { takaDigits, takaShort } from "../../lib/money";
 import budgetDashboardData from "../../data/Budget/budgetDashboardData";
 
 // Expense Forecast (RP1-277, design 5). Every number comes from GET /budget/expense-forecast (RP1-276).
 const filterBox = "h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-emerald-600";
-const COLORS = { actual: "#2563eb", forecast: "#16a34a", budget: "#f59e0b", commitment: "#a855f7" };
+const COLORS = { actual: "#16a34a", forecast: "#2563eb", budget: "#f59e0b", commitment: "#a855f7" };
 const LEVEL_PILL = { OK: "bg-emerald-100 text-emerald-800", WARNING: "bg-amber-100 text-amber-800", CRITICAL: "bg-orange-200 text-orange-800", OVER_BUDGET: "bg-red-100 text-red-700", NO_BUDGET: "bg-slate-100 text-slate-600" };
 
 const short = (value) => (value === null || value === undefined ? "-" : takaShort(value).replace("৳", "").trim());
@@ -40,18 +41,27 @@ const ExpenseForecast = () => {
   const [exporting, setExporting] = useState(false);
 
   const estates = useApi(() => api.get("/options/estates"), []);
-  // RP1-292 the estate's own years; the year follows the estate.
-  const years = useFinancialYears(draft.estate || estates.data?.[0]?.value, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })) });
+  // RP1-292 the estate's own years; a year the estate does not have is cleared.
+  const years = useFinancialYears(draft.estate, { requireEstate: true, year: draft.financialYear, setYear: (value) => setDraft((current) => ({ ...current, financialYear: value })), mode: "filter" });
+  // Only the estates and years with an Approved annual budget (the report compares one).
+  const approved = useBudgetPairs({ status: "APPROVED" });
+  const estateList = approved.estates(estates.data);
+  const yearList = draft.estate ? approved.years(years.data?.financialYears, draft.estate) : [];
   const departments = useApi(() => api.get("/options/budget-departments"), []);
+  // The forecast methods, so one can be picked before the first report.
+  const choices = useApi(() => api.get("/budget-settings/filter-options"), []);
 
-  // First load: the first estate, the default financial year, the Settings forecast method.
+  // The page starts on "Select Estate" and "Select Financial Year"; the report loads on Apply. A year the newly
+  // picked estate has no approved budget for is cleared.
   useEffect(() => {
-    if (applied || !estates.data?.length || !years.data) return;
-    const start = { ...draft, estate: draft.estate || estates.data[0].value, financialYear: draft.financialYear || years.data.defaultFinancialYear || "" };
-    setDraft(start);
-    setApplied(start);
+    if (!approved.data || !years.data || !draft.financialYear) return;
+    if (!yearList.some((item) => item.value === draft.financialYear)) setDraft((current) => ({ ...current, financialYear: "" }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [estates.data, years.data, applied]);
+  }, [approved.data, years.data, draft.estate, draft.financialYear]);
+  const listError = estates.error ?? approved.error ?? years.error;
+  const reloadLists = () => [estates, approved, years].forEach((item) => item.error && item.reload());
+  const estateHint = estates.loading || approved.loading ? "Loading..." : estateList.length ? "Select Estate" : "No approved budget";
+  const yearHint = !draft.estate || yearList.length ? "Select Financial Year" : years.loading || approved.loading ? "Loading..." : "No approved budget";
 
   const query = applied
     ? {
@@ -112,8 +122,8 @@ const ExpenseForecast = () => {
   const breakdown = data?.breakdown;
   const donut = breakdown
     ? [
-        { key: "actual", label: "Actual (YTD)", amount: breakdown.actual?.amount, percent: breakdown.actual?.percent, color: COLORS.forecast },
-        { key: "projected", label: "Remaining Forecast", amount: breakdown.projected?.amount, percent: breakdown.projected?.percent, color: COLORS.actual },
+        { key: "actual", label: "Actual (YTD)", amount: breakdown.actual?.amount, percent: breakdown.actual?.percent, color: COLORS.actual },
+        { key: "projected", label: "Remaining Forecast", amount: breakdown.projected?.amount, percent: breakdown.projected?.percent, color: COLORS.forecast },
         { key: "commitment", label: "Commitment", amount: breakdown.commitment?.amount, percent: breakdown.commitment?.percent, color: COLORS.commitment },
       ]
     : [];
@@ -158,18 +168,18 @@ const ExpenseForecast = () => {
 
       <div className='grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-[1fr_1fr_1fr_1fr_1.2fr_auto]'>
         {[
-          ["Estate", "estate", estates.data, null, true],
-          ["Financial Year", "financialYear", years.data?.financialYears, null, true],
+          ["Estate", "estate", estateList, estateHint, true],
+          ["Financial Year", "financialYear", yearList, yearHint, true],
           ["Department", "department", departments.data, "All Departments"],
           ["Budget Category", "category", budgetDashboardData.categories, null],
-          ["Forecast Method", "method", data?.methods, data?.methods?.length ? null : "Default (Budget Settings)"],
-        ].map(([label, key, items, allLabel, required]) => (
+          ["Forecast Method", "method", data?.methods ?? choices.data?.forecastMethods, draft.method ? null : "Default (Budget Settings)"],
+        ].map(([label, key, items, emptyLabel, required]) => (
           <label key={key} className='block min-w-0'>
             <span className='mb-1 block text-xs font-semibold text-slate-700'>
               {label} {required && <span className='text-red-500'>*</span>}
             </span>
             <Select value={draft[key]} onChange={set(key)} className={`${filterBox} ${fields[key] ? "border-red-500" : ""}`}>
-              {allLabel && <option value=''>{allLabel}</option>}
+              {emptyLabel && <option value=''>{emptyLabel}</option>}
               {(items ?? []).map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.label}
@@ -185,7 +195,14 @@ const ExpenseForecast = () => {
         </button>
       </div>
 
-      {report.error && !Object.keys(fields).length ? (
+      {listError && !applied ? (
+        <ErrorState message={listError.message} onRetry={reloadLists} />
+      ) : !applied ? (
+        <div className='rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm'>
+          <p className='text-base font-semibold text-slate-800'>Select an estate and a financial year, then press Apply.</p>
+          <p className='mt-1 text-sm text-slate-600'>Only estates and years with an approved budget are listed.</p>
+        </div>
+      ) : report.error && !Object.keys(fields).length ? (
         <ErrorState message={report.error.message} onRetry={report.reload} />
       ) : data && !data.budget ? (
         <div className='rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm'>
@@ -223,10 +240,10 @@ const ExpenseForecast = () => {
             <Panel icon={LineIcon} title='Expense Forecast Trend (Cumulative)' bodyClass='p-3'>
               <div className='relative h-64'>
                 <ResponsiveContainer width='100%' height='100%'>
-                  <LineChart data={trend} margin={{ top: 8, right: 8, left: -6, bottom: 0 }}>
+                  <LineChart data={trend} margin={{ top: 8, right: 24, left: 0, bottom: 0 }}>
                     <CartesianGrid strokeDasharray='3 3' vertical={false} stroke='#e2e8f0' />
                     <XAxis dataKey='label' tick={{ fontSize: 10 }} interval={0} />
-                    <YAxis tick={{ fontSize: 10 }} label={{ value: `Amount (${unit.label})`, angle: -90, position: "insideLeft", style: { fontSize: 10 } }} />
+                    <YAxis tick={{ fontSize: 10 }} label={{ value: `Amount (${unit.label})`, angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 10, textAnchor: "middle" } }} />
                     <Tooltip formatter={(value) => (value === null ? "-" : `৳${value} ${unit.label}`)} />
                     <Legend iconType='plainline' wrapperStyle={{ fontSize: 11 }} />
                     <Line type='monotone' dataKey='actual' name='Actual (Cumulative)' stroke={COLORS.actual} strokeWidth={2.5} dot={{ r: 3, fill: COLORS.actual }} connectNulls={false} />
@@ -248,7 +265,7 @@ const ExpenseForecast = () => {
                 <div className='relative mx-auto h-44 w-44'>
                   <ResponsiveContainer width='100%' height='100%'>
                     <PieChart>
-                      <Pie data={donutSlices.length ? donutSlices : [{ key: "empty", amount: 1 }]} dataKey='amount' nameKey='label' innerRadius='58%' outerRadius='95%' startAngle={90} endAngle={-270} isAnimationActive={false}>
+                      <Pie data={donutSlices.length ? donutSlices : [{ key: "empty", amount: 1 }]} dataKey='amount' nameKey='label' innerRadius='74%' outerRadius='95%' startAngle={90} endAngle={-270} stroke={donutSlices.length > 1 ? "#fff" : "none"} isAnimationActive={false}>
                         {(donutSlices.length ? donutSlices : [{ key: "empty", color: "#e2e8f0" }]).map((item) => (
                           <Cell key={item.key} fill={item.color} />
                         ))}
@@ -257,7 +274,7 @@ const ExpenseForecast = () => {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center'>
-                    <span className='text-base font-bold text-slate-900'>{takaShort(breakdown?.forecast)}</span>
+                    <span className='whitespace-nowrap text-sm font-bold text-slate-900'>{takaShort(breakdown?.forecast)}</span>
                     <span className='text-xs leading-tight text-slate-600'>Forecasted</span>
                     <span className='text-xs leading-tight text-slate-600'>Expense</span>
                   </div>

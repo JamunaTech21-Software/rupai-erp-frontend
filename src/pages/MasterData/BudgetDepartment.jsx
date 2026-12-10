@@ -396,7 +396,7 @@ const BudgetDepartment = () => {
         <div className='mt-2 overflow-x-auto'>
           <table className='w-full min-w-max text-left text-sm'>
             <thead>
-              <tr className='bg-slate-50 text-slate-800'>
+              <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                 {COLUMNS.map((column) => (
                   <th key={column} className={`whitespace-nowrap px-3 py-3 font-bold ${CENTERED.includes(column) ? "text-center" : "text-left!"}`}>
                     {column}
@@ -405,7 +405,7 @@ const BudgetDepartment = () => {
               </tr>
             </thead>
 
-            <tbody ref={drag.bodyRef} className={`divide-y divide-slate-100 ${drag.dragId ? "select-none" : ""}`}>
+            <tbody ref={drag.bodyRef} className={drag.dragId ? "select-none" : ""}>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={COLUMNS.length} />
               ) : list.error ? (
@@ -420,7 +420,7 @@ const BudgetDepartment = () => {
                 drag.rows.map((row, index) => {
                   const pending = Boolean(row.pendingRequest);
                   return (
-                    <tr key={row.id} {...drag.rowProps(row)} className={drag.rowClass(row, "hover:bg-slate-50/60")}>
+                    <tr key={row.id} {...drag.rowProps(row)} className={`border-b border-slate-300 ${drag.rowClass(row, "hover:bg-slate-50/60")}`}>
                       <td className='whitespace-nowrap px-3 py-3 text-left!'>
                         <div className='flex items-center gap-1.5'>
                           <button
