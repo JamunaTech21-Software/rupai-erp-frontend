@@ -582,7 +582,7 @@ const AuctionSchedule = () => {
               {/* TABLE HEADER */}
 
               <thead>
-                <tr className='bg-slate-50'>
+                <tr className='border-b border-slate-300 bg-slate-50'>
                   {table.columns.map((column) => (
                     <th
                       key={column.key}
@@ -609,7 +609,7 @@ const AuctionSchedule = () => {
                   paginatedSchedules.map((schedule) => (
                     <tr
                       key={schedule.id}
-                      className='border-t border-slate-100 hover:bg-slate-50/50'
+                      className='border-b border-slate-300 last:border-b-0 hover:bg-slate-50'
                     >
                       {/* SALE NO */}
 

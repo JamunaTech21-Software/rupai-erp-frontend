@@ -183,7 +183,7 @@ const AnnualBudgetList = () => {
         <div className='mt-4 overflow-x-auto'>
           <table className='w-full text-left text-sm'>
             <thead>
-              <tr className='bg-slate-50 text-slate-800'>
+              <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                 {columns.map((column) => (
                   <th key={column.key} className={`whitespace-nowrap px-2.5 py-3 font-bold ${column.center ? "text-center" : column.right ? "text-right" : ""}`}>
                     {column.label}
@@ -191,7 +191,7 @@ const AnnualBudgetList = () => {
                 ))}
               </tr>
             </thead>
-            <tbody className='divide-y divide-slate-100'>
+            <tbody>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={columns.length} />
               ) : list.error ? (
@@ -204,7 +204,7 @@ const AnnualBudgetList = () => {
                 <EmptyRow columns={columns.length} message='No budgets found' />
               ) : (
                 rows.map((row, index) => (
-                  <tr key={row.id} className='hover:bg-slate-50/60'>
+                  <tr key={row.id} className='border-b border-slate-300 hover:bg-slate-50/60'>
                     <td className='px-2.5 py-3'>{(page - 1) * PER_PAGE + index + 1}</td>
                     <td className='whitespace-nowrap px-2.5 py-3 font-semibold text-slate-900'>{row.budgetCode}</td>
                     <td className='px-2.5 py-3'>{row.budgetName}</td>

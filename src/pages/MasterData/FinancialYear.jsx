@@ -348,7 +348,7 @@ const FinancialYear = () => {
         <div className='mt-4 overflow-x-auto'>
           <table className='w-full min-w-[960px] text-left text-sm'>
             <thead>
-              <tr className='bg-slate-50 text-slate-800'>
+              <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                 {COLUMNS.map((column) => (
                   <th key={column} className={`whitespace-nowrap px-3 py-3 font-bold ${CENTERED.includes(column) ? "text-center" : "text-left!"}`}>
                     {column}
@@ -357,7 +357,7 @@ const FinancialYear = () => {
               </tr>
             </thead>
 
-            <tbody className='divide-y divide-slate-100'>
+            <tbody>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={COLUMNS.length} />
               ) : list.error ? (
@@ -372,7 +372,7 @@ const FinancialYear = () => {
                 rows.map((row, index) => {
                   const pending = Boolean(row.pendingRequest);
                   return (
-                    <tr key={row.id} className='hover:bg-slate-50/60'>
+                    <tr key={row.id} className='border-b border-slate-300 hover:bg-slate-50/60'>
                       <td className='px-3 py-3 text-left!'>{(page - 1) * PER_PAGE + index + 1}</td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! text-slate-700'>{row.estateName ?? "-"}</td>
                       <td className='whitespace-nowrap px-3 py-3 text-left! font-semibold text-slate-700'>

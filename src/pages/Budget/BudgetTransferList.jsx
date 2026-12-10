@@ -174,7 +174,7 @@ const BudgetTransferList = () => {
         <div className='mt-4 overflow-x-auto'>
           <table className='w-full min-w-[1300px] text-sm'>
             <thead>
-              <tr className='bg-slate-50 text-slate-800'>
+              <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                 {columns.map((column) => (
                   <th key={column.key} className={`whitespace-nowrap px-2.5 py-3 font-bold ${column.left ? "text-left!" : column.right ? "text-right!" : ""}`}>
                     {column.label}
@@ -182,7 +182,7 @@ const BudgetTransferList = () => {
                 ))}
               </tr>
             </thead>
-            <tbody className='divide-y divide-slate-100'>
+            <tbody>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={columns.length} />
               ) : list.error ? (
@@ -197,15 +197,15 @@ const BudgetTransferList = () => {
                 rows.map((row, index) => {
                   const deletable = budgetTransferData.deletable.includes(row.status);
                   return (
-                    <tr key={row.id} className='hover:bg-slate-50/60'>
+                    <tr key={row.id} className='whitespace-nowrap border-b border-slate-300 hover:bg-slate-50/60'>
                       <td className='px-2.5 py-3'>{(page - 1) * PER_PAGE + index + 1}</td>
                       <td className='whitespace-nowrap px-2.5 py-3 font-semibold text-slate-900'>{row.code}</td>
                       <td className='whitespace-nowrap px-2.5 py-3'>{row.transferDate}</td>
                       <td className='whitespace-nowrap px-2.5 py-3'>{row.financialYearLabel ?? row.financialYear}</td>
                       <td className='px-2.5 py-3 text-left!'>{row.estateName ?? "-"}</td>
                       <td className='px-2.5 py-3 text-left!'>{row.departmentLabel ?? "-"}</td>
-                      <td className='w-64 min-w-56 max-w-72 px-2.5 py-3 text-left!'>
-                        <span title={row.title} className='line-clamp-2 leading-5'>
+                      <td className='max-w-72 px-2.5 py-3 text-left!'>
+                        <span title={row.title} className='block truncate'>
                           {row.title}
                         </span>
                       </td>

@@ -29,3 +29,23 @@ export const RESULT_STYLE = {
 };
 
 export const or = (value) => (value === null || value === undefined || value === "" ? "-" : value);
+
+// What the login came from, read from the browser's user agent: "Windows PC", "iPhone", "Samsung SM-A525F"...
+// Only some Android browsers send the model (Chrome hides it as "K"); without it: "Android Phone" / "Android Tablet".
+// The device's own name ("Rahim's Laptop") is never sent by a browser.
+export const deviceName = ({ userAgent, deviceType }) => {
+  const ua = userAgent ?? "";
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua)) return "iPad";
+  if (/Android/.test(ua)) {
+    const part = /Android[^;)]*;\s*(?:[a-z]{2}-[a-z]{2};\s*)?([^;)]+)/i.exec(ua)?.[1] ?? "";
+    const model = part.replace(/\s*Build\/.*$/, "").trim();
+    if (model && !/^(K|Mobile|Tablet|wv|U|rv:.*)$/i.test(model)) return /^SM-/.test(model) ? `Samsung ${model}` : model;
+    return deviceType === "TABLET" ? "Android Tablet" : "Android Phone";
+  }
+  if (/Windows/.test(ua)) return "Windows PC";
+  if (/Macintosh/.test(ua)) return "Mac";
+  if (/CrOS/.test(ua)) return "Chromebook";
+  if (/Linux/.test(ua)) return "Linux PC";
+  return "Unknown device";
+};

@@ -619,7 +619,7 @@ const BudgetTransfer = () => {
           <div className='overflow-x-auto'>
             <table className='w-full min-w-[820px] text-sm [&_td]:static! [&_tfoot_td]:bg-emerald-50!'>
               <thead>
-                <tr className='bg-slate-50 text-xs text-slate-800'>
+                <tr className='whitespace-nowrap border-b border-slate-300 bg-slate-50 text-xs text-slate-800'>
                   <th className='w-8 px-2 py-2.5 font-bold'>#</th>
                   <th className='px-2 py-2.5 text-left! font-bold'>From Budget Head</th>
                   <th className='px-2 py-2.5 text-left! font-bold'>To Budget Head</th>
@@ -630,7 +630,7 @@ const BudgetTransfer = () => {
                   <th className='px-2 py-2.5 font-bold'>Action</th>
                 </tr>
               </thead>
-              <tbody className='divide-y divide-slate-100'>
+              <tbody>
                 {lines.length === 0 ? (
                   <tr>
                     <td colSpan={8} className='px-3 py-6 text-slate-500'>
@@ -643,12 +643,12 @@ const BudgetTransfer = () => {
                     const label = (head) => headList.find((item) => item.value === head)?.label ?? head;
                     const problem = lineError(index);
                     return (
-                      <tr key={`${line.fromHead}-${line.toHead}-${index}`} className={problem ? "bg-red-50/60" : editingIndex === index ? "bg-blue-50/60" : ""}>
+                      <tr key={`${line.fromHead}-${line.toHead}-${index}`} className={`whitespace-nowrap border-b border-slate-300 ${problem ? "bg-red-50/60" : editingIndex === index ? "bg-blue-50/60" : ""}`}>
                         <td className='px-2 py-2.5'>{index + 1}</td>
                         <td className='px-2 py-2.5 text-left!'>
                           <p className='font-medium text-slate-900'>{figures?.fromHeadLabel ?? label(line.fromHead)}</p>
                           {figures?.fromSubHeadLabel && <p className='text-xs text-slate-500'>{figures.fromSubHeadLabel}</p>}
-                          {problem && <p className='mt-0.5 text-xs text-red-600'>{problem}</p>}
+                          {problem && <p className='mt-0.5 whitespace-normal text-xs text-red-600'>{problem}</p>}
                         </td>
                         <td className='px-2 py-2.5 text-left!'>
                           <p className='font-medium text-slate-900'>{figures?.toHeadLabel ?? label(line.toHead)}</p>
@@ -658,7 +658,7 @@ const BudgetTransfer = () => {
                         <td className='whitespace-nowrap px-2 py-2.5 text-right!'>{figures ? takaDigits(figures.fromAvailable) : "-"}</td>
                         <td className='whitespace-nowrap px-2 py-2.5 text-right!'>{figures ? takaDigits(figures.toAvailable) : "-"}</td>
                         <td className='max-w-48 px-2 py-2.5 text-left! text-xs text-slate-700'>
-                          <span title={line.remarks || undefined} className='line-clamp-2'>
+                          <span title={line.remarks || undefined} className='block truncate'>
                             {line.remarks || "-"}
                           </span>
                         </td>

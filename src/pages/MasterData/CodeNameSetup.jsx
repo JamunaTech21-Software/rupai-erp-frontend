@@ -270,7 +270,7 @@ const CodeNameSetup = ({ config }) => {
         <div className='mt-4 overflow-x-auto'>
           <table className='w-full min-w-[820px] text-left text-sm'>
             <thead>
-              <tr className='bg-slate-50 text-slate-800'>
+              <tr className='border-b border-slate-300 bg-slate-50 text-slate-800'>
                 {columns.map((column) => (
                   <th key={column} className={`px-3 py-3 font-bold ${centered.includes(column) ? "text-center" : ""}`}>
                     {column}
@@ -279,7 +279,7 @@ const CodeNameSetup = ({ config }) => {
               </tr>
             </thead>
 
-            <tbody className='divide-y divide-slate-100'>
+            <tbody>
               {list.loading && !list.data ? (
                 <TableSkeleton rows={6} columns={columns.length} />
               ) : list.error ? (
@@ -292,7 +292,7 @@ const CodeNameSetup = ({ config }) => {
                 <EmptyRow columns={columns.length} message={`No ${plural} found`} />
               ) : (
                 rows.map((row, index) => (
-                  <tr key={row.id} className='hover:bg-slate-50/60'>
+                  <tr key={row.id} className='border-b border-slate-300 hover:bg-slate-50/60'>
                     <td className='px-3 py-3'>{(page - 1) * PER_PAGE + index + 1}</td>
                     <td className='px-3 py-3 font-semibold text-slate-700'>{row[codeKey]}</td>
                     <td className='px-3 py-3 font-semibold text-slate-900'>{row[nameKey]}</td>
