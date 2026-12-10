@@ -1,15 +1,17 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
+import PageError from "./components/layout/PageError";
 import RequireAuth from "./components/layout/RequireAuth";
 import PlantationLayout from "./components/plantationManagementTab/PlantationLayout";
 import Login from "./pages/Login";
+import { loadPage } from "./lib/pageFiles";
 
 // Every page is its own chunk. They are all fetched shortly after start-up, so opening a page never waits for its code and never flashes a spinner first.
 const loaders = [];
 function lazyPage(load) {
   loaders.push(load);
-  return lazy(load);
+  return lazy(() => loadPage(load));
 }
 
 const Dashboard = lazyPage(() => import("./pages/Dashboard"));
@@ -103,9 +105,10 @@ function Page({ children }) {
 }
 
 const router = createBrowserRouter([
-  { path: "/login", element: <Login /> },
+  { path: "/login", element: <Login />, errorElement: <PageError /> },
   {
     element: <RequireAuth />,
+    errorElement: <PageError />,
     children: [
   {
     path: "/",
@@ -688,6 +691,7 @@ const router = createBrowserRouter([
   {
     path: "*",
     element: <Page><NotFound /></Page>,
+    errorElement: <PageError />,
   },
 ]);
 
