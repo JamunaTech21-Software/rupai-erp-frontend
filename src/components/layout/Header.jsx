@@ -18,6 +18,7 @@ import { format } from "date-fns";
 import { api, tokens } from "../../lib/api";
 import UserAvatar from "./UserAvatar";
 import ProfilePhotoModal from "./ProfilePhotoModal";
+import MyProfileModal from "./MyProfileModal";
 import ConfirmDialog from "../common/ConfirmDialog";
 import NotificationBell from "./NotificationBell";
 
@@ -42,6 +43,7 @@ export default function Header({ onToggleSidebar }) {
   const [me, setMe] = useState(null);
   const user = me ?? { name: "", username: "", photoUrl: null };
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const matches = useMatches();
@@ -235,6 +237,7 @@ export default function Header({ onToggleSidebar }) {
                     onClick={() => {
                       setProfileOpen(false);
                       if (item.id === "logout") logout();
+                      if (item.id === "profile") setProfileModalOpen(true);
                       if (item.id === "change-photo") setPhotoOpen(true);
                       if (item.id === "remove-photo") setRemoveOpen(true);
                     }}
@@ -254,6 +257,7 @@ export default function Header({ onToggleSidebar }) {
         </div>
       </div>
 
+      {profileModalOpen && <MyProfileModal user={user} onClose={() => setProfileModalOpen(false)} />}
       {photoOpen && <ProfilePhotoModal user={user} onSaved={setMe} onClose={() => setPhotoOpen(false)} />}
       <ConfirmDialog
         open={removeOpen}

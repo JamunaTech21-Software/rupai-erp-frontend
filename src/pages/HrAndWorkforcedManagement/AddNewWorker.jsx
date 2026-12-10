@@ -247,7 +247,7 @@ const AddNewWorker = () => {
           MAIN FORM
       ===================================================== */}
 
-      <form onSubmit={handleSubmit(onSubmit)} className='min-[1280px]:max-[1365px]:[&_.text-xs]:text-sm min-[1280px]:max-[1365px]:[&_.text-sm]:text-[15px] min-[1280px]:max-[1365px]:[&_.text-\[12px\]]:text-[14px] min-[1280px]:max-[1365px]:[&_.text-\[11px\]]:text-[13px] min-[1280px]:max-[1365px]:[&_.text-\[10px\]]:text-xs min-[1280px]:max-[1365px]:[&_.text-\[9px\]]:text-[11px]'>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className='space-y-4'>
           {/* =================================================
               MAIN CONTENT
@@ -270,7 +270,7 @@ const AddNewWorker = () => {
                     <UserRound size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.basicInformation.title}
                   </h3>
                 </div>
@@ -289,7 +289,7 @@ const AddNewWorker = () => {
                           {/* Label */}
                           <label
                             htmlFor={field.name}
-                            className='block text-xs font-medium text-gray-700 mb-1'
+                            className='block text-sm font-medium text-gray-700 mb-1'
                           >
                             {field.label}
 
@@ -314,7 +314,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -337,7 +337,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -359,7 +359,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -383,7 +383,7 @@ const AddNewWorker = () => {
 
                           {/* Error */}
                           {errors[field.name] && (
-                            <p className='mt-1 text-[11px] text-red-500'>
+                            <p className='mt-1 text-[13px] text-red-500'>
                               {errors[field.name].message}
                             </p>
                           )}
@@ -405,7 +405,7 @@ const AddNewWorker = () => {
                     <UserRound size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.employmentInformation.title}
                   </h3>
                 </div>
@@ -424,7 +424,7 @@ const AddNewWorker = () => {
                           {/* Label */}
                           <label
                             htmlFor={field.name}
-                            className='block text-xs font-medium text-gray-700 mb-3'
+                            className='block text-sm font-medium text-gray-700 mb-3'
                           >
                             {field.label}
 
@@ -454,7 +454,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -481,7 +481,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -507,7 +507,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -534,7 +534,7 @@ const AddNewWorker = () => {
                             ================================================= */}
 
                           {errors[field.name] && (
-                            <p className='mt-1 text-[11px] text-red-500'>
+                            <p className='mt-1 text-[13px] text-red-500'>
                               {errors[field.name].message}
                             </p>
                           )}
@@ -558,7 +558,7 @@ const AddNewWorker = () => {
               <div className='h-full'>
                 <div className='flex h-full flex-col border border-gray-200 rounded-xl bg-white p-2 sm:p-4'>
                   {/* Section Header */}
-                  <h3 className='text-sm font-semibold text-green-700 mb-4'>
+                  <h3 className='text-[15px] font-semibold text-green-700 mb-4'>
                     {addNewWorkerData.sections.photoBiometric.title}
                   </h3>
 
@@ -577,7 +577,7 @@ const AddNewWorker = () => {
                             className='w-full h-full object-cover'
                           />
                         ) : (
-                          <div className='flex h-full w-full items-center justify-center text-xs text-gray-400'>
+                          <div className='flex h-full w-full items-center justify-center text-sm text-gray-400'>
                             No photo
                           </div>
                         )}
@@ -593,11 +593,11 @@ const AddNewWorker = () => {
                       <button
                         type='button'
                         onClick={() => photoInput.current?.click()}
-                        className='w-full mt-2 bg-green-700 hover:bg-green-800 text-white rounded-md py-2.5 text-[12px] font-medium'
+                        className='w-full mt-2 bg-green-700 hover:bg-green-800 text-white rounded-md py-2.5 text-[14px] font-medium'
                       >
                         + Change Photo
                       </button>
-                      {fileErrors.workerPhoto && <p className='mt-1 text-[11px] text-red-500'>{fileErrors.workerPhoto}</p>}
+                      {fileErrors.workerPhoto && <p className='mt-1 text-[13px] text-red-500'>{fileErrors.workerPhoto}</p>}
                     </div>
 
                     {/* =============================================
@@ -609,14 +609,14 @@ const AddNewWorker = () => {
                         (biometric) => (
                           <div key={biometric.name}>
                             {/* Label */}
-                            <label className='block text-[11px] font-medium text-gray-700 mb-2'>
+                            <label className='block text-[13px] font-medium text-gray-700 mb-2'>
                               {biometric.label}
                             </label>
 
                             {/* Capture Button */}
                             <button
                               type='button'
-                              className='w-full h-9 border border-gray-300 rounded-md bg-white text-[11px] text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-1.5'
+                              className='w-full h-9 border border-gray-300 rounded-md bg-white text-[13px] text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-1.5'
                             >
                               <span className='text-gray-500'>◉</span>
                               Capture
@@ -647,7 +647,7 @@ const AddNewWorker = () => {
                       <UserRound size={16} />
                     </div>
 
-                    <h3 className='text-sm font-semibold text-green-700'>
+                    <h3 className='text-[15px] font-semibold text-green-700'>
                       {
                         addNewWorkerData.sections.contactAddressInformation
                           .title
@@ -689,7 +689,7 @@ const AddNewWorker = () => {
                                   className='w-4 h-4 rounded border-gray-300 text-green-600 focus:ring-green-500'
                                 />
 
-                                <span className='text-xs font-medium text-gray-700'>
+                                <span className='text-sm font-medium text-gray-700'>
                                   {field.label}
                                 </span>
                               </label>
@@ -698,7 +698,7 @@ const AddNewWorker = () => {
                                 {/* Label */}
                                 <label
                                   htmlFor={field.name}
-                                  className='block text-xs font-medium text-gray-700 mb-1'
+                                  className='block text-sm font-medium text-gray-700 mb-1'
                                 >
                                   {field.label}
 
@@ -725,7 +725,7 @@ const AddNewWorker = () => {
                                         ? `${field.label} is required`
                                         : false,
                                     })}
-                                    className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                                    className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                       field.disabled
                                         ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                         : "bg-white text-gray-700"
@@ -748,7 +748,7 @@ const AddNewWorker = () => {
                                         ? `${field.label} is required`
                                         : false,
                                     })}
-                                    className={`w-full min-h-[82px] resize-none rounded-md border px-3 py-2 text-xs outline-none transition ${
+                                    className={`w-full min-h-[82px] resize-none rounded-md border px-3 py-2 text-sm outline-none transition ${
                                       field.disabled
                                         ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                         : "bg-white text-gray-700"
@@ -770,7 +770,7 @@ const AddNewWorker = () => {
                                         ? `${field.label} is required`
                                         : false,
                                     })}
-                                    className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                                    className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                       field.disabled
                                         ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                         : "bg-white text-gray-700"
@@ -797,7 +797,7 @@ const AddNewWorker = () => {
 
                                 {/* Error */}
                                 {errors[field.name] && (
-                                  <p className='mt-1 text-[11px] text-red-500'>
+                                  <p className='mt-1 text-[13px] text-red-500'>
                                     {errors[field.name].message}
                                   </p>
                                 )}
@@ -822,7 +822,7 @@ const AddNewWorker = () => {
                     <UserRound size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.distributedAgriLand.title}
                   </h3>
                 </div>
@@ -844,7 +844,7 @@ const AddNewWorker = () => {
                           {/* Label */}
                           <label
                             htmlFor={field.name}
-                            className='block text-xs font-medium text-gray-700 mb-1'
+                            className='block text-sm font-medium text-gray-700 mb-1'
                           >
                             {field.label}
 
@@ -868,7 +868,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -890,7 +890,7 @@ const AddNewWorker = () => {
                                   ? `${field.label} is required`
                                   : false,
                               })}
-                              className={`w-full h-9 rounded-md border px-3 text-xs outline-none transition ${
+                              className={`w-full h-9 rounded-md border px-3 text-sm outline-none transition ${
                                 field.disabled
                                   ? "bg-gray-50 text-gray-500 cursor-not-allowed"
                                   : "bg-white text-gray-700"
@@ -914,7 +914,7 @@ const AddNewWorker = () => {
 
                           {/* Validation Error */}
                           {errors[field.name] && (
-                            <p className='mt-1 text-[11px] text-red-500'>
+                            <p className='mt-1 text-[13px] text-red-500'>
                               {errors[field.name].message}
                             </p>
                           )}
@@ -929,7 +929,7 @@ const AddNewWorker = () => {
                     ================================================= */}
 
                 <div className='mb-2'>
-                  <h4 className='text-xs font-semibold text-green-700'>
+                  <h4 className='text-sm font-semibold text-green-700'>
                     {addNewWorkerData.sections.distributedAgriLand.table.title}
                   </h4>
                 </div>
@@ -939,7 +939,7 @@ const AddNewWorker = () => {
                       ================================================= */}
 
                 <div className='w-full overflow-x-auto rounded-md border border-gray-200'>
-                  <table className='w-full min-w-[700px] text-xs border-collapse'>
+                  <table className='w-full min-w-[700px] text-sm border-collapse'>
                     {/* Table Header */}
                     <thead>
                       <tr className='bg-gray-50 border-b border-gray-200'>
@@ -1058,14 +1058,14 @@ const AddNewWorker = () => {
                     <UserRound size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.dependentFamilyMember.title}
                   </h3>
                 </div>
 
                 {/* Table */}
                 <div className='overflow-x-auto rounded-md border border-gray-200'>
-                  <table className='w-full min-w-155 text-xs'>
+                  <table className='w-full min-w-155 text-sm'>
                     {/* Table Header */}
                     <thead>
                       <tr className='border-b border-gray-200 bg-gray-50'>
@@ -1162,7 +1162,7 @@ const AddNewWorker = () => {
                     <CreditCard size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.resonCard.title}
                   </h3>
                 </div>
@@ -1176,7 +1176,7 @@ const AddNewWorker = () => {
                         {/* Label */}
                         <label
                           htmlFor={field.name}
-                          className='block text-xs font-medium text-gray-700 mb-1'
+                          className='block text-sm font-medium text-gray-700 mb-1'
                         >
                           {field.label}
 
@@ -1191,7 +1191,7 @@ const AddNewWorker = () => {
                             id={field.name}
                             type='text'
                             placeholder={field.placeholder || ""}
-                            className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-xs text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
                           />
                         )}
 
@@ -1200,7 +1200,7 @@ const AddNewWorker = () => {
                           <input
                             id={field.name}
                             type='date'
-                            className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-xs text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
                           />
                         )}
                       </div>
@@ -1215,7 +1215,7 @@ const AddNewWorker = () => {
                       {/* Label */}
                       <label
                         htmlFor={field.name}
-                        className='block text-xs font-medium text-gray-700 mb-1'
+                        className='block text-sm font-medium text-gray-700 mb-1'
                       >
                         {field.label}
 
@@ -1229,9 +1229,9 @@ const AddNewWorker = () => {
                         htmlFor={field.name}
                         className='flex items-center gap-2 w-full h-9 rounded-md border border-gray-300 bg-white px-3 cursor-pointer hover:border-green-500 transition'
                       >
-                        <span className='text-gray-500 text-sm'>📄</span>
+                        <span className='text-gray-500 text-[15px]'>📄</span>
 
-                        <span className='text-xs text-gray-600 truncate'>
+                        <span className='text-sm text-gray-600 truncate'>
                           {files.resonCardFile?.name ?? (saved?.resonCardFileName || "Choose Ration Card")}
                         </span>
                         <input
@@ -1259,7 +1259,7 @@ const AddNewWorker = () => {
                     <UserRound size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {
                       addNewWorkerData.sections.additionalImportantInformation
                         .title
@@ -1281,7 +1281,7 @@ const AddNewWorker = () => {
                           {/* Label */}
                           <label
                             htmlFor={field.name}
-                            className='block text-xs font-medium text-gray-700 mb-1'
+                            className='block text-sm font-medium text-gray-700 mb-1'
                           >
                             {field.label}
 
@@ -1299,7 +1299,7 @@ const AddNewWorker = () => {
                               placeholder={field.placeholder || ""}
                               min={field.min}
                               step={field.step}
-                              className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-xs text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
+                              className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
                             />
                           )}
 
@@ -1309,7 +1309,7 @@ const AddNewWorker = () => {
                               id={field.name}
                               name={field.name}
                               defaultValue=''
-                              className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-xs text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
+                              className='w-full h-9 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-green-600 focus:ring-1 focus:ring-green-100'
                             >
                               <option value=''>
                                 {field.placeholder || "Select"}
@@ -1342,13 +1342,13 @@ const AddNewWorker = () => {
                     <FileText size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.documentsInformation.title}
                   </h3>
                 </div>
 
                 {/* Upload Note */}
-                <p className='text-[10px] text-gray-500 mb-3'>
+                <p className='text-xs text-gray-500 mb-3'>
                   {addNewWorkerData.sections.documentsInformation.uploadNote}
                 </p>
 
@@ -1361,7 +1361,7 @@ const AddNewWorker = () => {
                         className='border border-gray-200 rounded-lg bg-white p-2'
                       >
                         {/* Document Label */}
-                        <p className='text-[10px] font-medium text-gray-600 text-center mb-2 min-h-[28px] flex items-center justify-center'>
+                        <p className='text-xs font-medium text-gray-600 text-center mb-2 min-h-[28px] flex items-center justify-center'>
                           {document.label}
                         </p>
 
@@ -1372,7 +1372,7 @@ const AddNewWorker = () => {
                         >
                           <Upload size={16} className='text-gray-400 mb-1' />
 
-                          <span className='text-[10px] text-gray-500'>
+                          <span className='text-xs text-gray-500'>
                             Upload
                           </span>
 
@@ -1386,17 +1386,17 @@ const AddNewWorker = () => {
                           />
                         </label>
                         {(files[document.name] || saved?.[`${document.name}Name`]) && (
-                          <p className='mt-1 truncate text-center text-[9px] text-green-700'>
+                          <p className='mt-1 truncate text-center text-[11px] text-green-700'>
                             {files[document.name]?.name ?? saved[`${document.name}Name`]}
                           </p>
                         )}
                         {fileErrors[document.name] && (
-                          <p className='mt-1 text-center text-[9px] text-red-500'>{fileErrors[document.name]}</p>
+                          <p className='mt-1 text-center text-[11px] text-red-500'>{fileErrors[document.name]}</p>
                         )}
 
                         {/* Required */}
                         {document.required && !files[document.name] && !saved?.[`${document.name}Name`] && (
-                          <p className='text-[9px] text-red-500 text-center mt-1'>
+                          <p className='text-[11px] text-red-500 text-center mt-1'>
                             Required
                           </p>
                         )}
@@ -1419,7 +1419,7 @@ const AddNewWorker = () => {
                     <Info size={16} />
                   </div>
 
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     {addNewWorkerData.sections.systemInformation.title}
                   </h3>
                 </div>
@@ -1432,7 +1432,7 @@ const AddNewWorker = () => {
                         {/* Label */}
                         <label
                           htmlFor={field.name}
-                          className='block text-xs font-medium text-gray-700 mb-2'
+                          className='block text-sm font-medium text-gray-700 mb-2'
                         >
                           {field.label}
 
@@ -1449,7 +1449,7 @@ const AddNewWorker = () => {
                             type='text'
                             placeholder={field.placeholder || ""}
                             disabled={field.disabled || false}
-                            className='w-full h-9 rounded-md border border-gray-300 bg-gray-50 px-3 text-xs text-gray-600 outline-none cursor-not-allowed'
+                            className='w-full h-9 rounded-md border border-gray-300 bg-gray-50 px-3 text-sm text-gray-600 outline-none cursor-not-allowed'
                           />
                         )}
 
@@ -1464,7 +1464,7 @@ const AddNewWorker = () => {
                                 : "date"
                             }
                             disabled={field.disabled || false}
-                            className='w-full h-9 rounded-md border border-gray-300 bg-gray-50 px-3 text-xs text-gray-600 outline-none cursor-not-allowed'
+                            className='w-full h-9 rounded-md border border-gray-300 bg-gray-50 px-3 text-sm text-gray-600 outline-none cursor-not-allowed'
                           />
                         )}
                       </div>

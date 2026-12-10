@@ -215,7 +215,7 @@ const ContractorManagement = () => {
       {/* =====================================================
           MAIN FORM
       ====================================================== */}
-      <div className='space-y-4 min-[1280px]:max-[1365px]:[&_.text-xs]:text-sm min-[1280px]:max-[1365px]:[&_.text-sm]:text-[15px] min-[1280px]:max-[1365px]:[&_.text-\[11px\]]:text-[13px] min-[1280px]:max-[1365px]:[&_.text-\[10px\]]:text-xs min-[1280px]:max-[1365px]:[&_.text-\[9px\]]:text-[11px] min-[1280px]:max-[1365px]:[&_.text-\[8px\]]:text-[10px] min-[1280px]:max-[1365px]:[&_.text-\[7px\]]:text-[9px]'>
+      <div className='space-y-4'>
         {/* ===================================================
                 1. ACTION BAR
             ==================================================== */}
@@ -228,7 +228,7 @@ const ContractorManagement = () => {
               <button
                 type='button'
                 onClick={() => navigate("/add-new-contractor")}
-                className='flex items-center cursor-pointer justify-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-xs font-medium text-white'
+                className='flex items-center cursor-pointer justify-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white'
               >
                 <span>+</span>
                 <span>Add New Contractor</span>
@@ -240,7 +240,7 @@ const ContractorManagement = () => {
               <button
                 type='button'
                 onClick={() => toast("Coming soon")}
-                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50'
+                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50'
               >
                 <span>↓</span>
 
@@ -254,7 +254,7 @@ const ContractorManagement = () => {
                 type='button'
                 disabled={exporting}
                 onClick={exportList}
-                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60'
+                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60'
               >
                 <span>↓</span>
 
@@ -266,13 +266,13 @@ const ContractorManagement = () => {
                   ================================================ */}
               <button
                 type='button'
-                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50'
+                className='flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50'
               >
                 <span>•••</span>
 
                 <span>More</span>
 
-                <span className='text-[10px]'>▼</span>
+                <span className='text-xs'>▼</span>
               </button>
             </div>
           </div>
@@ -318,7 +318,7 @@ const ContractorManagement = () => {
                   {/* TEXT CONTENT */}
                   <div className='min-w-0 flex-1'>
                     {/* TITLE */}
-                    <p className='truncate text-[10px] font-medium text-gray-500'>
+                    <p className='truncate text-xs font-medium text-gray-500'>
                       {card.title}
                     </p>
 
@@ -351,7 +351,7 @@ const ContractorManagement = () => {
               <div className='border-b border-gray-200 px-4 py-3'>
                 <div className='flex items-center justify-between'>
                   {/* TITLE */}
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     Contractor List
                   </h3>
                 </div>
@@ -364,7 +364,7 @@ const ContractorManagement = () => {
                           CONTRACTOR TYPE
                       ================================================ */}
                   <div>
-                    <label className='mb-1.5 block text-[10px] font-medium text-gray-600'>
+                    <label className='mb-1.5 block text-xs font-medium text-gray-600'>
                       Contractor Type
                     </label>
 
@@ -372,7 +372,7 @@ const ContractorManagement = () => {
                       <Select
                         value={filters.contractorType}
                         onChange={setFilter("contractorType")}
-                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[11px] text-gray-700 outline-none transition focus:border-green-600'
+                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[13px] text-gray-700 outline-none transition focus:border-green-600'
                       >
                         <option value=''>All Types</option>
 
@@ -385,7 +385,7 @@ const ContractorManagement = () => {
                           TRADE / WORK CATEGORY
                       ================================================ */}
                   <div>
-                    <label className='mb-1.5 block text-[10px] font-medium text-gray-600'>
+                    <label className='mb-1.5 block text-xs font-medium text-gray-600'>
                       Trade / Work Category
                     </label>
 
@@ -393,7 +393,7 @@ const ContractorManagement = () => {
                       <Select
                         value={filters.tradeCategory}
                         onChange={setFilter("tradeCategory")}
-                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[11px] text-gray-700 outline-none transition focus:border-green-600'
+                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[13px] text-gray-700 outline-none transition focus:border-green-600'
                       >
                         <option value=''>All Categories</option>
 
@@ -406,7 +406,7 @@ const ContractorManagement = () => {
                           STATUS
                       ================================================ */}
                   <div>
-                    <label className='mb-1.5 block text-[10px] font-medium text-gray-600'>
+                    <label className='mb-1.5 block text-xs font-medium text-gray-600'>
                       Status
                     </label>
 
@@ -414,7 +414,7 @@ const ContractorManagement = () => {
                       <Select
                         value={filters.contractStatus}
                         onChange={setFilter("contractStatus")}
-                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[11px] text-gray-700 outline-none transition focus:border-green-600'
+                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[13px] text-gray-700 outline-none transition focus:border-green-600'
                       >
                         <option value=''>All Status</option>
 
@@ -427,7 +427,7 @@ const ContractorManagement = () => {
                           WORKING LOCATION
                       ================================================ */}
                   <div>
-                    <label className='mb-1.5 block text-[10px] font-medium text-gray-600'>
+                    <label className='mb-1.5 block text-xs font-medium text-gray-600'>
                       Working Location
                     </label>
 
@@ -435,7 +435,7 @@ const ContractorManagement = () => {
                       <Select
                         value={filters.workLocation}
                         onChange={setFilter("workLocation")}
-                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[11px] text-gray-700 outline-none transition focus:border-green-600'
+                        className='w-full rounded-md border border-gray-300 bg-white px-3 py-2 pr-8 text-[13px] text-gray-700 outline-none transition focus:border-green-600'
                       >
                         <option value=''>All Locations</option>
 
@@ -461,7 +461,7 @@ const ContractorManagement = () => {
                       value={filters.search}
                       onChange={setFilter("search")}
                       placeholder='Search by Contractor Name, Mobile...'
-                      className='w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-[11px] text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-green-600'
+                      className='w-full rounded-md border border-gray-300 py-2 pl-9 pr-3 text-[13px] text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-green-600'
                     />
                   </div>
 
@@ -488,47 +488,47 @@ const ContractorManagement = () => {
                       ================================================== */}
                   <thead className='bg-gray-50'>
                     <tr className='border-b border-gray-200'>
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         SL
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Contractor ID
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Contractor Name
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Type
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Trade / Work
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Mobile
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Working Location
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Status
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Contract Start Date
                       </th>
 
-                      <th className='px-3 py-2.5 text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-[11px] font-semibold text-gray-600'>
                         Contract End Date
                       </th>
 
-                      <th className='px-3 py-2.5 text-center text-[9px] font-semibold text-gray-600'>
+                      <th className='px-3 py-2.5 text-center text-[11px] font-semibold text-gray-600'>
                         Action
                       </th>
                     </tr>
@@ -555,24 +555,24 @@ const ContractorManagement = () => {
                           onClick={() => setSelectedId(contractor.id)}
                           className={`cursor-pointer border-b border-gray-100 transition hover:bg-gray-50 ${contractor.id === shownId ? "bg-green-50/60" : ""}`}
                         >
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{(page - 1) * PER_PAGE + index + 1}</td>
-                          <td className='px-3 py-2.5 text-[10px] font-medium text-gray-700'>{contractor.contractorId}</td>
-                          <td className='px-3 py-2.5 text-[10px] font-medium text-gray-800'>{contractor.contractorName}</td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{orDash(contractor.contractorTypeLabel)}</td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{orDash(contractor.tradeCategoryLabel)}</td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{orDash(contractor.mobileNo)}</td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{orDash(contractor.workLocationLabel)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{(page - 1) * PER_PAGE + index + 1}</td>
+                          <td className='px-3 py-2.5 text-xs font-medium text-gray-700'>{contractor.contractorId}</td>
+                          <td className='px-3 py-2.5 text-xs font-medium text-gray-800'>{contractor.contractorName}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{orDash(contractor.contractorTypeLabel)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{orDash(contractor.tradeCategoryLabel)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{orDash(contractor.mobileNo)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{orDash(contractor.workLocationLabel)}</td>
                           <td className='px-3 py-2.5'>
                             <span
-                              className={`inline-flex rounded-full px-2 py-1 text-[9px] font-medium ${
+                              className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${
                                 contractor.contractStatus === "active" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"
                               }`}
                             >
                               {orDash(contractor.contractStatusLabel)}
                             </span>
                           </td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{dmy(contractor.contractStartDate)}</td>
-                          <td className='px-3 py-2.5 text-[10px] text-gray-600'>{dmy(contractor.contractEndDate)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{dmy(contractor.contractStartDate)}</td>
+                          <td className='px-3 py-2.5 text-xs text-gray-600'>{dmy(contractor.contractEndDate)}</td>
                           <td className='px-3 py-2.5' onClick={(event) => event.stopPropagation()}>
                             <PendingBadge row={contractor} />
                             <div className='flex items-center justify-center gap-1'>
@@ -616,7 +616,7 @@ const ContractorManagement = () => {
                   ================================================== */}
               <div className='flex flex-col gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between'>
                 {/* ENTRY INFO */}
-                <p className='text-[10px] text-gray-500'>
+                <p className='text-xs text-gray-500'>
                   Showing {from} to {to} of {total.toLocaleString()} entries
                 </p>
 
@@ -631,7 +631,7 @@ const ContractorManagement = () => {
                   >
                     <ChevronLeft size={13} />
                   </button>
-                  <span className='flex h-7 min-w-7 items-center justify-center rounded-md bg-green-700 px-2 text-[10px] font-medium text-white'>
+                  <span className='flex h-7 min-w-7 items-center justify-center rounded-md bg-green-700 px-2 text-xs font-medium text-white'>
                     {page} / {totalPages}
                   </span>
                   <button
@@ -656,7 +656,7 @@ const ContractorManagement = () => {
                   ================================================== */}
               <div className='rounded-xl border border-gray-200 bg-white p-2 shadow-sm'>
                 {/* TITLE */}
-                <h3 className='text-sm font-semibold text-green-700'>
+                <h3 className='text-[15px] font-semibold text-green-700'>
                   Contractor Type Wise
                 </h3>
 
@@ -716,15 +716,15 @@ const ContractorManagement = () => {
                           />
 
                           {/* NAME */}
-                          <span className='truncate text-[10px] text-gray-600'>
+                          <span className='truncate text-xs text-gray-600'>
                             {item.name}
                           </span>
                         </div>
 
                         {/* VALUE */}
-                        <span className='shrink-0 text-[10px] font-medium text-gray-700'>
+                        <span className='shrink-0 text-xs font-medium text-gray-700'>
                           {item.value}
-                          <span className='ml-1 text-[9px] text-gray-400'>
+                          <span className='ml-1 text-[11px] text-gray-400'>
                             ({item.percentage}%)
                           </span>
                         </span>
@@ -738,7 +738,7 @@ const ContractorManagement = () => {
                       2. TRADE / WORK WISE
                   ================================================== */}
               <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm'>
-                <h3 className='text-sm font-semibold text-green-700'>
+                <h3 className='text-[15px] font-semibold text-green-700'>
                   Trade / Work Wise
                 </h3>
 
@@ -746,7 +746,7 @@ const ContractorManagement = () => {
                   {tradeWorkWise.map((item) => (
                     <div key={item.name} className='flex items-center gap-3'>
                       {/* LABEL */}
-                      <span className='w-24 shrink-0 text-[10px] text-gray-600'>
+                      <span className='w-24 shrink-0 text-xs text-gray-600'>
                         {item.name}
                       </span>
 
@@ -761,7 +761,7 @@ const ContractorManagement = () => {
                       </div>
 
                       {/* VALUE */}
-                      <span className='w-8 text-right text-[10px] font-medium text-gray-600'>
+                      <span className='w-8 text-right text-xs font-medium text-gray-600'>
                         {item.value}
                       </span>
                     </div>
@@ -773,7 +773,7 @@ const ContractorManagement = () => {
                       3. CONTRACT STATUS
                   ================================================== */}
               <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm'>
-                <h3 className='text-sm font-semibold text-green-700'>
+                <h3 className='text-[15px] font-semibold text-green-700'>
                   Contract Status
                 </h3>
 
@@ -817,11 +817,11 @@ const ContractorManagement = () => {
                         />
 
                         <div>
-                          <p className='text-[10px] font-medium text-gray-700'>
+                          <p className='text-xs font-medium text-gray-700'>
                             {item.name}
                           </p>
 
-                          <p className='text-[9px] text-gray-400'>
+                          <p className='text-[11px] text-gray-400'>
                             {item.value} ({item.percentage}%)
                           </p>
                         </div>
@@ -846,13 +846,13 @@ const ContractorManagement = () => {
                       PROFILE HEADER
                   ================================================== */}
                 <div className='flex items-center justify-between border-b border-gray-100 px-4 py-8'>
-                  <h3 className='text-sm font-semibold text-green-700'>
+                  <h3 className='text-[15px] font-semibold text-green-700'>
                     Contractor Profile
                   </h3>
 
                   {/* STATUS */}
                   <span
-                    className={`inline-flex items-center mb-2 gap-2 rounded-full px-2 py-3 text-[9px] font-medium ${
+                    className={`inline-flex items-center mb-2 gap-2 rounded-full px-2 py-3 text-[11px] font-medium ${
                       pf.status === "Active"
                         ? "bg-green-50 text-green-700"
                         : "bg-red-50 text-red-600"
@@ -893,13 +893,13 @@ const ContractorManagement = () => {
                         ============================================== */}
                     <div className='min-w-0 flex-1'>
                       {/* NAME */}
-                      <h4 className='truncate text-sm font-semibold text-gray-800'>
+                      <h4 className='truncate text-[15px] font-semibold text-gray-800'>
                         {pf.name}
                       </h4>
 
                       {/* DETAILS */}
                       <div className='mt-2 space-y-1'>
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Contractor ID</span>
 
                           <span className='font-medium text-gray-700'>
@@ -907,7 +907,7 @@ const ContractorManagement = () => {
                           </span>
                         </div>
 
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Type</span>
 
                           <span className='font-medium text-gray-700'>
@@ -915,7 +915,7 @@ const ContractorManagement = () => {
                           </span>
                         </div>
 
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Trade / Work</span>
 
                           <span className='font-medium text-gray-700'>
@@ -923,7 +923,7 @@ const ContractorManagement = () => {
                           </span>
                         </div>
 
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Mobile</span>
 
                           <span className='font-medium text-gray-700'>
@@ -931,7 +931,7 @@ const ContractorManagement = () => {
                           </span>
                         </div>
 
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Email</span>
 
                           <span className='truncate font-medium text-gray-700'>
@@ -939,7 +939,7 @@ const ContractorManagement = () => {
                           </span>
                         </div>
 
-                        <div className='grid grid-cols-[80px_1fr] gap-2 text-[10px]'>
+                        <div className='grid grid-cols-[80px_1fr] gap-2 text-xs'>
                           <span className='text-gray-500'>Location</span>
 
                           <span className='font-medium text-gray-700'>
@@ -960,7 +960,7 @@ const ContractorManagement = () => {
                       <button
                         key={tab}
                         type='button'
-                        className={`relative whitespace-nowrap px-3 py-2.5 text-[9px] font-medium transition ${
+                        className={`relative whitespace-nowrap px-3 py-2.5 text-[11px] font-medium transition ${
                           index === 0
                             ? "text-green-700"
                             : "text-gray-500 hover:text-green-700"
@@ -983,7 +983,7 @@ const ContractorManagement = () => {
                 <div className='px-4 py-4'>
                   <div className='space-y-2.5'>
                     {/* PROPRIETOR */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         Proprietor / Contact Person
                       </span>
@@ -996,7 +996,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* ADDRESS */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>Address</span>
 
                       <span className='text-gray-400'>:</span>
@@ -1007,7 +1007,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* NATIONAL ID */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         National ID No.
                       </span>
@@ -1020,7 +1020,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* TRADE LICENSE */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         Trade License No.
                       </span>
@@ -1033,7 +1033,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* VAT */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         VAT Registration No.
                       </span>
@@ -1046,7 +1046,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* TIN */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>TIN No.</span>
 
                       <span className='text-gray-400'>:</span>
@@ -1057,7 +1057,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* BANK NAME */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         Bank Name
                       </span>
@@ -1070,7 +1070,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* BANK ACCOUNT */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>
                         Bank Account No.
                       </span>
@@ -1083,7 +1083,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* STATUS */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>Status</span>
 
                       <span className='text-gray-400'>:</span>
@@ -1094,7 +1094,7 @@ const ContractorManagement = () => {
                     </div>
 
                     {/* REMARKS */}
-                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-[10px]'>
+                    <div className='grid grid-cols-[115px_12px_1fr] gap-1 text-xs'>
                       <span className='font-medium text-gray-600'>Remarks</span>
 
                       <span className='text-gray-400'>:</span>
@@ -1115,7 +1115,7 @@ const ContractorManagement = () => {
               {/* =================================================
                       TITLE
                   ================================================== */}
-              <h3 className='text-sm font-semibold text-green-700'>
+              <h3 className='text-[15px] font-semibold text-green-700'>
                 Top 5 Contractors by Contract Value
               </h3>
 
@@ -1129,11 +1129,11 @@ const ContractorManagement = () => {
                       ================================================== */}
                   <thead>
                     <tr className='border-b border-gray-200'>
-                      <th className='pb-2 text-left text-[9px] font-semibold text-gray-600'>
+                      <th className='pb-2 text-left text-[11px] font-semibold text-gray-600'>
                         Contractor Name
                       </th>
 
-                      <th className='pb-2 text-right text-[9px] font-semibold text-gray-600'>
+                      <th className='pb-2 text-right text-[11px] font-semibold text-gray-600'>
                         Contract Value (৳)
                       </th>
                     </tr>
@@ -1149,12 +1149,12 @@ const ContractorManagement = () => {
                         className='border-b border-gray-100 last:border-b-0'
                       >
                         {/* CONTRACTOR NAME */}
-                        <td className='py-2 text-[10px] text-gray-700'>
+                        <td className='py-2 text-xs text-gray-700'>
                           {contractor.name}
                         </td>
 
                         {/* CONTRACT VALUE */}
-                        <td className='py-2 text-right text-[10px] font-medium text-gray-700'>
+                        <td className='py-2 text-right text-xs font-medium text-gray-700'>
                           {Number(contractor.contractValue ?? 0).toLocaleString()}
                         </td>
                       </tr>
@@ -1166,11 +1166,11 @@ const ContractorManagement = () => {
                       ================================================== */}
                   <tfoot>
                     <tr>
-                      <td className='pt-2 text-center text-[10px] font-semibold text-green-700'>
+                      <td className='pt-2 text-center text-xs font-semibold text-green-700'>
                         Total
                       </td>
 
-                      <td className='pt-2 text-right text-[11px] font-bold text-green-700'>
+                      <td className='pt-2 text-right text-[13px] font-bold text-green-700'>
                         ৳{" "}
                         {topContractors
                           .reduce(
@@ -1200,7 +1200,7 @@ const ContractorManagement = () => {
               ================================================= */}
           <div className='rounded-xl border border-gray-200 bg-white p-2 shadow-sm'>
             {/* TITLE */}
-            <h3 className='text-sm font-semibold text-green-700'>
+            <h3 className='text-[15px] font-semibold text-green-700'>
               Contract Expiry Alert
             </h3>
 
@@ -1210,23 +1210,23 @@ const ContractorManagement = () => {
                 {/* TABLE HEADER */}
                 <thead>
                   <tr className='border-b border-gray-200'>
-                    <th className='w-[18%] pb-2 text-left text-[8px] font-semibold text-gray-600'>
+                    <th className='w-[18%] pb-2 text-left text-[10px] font-semibold text-gray-600'>
                       Contractor ID
                     </th>
 
-                    <th className='w-[30%] pb-2 text-left text-[8px] font-semibold text-gray-600'>
+                    <th className='w-[30%] pb-2 text-left text-[10px] font-semibold text-gray-600'>
                       Contractor Name
                     </th>
 
-                    <th className='w-[18%] pb-2 text-center text-[8px] font-semibold text-gray-600'>
+                    <th className='w-[18%] pb-2 text-center text-[10px] font-semibold text-gray-600'>
                       End Date
                     </th>
 
-                    <th className='w-[15%] pb-2 text-center text-[8px] font-semibold text-gray-600'>
+                    <th className='w-[15%] pb-2 text-center text-[10px] font-semibold text-gray-600'>
                       Days Left
                     </th>
 
-                    <th className='w-[19%] pb-2 text-center text-[8px] font-semibold text-gray-600'>
+                    <th className='w-[19%] pb-2 text-center text-[10px] font-semibold text-gray-600'>
                       Status
                     </th>
                   </tr>
@@ -1240,29 +1240,29 @@ const ContractorManagement = () => {
                       className='border-b border-gray-100 last:border-b-0'
                     >
                       {/* CONTRACTOR ID */}
-                      <td className='py-2 text-left text-[8px] text-gray-600'>
+                      <td className='py-2 text-left text-[10px] text-gray-600'>
                         {alert.contractorId}
                       </td>
 
                       {/* CONTRACTOR NAME */}
-                      <td className='truncate py-2 text-left text-[8px] font-medium text-gray-700'>
+                      <td className='truncate py-2 text-left text-[10px] font-medium text-gray-700'>
                         {alert.contractorName}
                       </td>
 
                       {/* END DATE */}
-                      <td className='py-2 text-center text-[8px] text-gray-600'>
+                      <td className='py-2 text-center text-[10px] text-gray-600'>
                         {dmy(alert.endDate)}
                       </td>
 
                       {/* DAYS LEFT */}
-                      <td className='py-2 text-center text-[8px] text-gray-600'>
+                      <td className='py-2 text-center text-[10px] text-gray-600'>
                         {alert.daysLeft}
                       </td>
 
                       {/* STATUS */}
                       <td className='py-2 text-center'>
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[7px] font-medium ${
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[9px] font-medium ${
                             alert.status === "Expiring Soon"
                               ? "bg-orange-50 text-orange-600"
                               : "bg-green-50 text-green-700"
@@ -1281,7 +1281,7 @@ const ContractorManagement = () => {
             <div className='mt-3 flex justify-center'>
               <button
                 type='button'
-                className='rounded-md border border-gray-200 px-8 py-2 text-[9px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
+                className='rounded-md border border-gray-200 px-8 py-2 text-[11px] font-medium text-gray-600 transition hover:border-green-600 hover:bg-green-50 hover:text-green-700'
               >
                 View All Expiring Contracts
               </button>
@@ -1292,7 +1292,7 @@ const ContractorManagement = () => {
                   2. DOCUMENTS
               ================================================== */}
           <div className='rounded-xl border border-gray-200 bg-white p-2 shadow-sm'>
-            <h3 className='text-sm font-semibold text-green-700'>Documents</h3>
+            <h3 className='text-[15px] font-semibold text-green-700'>Documents</h3>
 
             <div className='mt-3 grid grid-cols-4 gap-2'>
               {documents.map((document) => (
@@ -1304,18 +1304,18 @@ const ContractorManagement = () => {
                     📄
                   </div>
 
-                  <p className='mt-1 text-[9px] font-medium text-gray-600'>
+                  <p className='mt-1 text-[11px] font-medium text-gray-600'>
                     {document.name}
                   </p>
 
-                  <span className={`mt-1 text-[8px] ${document.status === "Uploaded" ? "text-green-600" : "text-gray-500"}`}>
+                  <span className={`mt-1 text-[10px] ${document.status === "Uploaded" ? "text-green-600" : "text-gray-500"}`}>
                     {document.status}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className='mt-3 text-[8px] text-gray-400'>
+            <p className='mt-3 text-[10px] text-gray-400'>
               Note: Maximum file size 2MB for each file.
             </p>
           </div>
@@ -1324,7 +1324,7 @@ const ContractorManagement = () => {
                   3. PERFORMANCE SUMMARY
               ================================================== */}
           <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm'>
-            <h3 className='text-sm font-semibold text-green-700'>
+            <h3 className='text-[15px] font-semibold text-green-700'>
               Performance Summary (This Month)
             </h3>
 
@@ -1332,11 +1332,11 @@ const ContractorManagement = () => {
               {/* ON TIME WORK */}
               <div>
                 <div className='mb-1 flex items-center justify-between'>
-                  <span className='text-[10px] text-gray-600'>
+                  <span className='text-xs text-gray-600'>
                     On-Time Work Completion
                   </span>
 
-                  <span className='text-[10px] font-semibold text-green-700'>
+                  <span className='text-xs font-semibold text-green-700'>
                     {performance.onTimeWorkCompletion}%
                   </span>
                 </div>
@@ -1354,11 +1354,11 @@ const ContractorManagement = () => {
               {/* QUALITY */}
               <div>
                 <div className='mb-1 flex items-center justify-between'>
-                  <span className='text-[10px] text-gray-600'>
+                  <span className='text-xs text-gray-600'>
                     Quality Rating (Avg.)
                   </span>
 
-                  <span className='text-[10px] font-semibold text-green-700'>
+                  <span className='text-xs font-semibold text-green-700'>
                     {performance.qualityRating} / 5
                   </span>
                 </div>
@@ -1376,9 +1376,9 @@ const ContractorManagement = () => {
               {/* COMPLIANCE */}
               <div>
                 <div className='mb-1 flex items-center justify-between'>
-                  <span className='text-[10px] text-gray-600'>Compliance</span>
+                  <span className='text-xs text-gray-600'>Compliance</span>
 
-                  <span className='text-[10px] font-semibold text-green-700'>
+                  <span className='text-xs font-semibold text-green-700'>
                     {performance.compliance}%
                   </span>
                 </div>
@@ -1396,7 +1396,7 @@ const ContractorManagement = () => {
 
             <button
               type='button'
-              className='mt-4 w-full rounded-md border border-gray-200 py-2 text-[10px] font-medium text-gray-600 hover:bg-gray-50'
+              className='mt-4 w-full rounded-md border border-gray-200 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50'
             >
               View Performance Report
             </button>
@@ -1406,7 +1406,7 @@ const ContractorManagement = () => {
                   4. ACTION SHORTCUTS
               ================================================== */}
           <div className='rounded-xl border border-gray-200 bg-white p-4 shadow-sm'>
-            <h3 className='text-sm font-semibold text-green-700'>
+            <h3 className='text-[15px] font-semibold text-green-700'>
               Action Shortcuts
             </h3>
 
@@ -1426,7 +1426,7 @@ const ContractorManagement = () => {
                     {action.type === "more" && "•••"}
                   </div>
 
-                  <span className='text-[9px] font-medium leading-3 text-gray-600'>
+                  <span className='text-[11px] font-medium leading-3 text-gray-600'>
                     {action.name}
                   </span>
                 </button>
@@ -1443,7 +1443,7 @@ const ContractorManagement = () => {
             type='button'
             onClick={resetFilters}
             disabled={!hasFilters}
-            className='inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
+            className='inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
           >
             <RotateCcw size={15} strokeWidth={1.8} />
             Reset Filters

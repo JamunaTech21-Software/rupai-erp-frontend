@@ -119,7 +119,7 @@ const AddNewEmployee = () => {
       {/* MAIN FORM */}
       {/* ========================= */}
 
-      <form onSubmit={handleSubmit(onSubmit)} className='min-[1280px]:max-[1365px]:[&_.text-xs]:text-sm min-[1280px]:max-[1365px]:[&_.text-\[12px\]]:text-[14px] min-[1280px]:max-[1365px]:[&_.text-\[10px\]]:text-xs min-[1280px]:max-[1365px]:[&_.text-\[9px\]]:text-[11px] min-[1280px]:max-[1365px]:[&_.text-\[8px\]]:text-[10px]'>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <div className='grid grid-cols-12 gap-2'>
           {/* ========================================= */}
           {/* LEFT MAIN CONTENT - 9 COLUMNS */}
@@ -153,7 +153,7 @@ const AddNewEmployee = () => {
                         >
                           {/* LABEL */}
 
-                          <label className='block text-xs font-medium text-gray-700 mb-1'>
+                          <label className='block text-sm font-medium text-gray-700 mb-1'>
                             {field.label}
 
                             {field.required && (
@@ -172,7 +172,7 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                             />
                           )}
 
@@ -184,7 +184,7 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                             >
                               <option value=''>Select {field.label}</option>
 
@@ -199,7 +199,7 @@ const AddNewEmployee = () => {
                           {/* ERROR */}
 
                           {errors?.[field.name] && (
-                            <p className='text-red-500 text-[10px] mt-1'>
+                            <p className='text-red-500 text-xs mt-1'>
                               {errors[field.name]?.message}
                             </p>
                           )}
@@ -233,7 +233,7 @@ const AddNewEmployee = () => {
                           className='col-span-12 md:col-span-4 xl:col-span-3 flex flex-col'
                         >
                           {/* LABEL */}
-                          <label className='block text-xs font-medium text-gray-700 mb-1'>
+                          <label className='block text-sm font-medium text-gray-700 mb-1'>
                             {field.label}
 
                             {field.required && (
@@ -253,7 +253,7 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-xs outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                             />
                           )}
 
@@ -264,7 +264,7 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-xs bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                              className='w-full flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                             >
                               <option value=''>Select {field.label}</option>
 
@@ -278,7 +278,7 @@ const AddNewEmployee = () => {
 
                           {/* ERROR */}
                           {errors?.[field.name] && (
-                            <p className='text-red-500 text-[10px] mt-1'>
+                            <p className='text-red-500 text-xs mt-1'>
                               {errors[field.name]?.message}
                             </p>
                           )}
@@ -304,7 +304,7 @@ const AddNewEmployee = () => {
                     <MapPin size={13} />
                   </div>
 
-                  <h3 className='font-semibold text-green-700 text-[12px]'>
+                  <h3 className='font-semibold text-green-700 text-[14px]'>
                     3. Contact & Address Information
                   </h3>
                 </div>
@@ -326,7 +326,7 @@ const AddNewEmployee = () => {
                         <div key={field.name} className={fieldClass}>
                           {/* LABEL */}
 
-                          <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                          <label className='block text-xs font-medium text-gray-700 mb-1'>
                             {field.label}
 
                             {field.required && (
@@ -348,7 +348,7 @@ const AddNewEmployee = () => {
                                 required: field.required ? "Required" : false,
                               })}
                               className='
-                              w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                              w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                             />
                           )}
 
@@ -359,7 +359,7 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className=' w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100
+                              className=' w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100
                           '
                             >
                               <option value=''>Select {field.label}</option>
@@ -380,13 +380,13 @@ const AddNewEmployee = () => {
                               {...register(field.name, {
                                 required: field.required ? "Required" : false,
                               })}
-                              className='w-full h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-[10px] text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                              className='w-full h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-xs text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
                             />
                           )}
 
                           {/* ================= ERROR ================= */}
                           {errors?.[field.name] && (
-                            <p className='text-red-500 text-[8px] mt-0.5'>
+                            <p className='text-red-500 text-[10px] mt-0.5'>
                               {errors[field.name]?.message}
                             </p>
                           )}
@@ -406,7 +406,7 @@ const AddNewEmployee = () => {
                     <WalletCards size={13} />
                   </div>
 
-                  <h3 className='font-semibold text-green-700 text-[12px]'>
+                  <h3 className='font-semibold text-green-700 text-[14px]'>
                     4. Salary & Payroll Information
                   </h3>
                 </div>
@@ -427,7 +427,7 @@ const AddNewEmployee = () => {
                         }
                       >
                         {/* ================= LABEL ================= */}
-                        <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                        <label className='block text-xs font-medium text-gray-700 mb-1'>
                           {field.label}
 
                           {field.required && (
@@ -446,7 +446,7 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                           />
                         )}
 
@@ -457,7 +457,7 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                           >
                             <option value=''>Select {field.label}</option>
 
@@ -477,13 +477,13 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-[10px] text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-xs text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
                           />
                         )}
 
                         {/* ================= ERROR ================= */}
                         {errors?.[field.name] && (
-                          <p className='text-red-500 text-[8px] mt-0.5'>
+                          <p className='text-red-500 text-[10px] mt-0.5'>
                             {errors[field.name]?.message}
                           </p>
                         )}
@@ -511,7 +511,7 @@ const AddNewEmployee = () => {
                   <ScanFace size={13} />
                 </div>
 
-                <h3 className='font-semibold text-green-700 text-[12px]'>
+                <h3 className='font-semibold text-green-700 text-[14px]'>
                   Photo & Biometrics
                 </h3>
               </div>
@@ -531,7 +531,7 @@ const AddNewEmployee = () => {
                         className='w-full h-full object-cover'
                       />
                     ) : (
-                      <span className='text-[9px] text-gray-400'>No photo</span>
+                      <span className='text-[11px] text-gray-400'>No photo</span>
                     )}
                   </div>
 
@@ -546,7 +546,7 @@ const AddNewEmployee = () => {
 
                     <Upload size={12} />
 
-                    <span className='text-[9px] font-medium'>Change Photo</span>
+                    <span className='text-[11px] font-medium'>Change Photo</span>
                   </label>
                 </div>
 
@@ -556,13 +556,13 @@ const AddNewEmployee = () => {
                 <div className='col-span-12 md:col-span-7 flex flex-col justify-between'>
                   {/* EMPLOYEE FACE */}
                   <div className='pt-4'>
-                    <label className='block text-[9px] font-medium text-gray-700 mb-1'>
+                    <label className='block text-[11px] font-medium text-gray-700 mb-1'>
                       Employee Face (For Attendance)
                     </label>
 
                     <button
                       type='button'
-                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[9px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
+                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[11px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
                     >
                       <Camera size={12} />
                       Capture Face
@@ -571,13 +571,13 @@ const AddNewEmployee = () => {
 
                   {/* RIGHT THUMB */}
                   <div className='mt-2'>
-                    <label className='block text-[9px] font-medium text-gray-700 mb-1'>
+                    <label className='block text-[11px] font-medium text-gray-700 mb-1'>
                       Right Thumb Impression
                     </label>
 
                     <button
                       type='button'
-                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[9px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
+                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[11px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
                     >
                       <Fingerprint size={12} />
                       Capture
@@ -586,13 +586,13 @@ const AddNewEmployee = () => {
 
                   {/* LEFT THUMB */}
                   <div className='mt-2'>
-                    <label className='block text-[9px] font-medium text-gray-700 mb-1'>
+                    <label className='block text-[11px] font-medium text-gray-700 mb-1'>
                       Left Thumb Impression
                     </label>
 
                     <button
                       type='button'
-                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[9px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
+                      className='w-full h-[30px] border border-gray-300 rounded-md flex items-center justify-center gap-1.5 text-[11px] text-gray-700 bg-white hover:border-green-500 hover:text-green-600 transition-colors'
                     >
                       <Fingerprint size={12} />
                       Capture
@@ -613,7 +613,7 @@ const AddNewEmployee = () => {
                   <PhoneCall size={13} />
                 </div>
 
-                <h3 className='font-semibold text-green-700 text-[12px]'>
+                <h3 className='font-semibold text-green-700 text-[14px]'>
                   Emergency Contact
                 </h3>
               </div>
@@ -634,7 +634,7 @@ const AddNewEmployee = () => {
                       }
                     >
                       {/* ================= LABEL ================= */}
-                      <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                      <label className='block text-xs font-medium text-gray-700 mb-1'>
                         {field.label}
 
                         {field.required && (
@@ -655,7 +655,7 @@ const AddNewEmployee = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                          className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                         />
                       )}
 
@@ -666,7 +666,7 @@ const AddNewEmployee = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                          className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                         >
                           <option value=''>Select {field.label}</option>
 
@@ -686,13 +686,13 @@ const AddNewEmployee = () => {
                           {...register(field.name, {
                             required: field.required ? "Required" : false,
                           })}
-                          className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-[10px] text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                          className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-xs text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
                         />
                       )}
 
                       {/* ================= ERROR ================= */}
                       {errors?.[field.name] && (
-                        <p className='text-red-500 text-[8px] mt-0.5'>
+                        <p className='text-red-500 text-[10px] mt-0.5'>
                           {errors[field.name]?.message}
                         </p>
                       )}
@@ -713,7 +713,7 @@ const AddNewEmployee = () => {
                   <UserRoundCheck size={13} />
                 </div>
 
-                <h3 className='font-semibold text-green-700 text-[12px]'>
+                <h3 className='font-semibold text-green-700 text-[14px]'>
                   Nominee Information{" "}
                   <span className='text-gray-600'>(For PF/Gratuity)</span>
                 </h3>
@@ -736,7 +736,7 @@ const AddNewEmployee = () => {
                         }
                       >
                         {/* ================= LABEL ================= */}
-                        <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                        <label className='block text-xs font-medium text-gray-700 mb-1'>
                           {field.label}
 
                           {field.required && (
@@ -757,7 +757,7 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
+                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100 disabled:bg-gray-100 disabled:text-gray-500'
                           />
                         )}
 
@@ -768,7 +768,7 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-700 bg-white outline-none focus:border-green-500 focus:ring-1 focus:ring-green-100'
                           >
                             <option value=''>Select {field.label}</option>
 
@@ -788,13 +788,13 @@ const AddNewEmployee = () => {
                             {...register(field.name, {
                               required: field.required ? "Required" : false,
                             })}
-                            className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-[10px] text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
+                            className='w-full h-[46px] min-h-[46px] border border-gray-300 rounded-md px-2.5 py-1.5 text-xs text-gray-700 bg-white resize-none outline-none placeholder:text-gray-400 focus:border-green-500 focus:ring-1 focus:ring-green-100'
                           />
                         )}
 
                         {/* ================= ERROR ================= */}
                         {errors?.[field.name] && (
-                          <p className='text-red-500 text-[8px] mt-0.5'>
+                          <p className='text-red-500 text-[10px] mt-0.5'>
                             {errors[field.name]?.message}
                           </p>
                         )}
@@ -820,13 +820,13 @@ const AddNewEmployee = () => {
                   <Files size={13} />
                 </div>
 
-                <h3 className='font-semibold text-green-700 text-[12px]'>
+                <h3 className='font-semibold text-green-700 text-[14px]'>
                   5. Documents Information
                 </h3>
               </div>
 
               {/* ================= SUB TITLE ================= */}
-              <p className='text-[9px] font-medium text-gray-700 mb-2'>
+              <p className='text-[11px] font-medium text-gray-700 mb-2'>
                 Upload Documents (JPG / PNG / PDF)
               </p>
 
@@ -838,7 +838,7 @@ const AddNewEmployee = () => {
                     className='border border-gray-200 rounded-md h-[76px] flex flex-col items-center justify-center bg-white hover:border-green-300 transition-colors'
                   >
                     {/* DOCUMENT LABEL */}
-                    <p className='text-[8px] font-medium text-gray-700 text-center leading-tight px-1 min-h-[22px] flex items-center justify-center'>
+                    <p className='text-[10px] font-medium text-gray-700 text-center leading-tight px-1 min-h-[22px] flex items-center justify-center'>
                       {field.label}
                     </p>
 
@@ -857,14 +857,14 @@ const AddNewEmployee = () => {
                       </div>
 
                       {/* UPLOAD TEXT */}
-                      <span className='text-[8px] text-gray-600'>Upload</span>
+                      <span className='text-[10px] text-gray-600'>Upload</span>
                     </label>
                   </div>
                 ))}
               </div>
 
               {/* ================= NOTE ================= */}
-              <p className='text-[8px] text-gray-500 mt-2'>
+              <p className='text-[10px] text-gray-500 mt-2'>
                 Note: Maximum file size 2MB for each file.
               </p>
             </div>
@@ -880,7 +880,7 @@ const AddNewEmployee = () => {
                   <Settings2 size={13} />
                 </div>
 
-                <h3 className='font-semibold text-green-700 text-[12px]'>
+                <h3 className='font-semibold text-green-700 text-[14px]'>
                   6. System Information
                 </h3>
               </div>
@@ -894,7 +894,7 @@ const AddNewEmployee = () => {
                       className='col-span-12 md:col-span-6'
                     >
                       {/* ================= LABEL ================= */}
-                      <label className='block text-[10px] font-medium text-gray-700 mb-1'>
+                      <label className='block text-xs font-medium text-gray-700 mb-1'>
                         {field.label}
                       </label>
 
@@ -905,7 +905,7 @@ const AddNewEmployee = () => {
                         placeholder={field.placeholder}
                         disabled={field.disabled}
                         {...register(field.name)}
-                        className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-[10px] text-gray-600 bg-gray-100 outline-none disabled:bg-gray-100 disabled:text-gray-500'
+                        className='w-full h-[34px] border border-gray-300 rounded-md px-2.5 text-xs text-gray-600 bg-gray-100 outline-none disabled:bg-gray-100 disabled:text-gray-500'
                       />
                     </div>
                   ),
